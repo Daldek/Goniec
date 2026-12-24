@@ -1,0 +1,393 @@
+"""The plugin and its panel in QGIS against a recorded ``/api/v1/server``."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable, Iterator
+from typing import Any
+
+import pytest
+from in_qgis import FIXTURES, Window, settle, until
+from qgis.core import QgsApplication, QgsAuthMethodConfig, QgsSettings
+from qgis.PyQt.QtCore import QCoreApplication, QTranslator
+from replay import Replay
+
+import goniec
+from goniec.server import Terms
+from goniec.shell import connections
+from goniec.shell.connection_dialog import ConnectionDialog
+from goniec.shell.connections import DEFAULT, Connection
+from goniec.shell.dock import GoniecDock
+from goniec.shell.modules import Context, Lines, Module
+from goniec.shell.network import Answer, Network
+from goniec.shell.strip import linked
+from goniec.shell.texts import CONTEXT
+
+FRONT = "latarnik.example.org"
+SITE = "obserwator.example.org"
+SERVER = "/api/v1/server"
+
+
+class Stub(Module):
+    """A module that asks for its stations as soon as it opens."""
+
+    TOOL = "obserwator"
+    MAJORS = ("1",)
+    left = 0
+
+    def __init__(self, context: Context) -> None:
+        super().__init__(context)
+        context.network.get(f"{context.base}/stations/find", lambda answer: None)
+
+    def leave(self) -> None:
+        Stub.left += 1
+
+
+def document(name: str = "front.json") -> dict[str, Any]:
+    found: dict[str, Any] = json.loads((FIXTURES / "shell" / name).read_bytes())
+    return found
+
+
+@pytest.fixture
+def dock(replay: Replay, window: Window) -> Iterator[GoniecDock]:
+    """A panel that knows Obserwator, with a connection to the recorded front."""
+    replay.put(FRONT, SERVER, json.dumps(document()), headers={"ETag": '"a"'})
+    connections.save(Connection("Front", replay.url(FRONT, SERVER)))
+    connections.choose("Front")
+    panel = GoniecDock(window, [Stub])
+    yield panel
+    panel.disconnect_server()
+    panel.deleteLater()
+
+
+def paths(replay: Replay) -> list[tuple[str, str]]:
+    return [(each.host, each.path) for each in replay.asked()]
+
+
+def shows(panel: GoniecDock, page: Any) -> Callable[[], bool]:
+    return lambda: panel.pages.currentWidget() is page
+
+
+def says(panel: GoniecDock, text: str) -> Callable[[], bool]:
+    return lambda: (
+        panel.pages.currentWidget() is panel.message and text in (panel.message.text())
+    )
+
+
+def test_the_plugin_adds_its_panel_and_takes_all_of_it_back(window: Window) -> None:
+    plugin = goniec.classFactory(window)
+
+    plugin.initGui()
+    (panel,) = window.docks
+    assert panel.isHidden()  # it opens when a person asks, and asks no server
+    assert panel.choice.currentData() == DEFAULT
+    assert window.icons == window.menu == [plugin.action]
+    assert not plugin.action.icon().isNull()
+    plugin.unload()
+
+    assert (window.docks, window.icons, window.menu) == ([], [], [])
+
+
+def test_the_default_connection_is_the_public_fronts_own_address() -> None:
+    assert connections.connections() == [DEFAULT]
+    assert DEFAULT.address == "https://latarnik.debever.pl/api/v1/server"
+
+
+def test_no_data_are_asked_for_before_the_regulamin_is_confirmed(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    dock.connect_server()
+    until(shows(dock, dock.terms_page))
+    settle()
+
+    assert paths(replay) == [(FRONT, SERVER)]
+    assert f'href="{replay.url(SITE, "/terms.html")}"' in dock.terms_text.text()
+    assert "1.2" in dock.terms_text.text()
+    assert "Meteorologii i Gospodarki Wodnej" in dock.terms_text.text()
+
+    dock.confirm_button.click()
+    until(lambda: len(replay.asked()) == 2)
+
+    assert paths(replay)[1] == (SITE, "/api/v1/stations/find")
+    assert shows(dock, dock.tabs)()
+    assert len(dock.modules) == 1
+
+
+def test_a_version_is_confirmed_once_and_a_new_one_again(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    dock.connect_server()
+    until(shows(dock, dock.terms_page))
+    dock.confirm_button.click()
+    dock.connect_server()
+    until(shows(dock, dock.tabs))
+
+    changed = document()
+    changed["services"][0]["terms"]["version"] = "1.3"
+    replay.put(FRONT, SERVER, json.dumps(changed), headers={"ETag": '"b"'})
+    dock.connect_server()
+    until(shows(dock, dock.terms_page))
+    assert "1.3" in dock.terms_text.text()
+
+    dock.decline_button.click()
+    settle()
+    assert shows(dock, dock.message)()
+    assert not dock.modules
+    assert not connections.is_confirmed(Terms(replay.url(SITE, "/terms.html"), "1.3"))
+
+
+def test_a_tools_own_server_has_no_regulamin_to_confirm(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    replay.put(FRONT, SERVER, json.dumps(document("tool.json")))
+    dock.connect_server()
+    until(shows(dock, dock.tabs))
+    until(lambda: len(replay.asked()) == 2)
+
+    assert paths(replay)[1] == (FRONT, "/api/v1/stations/find")
+    assert not dock.strip.regulamin.isEnabled()
+
+
+def test_the_strip_shows_the_lines_and_the_regulamin(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    dock.connect_server()
+    until(shows(dock, dock.terms_page))
+    dock.confirm_button.click()
+    until(shows(dock, dock.tabs))
+    assert "Państwowy Instytut Badawczy" in dock.strip.text.text()
+    assert "danepubliczne.imgw.pl/regulations" in dock.strip.sources_html()
+    assert dock.strip.regulamin.isEnabled()
+
+    dock.modules[0].context.show_lines(Lines(("ČHMÚ <b>",), ("CC BY 4.0",)))
+    assert dock.strip.text.text() == "ČHMÚ &lt;b&gt;"
+
+    dock.disconnect_server()
+    assert dock.strip.text.text() == ""
+    assert not dock.strip.regulamin.isEnabled()
+
+
+def test_a_service_of_another_major_is_refused_with_both_versions(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    changed = document()
+    service = changed["services"][0]
+    service["api"] = {"2": f"https://{SITE}/api/v2", "3": f"https://{SITE}/api/v3"}
+    del service["terms"]
+    replay.put(FRONT, SERVER, json.dumps(changed))
+    dock.connect_server()
+    until(shows(dock, dock.tabs))
+    settle()
+
+    notice = dock.tabs.widget(0).text()
+    assert "2, 3" in notice
+    assert "1" in notice.replace(service["version"], "")
+    assert paths(replay) == [(FRONT, SERVER)]
+
+
+def test_an_unreachable_service_gets_no_request(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    changed = document()
+    changed["services"][0].update(state="unreachable", version="unknown")
+    del changed["services"][0]["terms"]
+    replay.put(FRONT, SERVER, json.dumps(changed))
+    dock.connect_server()
+    until(shows(dock, dock.tabs))
+    settle()
+
+    assert not dock.modules
+    assert paths(replay) == [(FRONT, SERVER)]
+
+
+def test_a_service_goniec_does_not_know_gets_no_module(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    changed = document()
+    changed["services"][0]["tool"] = "statystyk"
+    replay.put(FRONT, SERVER, json.dumps(changed))
+    dock.connect_server()
+
+    until(says(dock, "no service that Goniec knows"))
+
+
+def test_a_failure_is_told_in_the_servers_words(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    problem = json.dumps({"status": 503, "detail": "Przerwa techniczna"})
+    kind = {"Content-Type": "application/problem+json"}
+    replay.put(FRONT, SERVER, problem, 503, kind)
+    dock.connect_server()
+    until(says(dock, "Przerwa techniczna"))
+
+    replay.put(FRONT, SERVER, problem, 429, {**kind, "Retry-After": "17"})
+    dock.connect_server()
+    until(says(dock, "17 s"))
+
+    replay.put(FRONT, SERVER, "<!doctype html>")
+    dock.connect_server()
+    until(says(dock, "no server of a Nogat tool"))
+
+
+def test_no_answer_of_a_server_left_behind_opens_anything(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    dock.connect_server()
+    dock.disconnect_server()
+    settle()
+
+    assert shows(dock, dock.message)()
+    assert not dock.modules
+
+
+def test_the_module_leaves_with_its_connection(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    replay.put(FRONT, SERVER, json.dumps(document("tool.json")))
+    dock.connect_server()
+    until(shows(dock, dock.tabs))
+    left = Stub.left
+
+    dock.choice.setCurrentIndex(0)
+
+    assert Stub.left == left + 1
+    assert not dock.tabs.count()
+    assert not dock.edit_button.isEnabled()  # the default connection stays as it is
+
+
+def ask(network: Network, url: str) -> Answer:
+    answers: list[Answer] = []
+    network.get(url, answers.append)
+    until(lambda: answers)
+    return answers[0]
+
+
+def test_requests_are_get_in_one_language_and_asked_again_with_the_etag(
+    replay: Replay,
+) -> None:
+    headers = {"ETag": '"a"', "Cache-Control": "public, no-cache"}
+    replay.put(FRONT, SERVER, "{}", headers=headers)
+    network = Network(replay.url(FRONT))
+
+    first = ask(network, replay.url(FRONT, SERVER))
+    second = ask(network, replay.url(FRONT, SERVER))
+
+    assert first.body == second.body == b"{}"
+    assert first.status == second.status == 200
+    asked = replay.asked()
+    assert [each.method for each in asked] == ["GET", "GET"]
+    assert [each.headers["accept-language"] for each in asked] == ["en", "en"]
+    assert asked[1].headers["if-none-match"] == '"a"'
+
+
+def test_a_fresh_answer_is_not_asked_for_again(replay: Replay) -> None:
+    headers = {"ETag": '"a"', "Cache-Control": "public, max-age=600"}
+    replay.put(SITE, "/a", "{}", headers=headers)
+    network = Network(replay.url(SITE))
+
+    ask(network, replay.url(SITE, "/a"))
+    assert ask(network, replay.url(SITE, "/a")).body == b"{}"
+
+    assert len(replay.asked()) == 1
+
+
+def test_the_authentication_goes_to_the_connections_own_address_only(
+    replay: Replay,
+) -> None:
+    manager = QgsApplication.authManager()
+    manager.setMasterPassword("only-for-this-test", True)
+    config = QgsAuthMethodConfig("APIHeader")
+    config.setName("operator")
+    config.setConfig("X-Example-Key", "example")
+    stored = manager.storeAuthenticationConfig(config)
+    assert stored[0] if isinstance(stored, tuple) else stored
+    replay.put(FRONT, "/a", "{}")
+    replay.put(SITE, "/a", "{}")
+    network = Network(replay.url(FRONT), config.id())
+
+    ask(network, replay.url(FRONT, "/a"))
+    ask(network, replay.url(SITE, "/a"))
+
+    own, other = replay.asked()
+    assert own.headers["x-example-key"] == "example"
+    assert "x-example-key" not in other.headers
+
+
+def test_a_redirect_elsewhere_takes_no_authentication_along(replay: Replay) -> None:
+    manager = QgsApplication.authManager()
+    manager.setMasterPassword("only-for-this-test", True)
+    config = QgsAuthMethodConfig("APIHeader")
+    config.setName("redirected")
+    config.setConfig("X-Example-Key", "example")
+    manager.storeAuthenticationConfig(config)
+    replay.put(FRONT, "/a", "", 302, {"Location": replay.url(SITE, "/a")})
+    replay.put(SITE, "/a", "{}")
+
+    answer = ask(Network(replay.url(FRONT), config.id()), replay.url(FRONT, "/a"))
+
+    assert answer.error
+    assert [each.host for each in replay.asked()] == [FRONT]
+
+
+def test_connections_are_kept_by_name_without_a_secret() -> None:
+    connections.save(Connection("b", "http://127.0.0.1:8001/api/v1/server"))
+    connections.save(Connection("A", "https://example.org/api/v1/server", "abc1234"))
+    connections.save(Connection("c", "https://example.org/api/v1/server"), "b")
+
+    assert [each.name for each in connections.connections()] == ["Latarnik", "A", "c"]
+    kept = QgsSettings().value("goniec/connections", type=str)
+    assert json.loads(kept)[0] == {
+        "name": "A",
+        "address": "https://example.org/api/v1/server",
+        "authcfg": "abc1234",
+    }
+    connections.remove("A")
+    connections.remove("c")
+    assert connections.connections() == [DEFAULT]
+
+
+def test_the_form_takes_only_an_address_that_can_be_used(
+    qgis_app: QgsApplication,
+) -> None:
+    form = ConnectionDialog(["Latarnik"])
+    form.name.setText("latarnik")
+    form.address.setText("http://127.0.0.1:8001")
+    form.accept()
+    assert "name" in form.fault.text()
+
+    form.name.setText("Mine")
+    form.address.setText("127.0.0.1:8001")
+    form.accept()
+    assert "http://" in form.fault.text()
+    assert form.connection is None
+
+    form.address.setText("http://127.0.0.1:8001")
+    form.accept()
+    assert form.connection == Connection("Mine", "http://127.0.0.1:8001/api/v1/server")
+
+
+def test_a_line_of_a_server_is_text_and_only_its_addresses_are_links() -> None:
+    line = 'Terms <img src="x">: https://example.org/a?b=1&c=2.'
+
+    assert linked(line) == (
+        "Terms &lt;img src=&quot;x&quot;&gt;: "
+        '<a href="https://example.org/a?b=1&amp;c=2">'
+        "https://example.org/a?b=1&amp;c=2</a>."
+    )
+
+
+def test_the_compiled_translation_is_that_of_the_file() -> None:
+    from translations import translated
+
+    translator = QTranslator()
+    assert translator.load("goniec_pl", str(FIXTURES.parents[1] / "goniec/i18n"))
+
+    QCoreApplication.installTranslator(translator)
+    try:
+        found = {
+            each: QCoreApplication.translate(CONTEXT, each) for each in translated()
+        }
+    finally:
+        QCoreApplication.removeTranslator(translator)
+
+    assert found == translated()
