@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from functools import partial
 from typing import Any
 
@@ -22,8 +21,6 @@ from qgis.PyQt.QtWidgets import (
     QLabel,
     QLineEdit,
     QListView,
-    QListWidget,
-    QListWidgetItem,
     QPushButton,
     QSplitter,
     QTableWidget,
@@ -33,13 +30,14 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from goniec.obserwator import answers
-from goniec.obserwator.answers import AnswerError, Collection, Dataset, Station
+from goniec.obserwator.answers import Collection, Dataset, Station
 from goniec.obserwator.layers import ogcapi_layer
 from goniec.obserwator.series import SeriesTab, unverified_text
 from goniec.obserwator.tables import fill, table
-from goniec.server import Lines
+from goniec.server import AnswerError, Lines
+from goniec.shell.layer_list import LayerList
 from goniec.shell.modules import Context, Module
-from goniec.shell.network import Answer, Latest, not_answering, not_understood, why
+from goniec.shell.network import Answer, Latest, not_understood, why
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
 
@@ -143,11 +141,6 @@ class ObserwatorModule(Module):
         self._former_tool: QgsMapTool | None = None
         capabilities = context.service.capabilities
 
-        self.status = QLabel()
-        self.status.setWordWrap(True)
-        self.status.setTextFormat(Qt.TextFormat.PlainText)
-        self.status.hide()
-
         self.search = QLineEdit()
         self.search.setPlaceholderText(tr("Name, river or code"))
         self.search.setClearButtonEnabled(True)
@@ -200,16 +193,10 @@ class ObserwatorModule(Module):
         split.addWidget(upper)
         split.addWidget(self.details)
         split.setStretchFactor(1, 2)
-        self.layers = QListWidget()
-        self.add_button = QPushButton(tr("Add to the map"))
-        self.add_button.clicked.connect(self._add_layers)
-        layered = QWidget()
-        listed = QVBoxLayout(layered)
-        listed.addWidget(self.layers, 1)
-        listed.addWidget(self.add_button)
+        self.layers = LayerList(self._add_layers)
         pages = QTabWidget()
         pages.addTab(split, tr("Stations"))
-        pages.addTab(layered, tr("Layers"))
+        pages.addTab(self.layers, tr("Layers"))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.status)
@@ -220,20 +207,15 @@ class ObserwatorModule(Module):
         self._tool.deactivated.connect(self._pick_ended)
         self._set_lines("stations", context.service.lines)
         if context.ogcapi is None:
-            self._say(tr("This server has no stations and no map layers."))
+            self.say(tr("This server has no stations and no map layers."))
         else:
-            url = f"{context.ogcapi}collections"
-            self._ask_kept(url, self._listed)
+            self.ask_kept(f"{context.ogcapi}collections", self._listed)
         if "series" in capabilities:
             self._ask_datasets(None)
 
     def leave(self) -> None:
         """Give the map's tool back."""
         self.pick_button.setChecked(False)
-
-    def _say(self, text: str) -> None:
-        self.status.setText(text)
-        self.status.setVisible(bool(text))
 
     def _set_lines(self, place: str, lines: Lines) -> None:
         self._lines[place] = lines
@@ -244,35 +226,15 @@ class ObserwatorModule(Module):
 
     # --- what the server serves -----------------------------------------------
 
-    def _ask_kept(self, url: str, then: Callable[[bytes], None]) -> None:
-        """Ask for an address whose last answer serves while the server cannot."""
-
-        def answered(answer: Answer) -> None:
-            if answer.error:
-                self._say(why(answer))
-                return
-            if answer.kept_since is not None:
-                self._say(not_answering(answer.kept_since))
-            try:
-                then(answer.body)
-            except AnswerError:
-                self._say(not_understood())
-
-        self.context.network.get_kept(url, answered)
-
     def _listed(self, body: bytes) -> None:
         """List the layers and ask for the stations of each provider."""
         collections = answers.read_collections(body)
         self._set_lines("stations", Lines())
         for each in collections:
-            item = QListWidgetItem(each.title)
-            item.setData(Qt.ItemDataRole.UserRole, each)
-            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(Qt.CheckState.Unchecked)
-            self.layers.addItem(item)
+            self.layers.offer(each.title, each)
             if not each.is_latest:
                 self._stations[each.id] = []
-                self._ask_kept(
+                self.ask_kept(
                     f"{self._items(each)}?limit={answers.STATION_PAGE}",
                     partial(self._add_stations, each.id),
                 )
@@ -286,7 +248,7 @@ class ObserwatorModule(Module):
         self._set_lines("stations", self._lines["stations"] | page.lines)
         self._list_stations()
         if page.next:
-            self._ask_kept(page.next, partial(self._add_stations, collection))
+            self.ask_kept(page.next, partial(self._add_stations, collection))
 
     def _ask_datasets(self, cursor: str | None) -> None:
         url = answers.query(
@@ -297,12 +259,12 @@ class ObserwatorModule(Module):
     def _registered(self, answer: Answer) -> None:
         """Take the titles and the units; without them the keys are shown."""
         if answer.error:
-            self._say(why(answer))
+            self.say(why(answer))
             return
         try:
             datasets, cursor = answers.read_datasets(answer.body)
         except AnswerError:
-            self._say(not_understood())
+            self.say(not_understood())
             return
         self._datasets |= datasets
         if cursor is None:
@@ -448,29 +410,24 @@ class ObserwatorModule(Module):
 
     # --- layers ---------------------------------------------------------------
 
-    def _add_layers(self) -> None:
-        self._say("")
-        for row in range(self.layers.count()):
-            item = self.layers.item(row)
-            if item.checkState() == Qt.CheckState.Checked:
-                item.setCheckState(Qt.CheckState.Unchecked)
-                collection = item.data(Qt.ItemDataRole.UserRole)
-                # one feature brings the lines of the collection's data
-                self.context.network.get(
-                    f"{self._items(collection)}?limit=1",
-                    partial(self._add_layer, collection),
-                )
+    def _add_layers(self, collections: list[Collection]) -> None:
+        self.say("")
+        for each in collections:
+            # one feature brings the lines of the collection's data
+            self.context.network.get(
+                f"{self._items(each)}?limit=1", partial(self._add_layer, each)
+            )
 
     def _add_layer(self, collection: Collection, answer: Answer) -> None:
         if answer.error:
-            self._say(why(answer))
+            self.say(why(answer))
             return
         ogcapi = self.context.ogcapi
         assert ogcapi is not None
         try:
             lines = answers.read_stations(answer.body).lines
         except AnswerError:
-            self._say(not_understood())
+            self.say(not_understood())
             return
         layer = ogcapi_layer(
             collection, ogcapi, lines, self.context.network.authcfg_for(ogcapi)
@@ -478,4 +435,4 @@ class ObserwatorModule(Module):
         if layer.isValid():
             QgsProject.instance().addMapLayer(layer)
         else:
-            self._say(tr("QGIS could not read the layer {name}.", name=layer.name()))
+            self.say(tr("QGIS could not read the layer {name}.", name=layer.name()))

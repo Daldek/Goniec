@@ -11,10 +11,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from qgis.PyQt.QtWidgets import QWidget
+from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtWidgets import QLabel, QWidget
 
-from goniec.server import Lines, Service
-from goniec.shell.network import Network
+from goniec.server import AnswerError, Lines, Service
+from goniec.shell.network import Answer, Network, not_answering, not_understood, why
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,8 @@ class Module(QWidget):  # type: ignore[misc]
         The `tool` of the services it shows.
     MAJORS : tuple of str
         The majors of the tool's API it speaks.
+    status : QLabel
+        What it says to a person, hidden while there is nothing; the module lays it out.
     """
 
     TOOL: ClassVar[str]
@@ -62,6 +65,31 @@ class Module(QWidget):  # type: ignore[misc]
     def __init__(self, context: Context) -> None:
         super().__init__()
         self.context = context
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        self.status.hide()
+
+    def say(self, text: str) -> None:
+        """Say something to a person; nothing when it is empty."""
+        self.status.setText(text)
+        self.status.setVisible(bool(text))
+
+    def ask_kept(self, url: str, then: Callable[[bytes], None]) -> None:
+        """Ask for an address whose last answer serves while the server cannot."""
+
+        def answered(answer: Answer) -> None:
+            if answer.error:
+                self.say(why(answer))
+                return
+            if answer.kept_since is not None:
+                self.say(not_answering(answer.kept_since))
+            try:
+                then(answer.body)
+            except AnswerError:
+                self.say(not_understood())
+
+        self.context.network.get_kept(url, answered)
 
     def leave(self) -> None:
         """Give back what the module took of QGIS; called once, before it goes."""

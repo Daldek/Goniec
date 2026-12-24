@@ -24,6 +24,10 @@
             <translation>Stan alarmowy [cm]</translation>
         </message>
         <message>
+            <source>Arable land</source>
+            <translation>Grunt orny</translation>
+        </message>
+        <message>
             <source>Authentication</source>
             <translation>Uwierzytelnianie</translation>
         </message>
@@ -116,6 +120,10 @@
             <translation>Rok założenia</translation>
         </message>
         <message>
+            <source>Forest</source>
+            <translation>Las</translation>
+        </message>
+        <message>
             <source>Gauge zero [m]</source>
             <translation>Zero wodowskazu [m]</translation>
         </message>
@@ -144,6 +152,14 @@
             <translation>Akceptuję regulamin</translation>
         </message>
         <message>
+            <source>Industrial buildings</source>
+            <translation>Zabudowa przemysłowa</translation>
+        </message>
+        <message>
+            <source>Inlets</source>
+            <translation>Wpusty</translation>
+        </message>
+        <message>
             <source>Interval: {interval}, values: {count}, type: {type}</source>
             <translation>Krok: {interval}, liczba wartości: {count}, typ: {type}</translation>
         </message>
@@ -164,6 +180,10 @@
             <translation>Najniższy stan, data</translation>
         </message>
         <message>
+            <source>Meadow and pasture</source>
+            <translation>Łąka, pastwisko</translation>
+        </message>
+        <message>
             <source>Name</source>
             <translation>Nazwa</translation>
         </message>
@@ -176,8 +196,24 @@
             <translation>Teraz</translation>
         </message>
         <message>
+            <source>Other</source>
+            <translation>Inne</translation>
+        </message>
+        <message>
+            <source>Other nodes</source>
+            <translation>Pozostałe węzły</translation>
+        </message>
+        <message>
+            <source>Outlets</source>
+            <translation>Wyloty</translation>
+        </message>
+        <message>
             <source>Pick on the map</source>
             <translation>Wskaż na mapie</translation>
+        </message>
+        <message>
+            <source>Pipes</source>
+            <translation>Kanały</translation>
         </message>
         <message>
             <source>Program</source>
@@ -212,12 +248,20 @@
             <translation>Usuń</translation>
         </message>
         <message>
+            <source>Residential buildings</source>
+            <translation>Zabudowa mieszkaniowa</translation>
+        </message>
+        <message>
             <source>River kilometre [km]</source>
             <translation>Kilometr rzeki [km]</translation>
         </message>
         <message>
             <source>River or lake</source>
             <translation>Rzeka lub jezioro</translation>
+        </message>
+        <message>
+            <source>Road or square</source>
+            <translation>Droga, plac</translation>
         </message>
         <message>
             <source>Save CSV…</source>
@@ -276,6 +320,10 @@
             <translation>Stacje</translation>
         </message>
         <message>
+            <source>Streams</source>
+            <translation>Cieki</translation>
+        </message>
+        <message>
             <source>Terms of service</source>
             <translation>Regulamin</translation>
         </message>
@@ -324,6 +372,10 @@
             <translation>Serwer nie ma danych bieżących tej stacji.</translation>
         </message>
         <message>
+            <source>The server has no data of {name}.</source>
+            <translation>Serwer nie ma danych warstwy {name}.</translation>
+        </message>
+        <message>
             <source>The server has no series of this station.</source>
             <translation>Serwer nie ma serii tej stacji.</translation>
         </message>
@@ -334,6 +386,10 @@
         <message>
             <source>This address is no server of a Nogat tool.</source>
             <translation>Pod tym adresem nie ma serwera narzędzia Nogatu.</translation>
+        </message>
+        <message>
+            <source>This server has no map layers.</source>
+            <translation>Ten serwer nie ma warstw mapy.</translation>
         </message>
         <message>
             <source>This server has no service that Goniec knows.</source>
@@ -370,6 +426,10 @@
         <message>
             <source>Warning level [cm]</source>
             <translation>Stan ostrzegawczy [cm]</translation>
+        </message>
+        <message>
+            <source>Water</source>
+            <translation>Woda</translation>
         </message>
         <message>
             <source>Water level and discharge for HEC</source>

@@ -2,7 +2,7 @@
  "openapi": "3.0.3",
  "info": {
   "title": "Obserwator: OGC API – Features",
-  "version": "3.12.0",
+  "version": "3.12.1",
   "description": "The stations of the data providers an Obserwator server serves and their latest readings, as OGC API – Features, Part 1: Core, GeoJSON and OpenAPI 3.0, every coordinate in CRS84. Each collection's description carries its provider's attribution and terms lines, and every answer of features carries them as attribution and terms_notice.",
   "license": {
    "name": "MIT",
@@ -11,7 +11,7 @@
  },
  "servers": [
   {
-   "url": "https://latarnik.example.org/ogcapi"
+   "url": "https://obserwator.example.org/ogcapi"
   }
  ],
  "paths": {

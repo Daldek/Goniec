@@ -7,35 +7,22 @@ stamp and a HEC table are the server's.
 
 from __future__ import annotations
 
-import json
 import re
 import unicodedata
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cached_property
 from math import cos, hypot, radians
-from typing import Any, TypeVar
+from typing import Any
 from urllib.parse import unquote, urlencode
 
-from goniec.server import Lines, lines_of
+from goniec.server import Lines, lines_of, reading
 
 RESULT = "obserwator-result/1"
 STATION_PAGE = 10_000
 """The most features of a page of the OGC API: a provider's stations in one."""
 
 _COLLECTION = re.compile(r"(stations)-([a-z]+)|(latest)-([a-z]+)-([a-z]+)")
-_T = TypeVar("_T")
-
-
-class AnswerError(Exception):
-    """An answer that is not the document asked for."""
-
-
-def _reading(read: Callable[[Any], _T], body: bytes) -> _T:
-    try:
-        return read(json.loads(body))
-    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as error:
-        raise AnswerError(repr(error)) from error
 
 
 def _result(document: Mapping[str, Any]) -> Any:
@@ -86,7 +73,7 @@ def read_collections(body: bytes) -> list[Collection]:
                 found.append(Collection(each["id"], title, provider.upper(), named[5]))
         return found
 
-    return _reading(read, body)
+    return reading(read, body)
 
 
 @dataclass(frozen=True)
@@ -160,7 +147,7 @@ def read_stations(body: bytes) -> StationPage:
             tuple(stations), next(iter(following), None), lines_of(document)
         )
 
-    return _reading(read, body)
+    return reading(read, body)
 
 
 def folded(text: str) -> str:
@@ -255,7 +242,7 @@ def read_current(body: bytes) -> Current:
         )
         return Current(rows, lines_of(document))
 
-    return _reading(read, body)
+    return reading(read, body)
 
 
 @dataclass(frozen=True)
@@ -300,7 +287,7 @@ def read_datasets(body: bytes) -> tuple[dict[str, Dataset], str | None]:
         }
         return found, (document.get("page") or {}).get("next_cursor")
 
-    return _reading(read, body)
+    return reading(read, body)
 
 
 @dataclass(frozen=True)
@@ -334,7 +321,7 @@ def read_selection(body: bytes) -> Selection:
             result["year_type"],
         )
 
-    return _reading(read, body)
+    return reading(read, body)
 
 
 @dataclass(frozen=True)
@@ -378,7 +365,7 @@ def read_series(body: bytes, variables: Sequence[str]) -> SeriesPage:
             lines_of(document),
         )
 
-    return _reading(read, body)
+    return reading(read, body)
 
 
 def _stamp(record: Mapping[str, Any]) -> str:
@@ -457,7 +444,7 @@ def read_hec(body: bytes) -> Hec:
             lines=lines_of(document),
         )
 
-    return _reading(read, body)
+    return reading(read, body)
 
 
 def file_name(disposition: str) -> str:

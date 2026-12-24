@@ -9,7 +9,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from in_qgis import FIXTURES, Window, settle, until
+from in_qgis import FIXTURES, Window, settle, tick, until
 from qgis.core import (
     Qgis,
     QgsCoordinateReferenceSystem,
@@ -110,10 +110,10 @@ def test_the_stations_come_from_the_fronts_one_point(
     ]
 
     assert {each.host for each in replay.asked() if "/ogcapi" in each.path} == {FRONT}
-    assert collections == [
+    assert sorted(collections) == [  # those of the providers come in either order
         "/ogcapi/collections",
-        "/ogcapi/collections/stations-imgw/items?limit=10000",
         "/ogcapi/collections/stations-chmu/items?limit=10000",
+        "/ogcapi/collections/stations-imgw/items?limit=10000",
     ]
     assert {each.method for each in replay.asked()} == {"GET"}
     names = [each.name for each in module.model.stations]
@@ -334,11 +334,7 @@ def test_what_the_server_does_not_serve_has_no_place(
 
 def add(module: ObserwatorModule, collection: str) -> QgsVectorLayer:
     """Check a layer in the list and add it to the map."""
-    for row in range(module.layers.count()):
-        item = module.layers.item(row)
-        if item.data(Qt.ItemDataRole.UserRole).id == collection:
-            item.setCheckState(Qt.CheckState.Checked)
-    module.add_button.click()
+    tick(module.layers, [collection])
     until(lambda: QgsProject.instance().mapLayers() or module.status.text())
     assert module.status.text() == ""
     (layer,) = QgsProject.instance().mapLayers().values()
@@ -360,7 +356,8 @@ def test_a_layer_is_qgiss_own_with_the_lines_of_its_data(
     assert any("Badawczy" in line for line in layer.metadata().rights())
     assert layer.metadata().licenses()  # from the collection's own link
     assert layer.autoRefreshMode() == Qgis.AutoRefreshMode.Disabled
-    assert {each.host for each in replay.asked() if "ogcapi" in each.path} == {FRONT}
+    data = [each for each in replay.asked() if "/ogcapi/collections" in each.path]
+    assert {each.host for each in data} == {FRONT}
 
 
 def test_a_latest_layer_reads_its_data_again(
@@ -462,4 +459,4 @@ def test_the_point_down_does_not_take_the_series_along(
     until(lambda: module.status.text() == "Usługa chwilowo nie działa")
     until(lambda: module._datasets)
     QCoreApplication.processEvents()
-    assert module.layers.count() == 0
+    assert module.layers.list.count() == 0

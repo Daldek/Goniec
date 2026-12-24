@@ -47,7 +47,9 @@ uv run scripts/build_zip.py          # the ZIP of goniec/ at HEAD, into dist/
 ```
 
 `test-in-qgis.sh` needs `micromamba` and about 3 GB for each version; its environments have
-Qt's `lrelease` too. Tests are offline. Coverage floor 80%.
+Qt's `lrelease` too. Tests are offline, but those marked `live`, which run on request only:
+`GONIEC_SERVER=<address> scripts/test-in-qgis.sh 3.44 -m live tests/e2e` (without the
+variable, against the default connection). Coverage floor 80%.
 
 ## Code map
 
@@ -59,15 +61,20 @@ goniec/obserwator/answers.py  # Obserwator's answers as plain data; no QGIS
 goniec/obserwator/panel.py  # its part of the panel: stations, latest values, layers
 goniec/obserwator/series.py # the series of a station, its files and HEC's tables
 goniec/obserwator/layers.py # a collection as QGIS's own OAPIF layer
+goniec/hydrograf/answers.py # Hydrograf's collections and tile sets; no QGIS
+goniec/hydrograf/panel.py   # its part of the panel: the list of its layers
+goniec/hydrograf/layers.py  # a collection as QGIS's own tile layer, its colours
 goniec/shell/plugin.py      # what QGIS loads: button, menu, translation, panel
 goniec/shell/dock.py        # the panel: connection, terms of service, a tab per service
 goniec/shell/modules.py     # the framework of the modules; plugin.py lists them
+goniec/shell/layer_list.py  # the list of a module's map layers
 goniec/shell/network.py     # GET through QGIS's network manager
 goniec/shell/connections.py # connections and accepted terms in QGIS's settings
 goniec/shell/strip.py       # the lines of what is shown
 goniec/i18n/                # Polish texts
 tests/unit, tests/contract  # without QGIS, in the gate
 tests/plugin                # in QGIS only, with tests/in_qgis.py
+tests/e2e                   # marker live: in QGIS, against a running server
 tests/replay.py             # recorded answers served on loopback
 ```
 

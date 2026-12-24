@@ -11,7 +11,6 @@ import pytest
 
 from goniec.kept import Kept
 from goniec.obserwator.answers import (
-    AnswerError,
     Station,
     file_name,
     matching,
@@ -27,6 +26,7 @@ from goniec.obserwator.answers import (
     shown,
     tab_separated,
 )
+from goniec.server import AnswerError
 
 RECORDED = Path(__file__).parents[1] / "fixtures" / "obserwator"
 RABA = "149190310"
@@ -51,7 +51,7 @@ def test_only_obserwators_collections_of_the_point_are_taken() -> None:
     listed = json.loads(body("ogc-collections.json"))["collections"]
     found = read_collections(body("ogc-collections.json"))
 
-    assert "hydrograf-streams" in [each["id"] for each in listed]
+    assert "hydrograf-streams-10000" in [each["id"] for each in listed]
     assert [(each.id, each.provider, each.kind) for each in found] == [
         ("stations-imgw", "IMGW", None),
         ("latest-imgw-hydro", "IMGW", "hydro"),
