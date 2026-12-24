@@ -1,0 +1,150 @@
+{
+ "title": "Streams from 1 ha",
+ "dataType": "vector",
+ "crs": "http://www.opengis.net/def/crs/EPSG/0/3857",
+ "tileMatrixSetURI": "http://www.opengis.net/def/tilematrixset/OGC/1.0/WebMercatorQuad",
+ "links": [
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/hydrograf-streams-10000/tiles/WebMercatorQuad",
+   "rel": "self",
+   "type": "application/json",
+   "title": "This tile set"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/tileMatrixSets/WebMercatorQuad",
+   "rel": "http://www.opengis.net/def/rel/ogc/1.0/tiling-scheme",
+   "type": "application/json",
+   "title": "WebMercatorQuad"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/hydrograf-streams-10000/tiles/WebMercatorQuad/{tileMatrix}/{tileRow}/{tileCol}",
+   "rel": "item",
+   "type": "application/vnd.mapbox-vector-tile",
+   "title": "The tiles",
+   "templated": true
+  }
+ ],
+ "layers": [
+  {
+   "id": "streams",
+   "dataType": "vector",
+   "geometryDimension": 1,
+   "minTileMatrix": "7",
+   "maxTileMatrix": "18",
+   "propertiesSchema": {
+    "type": "object",
+    "properties": {
+     "strahler_order": {
+      "type": "integer",
+      "title": "Strahler order"
+     },
+     "length_m": {
+      "type": "number",
+      "title": "Length [m]"
+     },
+     "upstream_area_km2": {
+      "type": "number",
+      "title": "Drained area [km²]"
+     }
+    }
+   }
+  }
+ ],
+ "boundingBox": {
+  "lowerLeft": [
+   20.468697,
+   52.336779
+  ],
+  "upperRight": [
+   20.493274,
+   52.356498
+  ],
+  "crs": "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+ },
+ "tileMatrixSetLimits": [
+  {
+   "tileMatrix": "7",
+   "minTileRow": 42,
+   "maxTileRow": 42,
+   "minTileCol": 71,
+   "maxTileCol": 71
+  },
+  {
+   "tileMatrix": "8",
+   "minTileRow": 84,
+   "maxTileRow": 84,
+   "minTileCol": 142,
+   "maxTileCol": 142
+  },
+  {
+   "tileMatrix": "9",
+   "minTileRow": 168,
+   "maxTileRow": 168,
+   "minTileCol": 285,
+   "maxTileCol": 285
+  },
+  {
+   "tileMatrix": "10",
+   "minTileRow": 336,
+   "maxTileRow": 336,
+   "minTileCol": 570,
+   "maxTileCol": 570
+  },
+  {
+   "tileMatrix": "11",
+   "minTileRow": 673,
+   "maxTileRow": 673,
+   "minTileCol": 1140,
+   "maxTileCol": 1140
+  },
+  {
+   "tileMatrix": "12",
+   "minTileRow": 1346,
+   "maxTileRow": 1346,
+   "minTileCol": 2280,
+   "maxTileCol": 2281
+  },
+  {
+   "tileMatrix": "13",
+   "minTileRow": 2692,
+   "maxTileRow": 2693,
+   "minTileCol": 4561,
+   "maxTileCol": 4562
+  },
+  {
+   "tileMatrix": "14",
+   "minTileRow": 5385,
+   "maxTileRow": 5386,
+   "minTileCol": 9123,
+   "maxTileCol": 9124
+  },
+  {
+   "tileMatrix": "15",
+   "minTileRow": 10770,
+   "maxTileRow": 10773,
+   "minTileCol": 18247,
+   "maxTileCol": 18249
+  },
+  {
+   "tileMatrix": "16",
+   "minTileRow": 21541,
+   "maxTileRow": 21547,
+   "minTileCol": 36494,
+   "maxTileCol": 36498
+  },
+  {
+   "tileMatrix": "17",
+   "minTileRow": 43083,
+   "maxTileRow": 43095,
+   "minTileCol": 72988,
+   "maxTileCol": 72997
+  },
+  {
+   "tileMatrix": "18",
+   "minTileRow": 86166,
+   "maxTileRow": 86190,
+   "minTileCol": 145976,
+   "maxTileCol": 145994
+  }
+ ]
+}

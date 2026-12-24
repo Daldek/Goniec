@@ -103,8 +103,8 @@
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
-   "ETag": "\"8800220a1d2d70534f7e647641be774c\"",
-   "Cache-Control": "public, max-age=86400"
+   "ETag": "\"05a562309bcadc050719e786a2e49b9b\"",
+   "Cache-Control": "no-cache"
   },
   "file": "ogc-landing.json"
  },
@@ -114,8 +114,8 @@
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
-   "ETag": "\"3679314beac110fd6b77c9a44ea9f584\"",
-   "Cache-Control": "public, max-age=86400"
+   "ETag": "\"329466841f288067bda3ba3970103cd3\"",
+   "Cache-Control": "no-cache"
   },
   "file": "ogc-conformance.json"
  },
@@ -125,18 +125,18 @@
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
-   "ETag": "\"c10fe7e8f204f8b62d9cfb4195370333\"",
-   "Cache-Control": "public, max-age=86400"
+   "ETag": "\"d440a6f1ddd901fb8b798718581c50c1\"",
+   "Cache-Control": "no-cache"
   },
   "file": "ogc-collections.json"
  },
  {
-  "host": "latarnik.example.org",
+  "host": "obserwator.example.org",
   "path": "/ogcapi/api",
   "status": 200,
   "headers": {
    "Content-Type": "application/vnd.oai.openapi+json;version=3.0",
-   "ETag": "\"7c3a54f4480ef31c255390bd45a930a2\"",
+   "ETag": "\"00bb0d36c3fe4222fcc61e00fc3ec1a1\"",
    "Cache-Control": "public, max-age=86400"
   },
   "file": "ogc-api.json"

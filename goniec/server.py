@@ -9,9 +9,9 @@ whose reason the panel puts into words.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TypeVar
 from urllib.parse import urljoin, urlsplit
 
 SCHEMA = "nogat-server/1"
@@ -20,6 +20,7 @@ FRONT = "latarnik"
 """The `tool` of a front's own entry, which names its one OGC API point."""
 
 _PORTS = {"http": 80, "https": 443}
+_T = TypeVar("_T")
 
 
 class ServerError(Exception):
@@ -35,6 +36,24 @@ class ServerError(Exception):
     def __init__(self, reason: str, detail: str = "") -> None:
         super().__init__(f"{reason}: {detail}" if detail else reason)
         self.reason = reason
+
+
+class AnswerError(Exception):
+    """An answer of a service that is not the document asked for."""
+
+
+def reading(read: Callable[[Any], _T], body: bytes) -> _T:
+    """Return what `read` makes of an answer's JSON.
+
+    Raises
+    ------
+    AnswerError
+        When it is no JSON or not the document `read` knows.
+    """
+    try:
+        return read(json.loads(body))
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as error:
+        raise AnswerError(repr(error)) from error
 
 
 @dataclass(frozen=True)

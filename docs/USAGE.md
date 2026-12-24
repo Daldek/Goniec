@@ -70,6 +70,30 @@ use them.
 in the layer's properties, under „Metadata”. A layer of latest readings reads its data
 again every 10 minutes.
 
+## Hydrograf
+
+The tab lists the map layers the server serves. Click one to read what it shows and its
+sources; tick those you want and click „Add to the map”.
+
+| Layer | Shows |
+|---|---|
+| Storm sewers | the pipes and nodes of a network the server's operator loaded, where he offers it: ask him for the terms of its owner |
+| Streams from 1 ha, 10 ha, 1 km², 10 km² | the flow lines computed from the terrain model, from the place where they drain at least that area; the more a line drains, the wider it is |
+| Land cover | the classes of BDOT10k, half transparent; the tab lists their colours, since QGIS has no legend of such a layer |
+| Terrain | the heights of the terrain model in colours with hill shading, half transparent: an image, without the heights as numbers |
+
+The streams are computed, not surveyed: a line may be dry, or a ditch. For a wide view take
+those from 1 km² or 10 km²: the finer ones run together there.
+
+Layers added together come in the list's order, the first on top. A layer is QGIS's own, of
+vector tiles or, for the terrain, of images, in the colours of Hydrograf's map: change its
+style as you like, and a project with it opens without Goniec too. „Identify features”
+shows the properties of a line or an area. The sources and terms are in the layer's
+properties, under „Metadata”; name them where you show or publish the map.
+
+A layer covers the area the server has data of, and „Zoom to layer” leads there. QGIS does
+not keep that area in a project: opened again, „Zoom to layer” shows the whole world.
+
 ## Requests
 
 Goniec sends `GET` requests only, through QGIS's network settings (its proxy, its timeout
