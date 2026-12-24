@@ -1,0 +1,81 @@
+# Goniec is no Python package: QGIS loads the folder goniec/. uv runs the development
+# tools only (Nogat DEV §1, profile plugin).
+[project]
+name = "goniec"
+version = "0.1.0.dev0"
+description = "QGIS plugin over the servers of the Nogat ecosystem's tools."
+readme = "README.md"
+license = "GPL-2.0-or-later"
+requires-python = ">=3.12"
+authors = [
+    {name = "Piotr de Bever", email = "git@debever.pl"}
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Daldek/Goniec"
+Changelog = "https://github.com/Daldek/Goniec/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Daldek/Goniec/issues"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    # the recorded answers against Nogat's schema
+    "jsonschema>=4.23",
+    "types-jsonschema>=4.23",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+# The Python of the oldest QGIS 3.44 builds, not that of the development tools.
+target-version = "py39"
+line-length = 88
+extend-exclude = [".claude", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["goniec", "scripts", "tests"]
+
+[[tool.mypy.overrides]]
+# QGIS and its PyQt come with QGIS and have no types of their own here.
+module = ["qgis.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "scripts", "tests"]
+addopts = "--strict-markers -m 'not live' --tb=short"
+markers = [
+    "live: real network services; none in this project",
+    "slow: more than ~10 s or Docker",
+    "db: needs a database (none in this project)",
+]
+
+[tool.coverage.run]
+source = ["goniec"]
+branch = true
+# They import QGIS, which the gate's environment lacks: `scripts/test-in-qgis.sh`
+# tests them (CLAUDE.md, Deviations).
+omit = ["goniec/shell/*"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
