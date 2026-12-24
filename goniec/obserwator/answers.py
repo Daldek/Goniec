@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field
 from functools import cached_property
 from math import cos, hypot, radians
 from typing import Any
@@ -291,6 +291,65 @@ def read_datasets(body: bytes) -> tuple[dict[str, Dataset], str | None]:
 
 
 @dataclass(frozen=True)
+class Card:
+    """What a station's card says of its series.
+
+    Attributes
+    ----------
+    has_hours : bool
+        Whether ``series subdaily`` reads it.
+    last_days : Mapping
+        The day of the newest value of each dataset that holds it.
+    """
+
+    has_hours: bool = False
+    last_days: Mapping[str, str] = field(default_factory=dict)
+
+
+def read_card(body: bytes) -> Card:
+    """Read ``stations read``."""
+
+    def read(document: Any) -> Card:
+        result = _result(document)
+        last_days = {}
+        for each in result["datasets"]:
+            days = [held["last"] for held in each["variables"].values() if held["last"]]
+            if days:
+                last_days[each["dataset"]] = max(days)[:10]
+        return Card(result["subdaily"] is True, last_days)
+
+    return reading(read, body)
+
+
+@dataclass(frozen=True)
+class Hours:
+    """The hourly series of a station.
+
+    Attributes
+    ----------
+    last_day : str or None
+        The UTC day of its newest stored hour; None without a stored hour.
+    """
+
+    dataset: str
+    variables: tuple[str, ...]
+    last_day: str | None
+
+
+def read_hours(body: bytes) -> Hours:
+    """Read which series ``series subdaily`` takes the hours of a station from."""
+
+    def read(document: Any) -> Hours:
+        result = _result(document)
+        last = result["stored"]["last"]
+        return Hours(
+            result["dataset"], tuple(result["units"]), last[:10] if last else None
+        )
+
+    return reading(read, body)
+
+
+@dataclass(frozen=True)
 class Selection:
     """The version of a series that holds a station, and what it holds of it."""
 
@@ -299,12 +358,20 @@ class Selection:
     years: tuple[int, ...]
     year_type: str
 
-    def last_year(self) -> tuple[str, str] | None:
-        """Return the first and the last day of its newest year; None without one."""
-        if not self.years:
+    def last_year(self, last_day: str | None) -> tuple[str, str] | None:
+        """Return the first and the last day of the year to show first.
+
+        The year of the station's newest value; the newest of the series, which other
+        stations may have alone, where that is not known; None without either.
+        """
+        is_hydrological = self.year_type == "hydrological"
+        if last_day is not None:
+            year = int(last_day[:4]) + (is_hydrological and last_day[5:7] >= "11")
+        elif self.years:
+            year = max(self.years)
+        else:
             return None
-        year = max(self.years)
-        if self.year_type == "hydrological":
+        if is_hydrological:
             return f"{year - 1}-11-01", f"{year}-10-31"
         return f"{year}-01-01", f"{year}-12-31"
 
@@ -325,6 +392,27 @@ def read_selection(body: bytes) -> Selection:
 
 
 @dataclass(frozen=True)
+class Remark:
+    """What a value does not say by itself.
+
+    Attributes
+    ----------
+    flag : str or None
+        Obserwator's flag, such as ``accumulated``: a total of several days. None for
+        one that says no more than the cell: a value, none, or no phenomenon.
+    quality : int or None
+        The provider's code of a value's quality; None without one, or for 0.
+    """
+
+    variable: str
+    flag: str | None
+    quality: int | None
+
+
+_PLAIN = ("value", "missing", "no_phenomenon")
+
+
+@dataclass(frozen=True)
 class SeriesPage:
     """A page of a series as a table's rows.
 
@@ -333,6 +421,8 @@ class SeriesPage:
     rows : tuple of tuple of str
         The stamp of each record, then the value of each variable asked for, empty for
         none.
+    remarks : tuple of tuple of Remark
+        Those of each row.
     unverified : bool
         Whether a value is of another tier than ``verified``.
     total : int
@@ -340,6 +430,7 @@ class SeriesPage:
     """
 
     rows: tuple[tuple[str, ...], ...]
+    remarks: tuple[tuple[Remark, ...], ...]
     unverified: bool
     total: int
     cursor: str | None
@@ -350,15 +441,17 @@ def read_series(body: bytes, variables: Sequence[str]) -> SeriesPage:
     """Read a page of ``series read`` with these variables as its columns."""
 
     def read(document: Any) -> SeriesPage:
-        rows, tiers = [], set()
+        rows, remarks, tiers = [], [], set()
         for record in _result(document):
             measured = [record["measurements"].get(name) or {} for name in variables]
             tiers |= {each["tier"] for each in measured if each.get("tier")}
             values = [each.get("value") for each in measured]
             rows.append((_stamp(record), *(shown(value) for value in values)))
+            remarks.append(tuple(_remarks(variables, measured)))
         page = document.get("page") or {}
         return SeriesPage(
             tuple(rows),
+            tuple(remarks),
             bool(tiers - {"verified"}),
             page.get("total", len(rows)),
             page.get("next_cursor"),
@@ -366,6 +459,18 @@ def read_series(body: bytes, variables: Sequence[str]) -> SeriesPage:
         )
 
     return reading(read, body)
+
+
+def _remarks(
+    variables: Sequence[str], measured: Iterable[Mapping[str, Any]]
+) -> Iterator[Remark]:
+    for name, each in zip(variables, measured):
+        flag = each.get("flag")
+        flag = None if flag in _PLAIN else flag
+        # a missing value has a code of its own, which the empty cell says already
+        quality = None if each.get("value") is None else each.get("quality") or None
+        if flag or quality:
+            yield Remark(name, flag, quality)
 
 
 def _stamp(record: Mapping[str, Any]) -> str:
