@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,14 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from goniec.obserwator import answers
-from goniec.obserwator.answers import Dataset, Selection, Station
+from goniec.obserwator.answers import (
+    Card,
+    Dataset,
+    Hours,
+    Remark,
+    Selection,
+    Station,
+)
 from goniec.obserwator.tables import fill, table
 from goniec.server import AnswerError, Lines
 from goniec.shell.modules import Context
@@ -38,11 +46,27 @@ _DIRECTORY = "goniec/directory"
 _DAY = "yyyy-MM-dd"
 _HEC = ("H", "Q")
 """The variables of HEC's forms: the stage comes first."""
+_HOURS = "hours"
+"""The choice of a station's hours in place of a dataset, which the server names."""
 
 
 def unverified_text() -> str:
     """Return the words of values that are not verified (Nogat DEV-20.8)."""
     return tr("operational data, unverified")
+
+
+def remark_text(remark: Remark) -> str:
+    """Return a remark in words; a new flag as the server names it."""
+    words = []
+    if remark.flag is not None:
+        known = {
+            "accumulated": tr("sum of several days"),
+            "provider_error": tr("the provider's error"),
+        }
+        words.append(known.get(remark.flag, remark.flag))
+    if remark.quality is not None:
+        words.append(tr("quality {code}", code=remark.quality))
+    return f"{remark.variable}: {', '.join(words)}"
 
 
 class SeriesTab(QWidget):  # type: ignore[misc]
@@ -64,7 +88,9 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self._taking = Latest(context.network)
         self._datasets: Mapping[str, Dataset] = {}
         self._station: Station | None = None
-        self._selection: Selection | None = None
+        self._card = Card()
+        self._key: str | None = None
+        self._version: str | None = None
         self._rows: list[tuple[str, ...]] = []
         self._header: tuple[str, ...] = ()
         self._shown: dict[str, object] = {}
@@ -108,7 +134,8 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self.stage.addItem(tr("elevation"), "elevation")
         self.stage.addItem(tr("above the gauge zero"), "gauge")
         self.zone = QComboBox()
-        self.zone.addItems(["UTC", "UTC+01:00"])
+        self.zone.addItem("UTC", "UTC")
+        self.zone.addItem(tr("UTC+01:00, no summer time"), "UTC+01:00")
         self.hec_button = QPushButton(tr("Copy the table"))
         self.hec_button.clicked.connect(self._copy_hec)
         self.dss_button = QPushButton(tr("Save HEC-DSS…"))
@@ -155,23 +182,42 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self._show_hec()
 
     def _title(self, key: str) -> str:
+        if key == _HOURS:
+            return tr("Hourly values")
         return self._datasets[key].title if key in self._datasets else key
 
     def set_station(self, station: Station) -> None:
-        """Show the choice of a station's series; the newest year of the first one."""
+        """Ask what series there are of a station; its first one is then chosen."""
         self._station = station
+        self._offer_datasets(())
+        self._clear()
+        self.status.setText(tr("Reading…"))
+        url = answers.query(self._base, "stations read", station=station.code)
+        self._asking.get(url, self._carded)
+
+    def _offer_datasets(self, keys: Sequence[str]) -> None:
         self.dataset.blockSignals(True)
         self.dataset.clear()
-        for key in station.datasets:
+        for key in keys:
             self.dataset.addItem(self._title(key), key)
         self.dataset.blockSignals(False)
+
+    def _carded(self, answer: Answer) -> None:
+        """Offer the station's series; without its card those its collection names."""
+        assert self._station is not None
+        self._card = Card()
+        if not answer.error:
+            with contextlib.suppress(AnswerError):
+                self._card = answers.read_card(answer.body)
+        hours = (_HOURS,) if self._card.has_hours else ()
+        self._offer_datasets((*self._station.datasets, *hours))
         self._dataset_chosen()
 
     def _clear(self) -> None:
         """Forget the dataset chosen before and what was shown of it."""
         self._asking.drop()
         self._taking.drop()
-        self._selection = None
+        self._key = self._version = None
         self._show_rows((), [], None)
         self.status.clear()
         self.hec_text.clear()
@@ -186,12 +232,12 @@ class SeriesTab(QWidget):  # type: ignore[misc]
     def _show_hec(self) -> None:
         dataset = self._dataset()
         self.hec.setVisible(self._has_hec and dataset is not None and dataset.has_hec)
-        self.hec.setEnabled(self._selection is not None)
+        self.hec.setEnabled(bool(self.variables))
         # a daily value keeps its source's day in every zone
         self.zone.setEnabled(dataset is not None and dataset.is_hourly)
 
     def _dataset(self) -> Dataset | None:
-        return self._datasets.get(self.dataset.currentData())
+        return self._datasets.get(self._key) if self._key is not None else None
 
     def _dataset_chosen(self) -> None:
         self._clear()
@@ -201,22 +247,49 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         if key is None:
             self.status.setText(tr("The server has no series of this station."))
             return
+        if key == _HOURS:
+            today = QDate.currentDate().toString(_DAY)
+            url = answers.query(
+                self._base, "series subdaily", station=self._station.code, start=today
+            )
+            self._asking.get(url, self._hours_found)
+            return
+        self._key = key
+        self._show_hec()
         url = answers.query(
             self._base, "series select", dataset=key, stations=self._station.code
         )
         self._asking.get(url, self._selected)
 
     def _selected(self, answer: Answer) -> None:
-        selection = self._read(answer, answers.read_selection)
+        selection: Selection | None = self._read(answer, answers.read_selection)
         if selection is None:
             return
-        self._selection = selection
-        for name in selection.variables:
+        assert self._key is not None
+        self._version = selection.version
+        days = selection.last_year(self._card.last_days.get(self._key))
+        self._offer(selection.variables, days)
+
+    def _hours_found(self, answer: Answer) -> None:
+        """Offer the last week of the stored hours, which the files hold too."""
+        hours: Hours | None = self._read(answer, answers.read_hours)
+        if hours is None:
+            return
+        if hours.last_day is None:
+            self.status.setText(tr("The server has no stored hours of this station."))
+            return
+        self._key = hours.dataset
+        week = QDate.fromString(hours.last_day, _DAY).addDays(-6).toString(_DAY)
+        self._offer(hours.variables, (week, hours.last_day))
+
+    def _offer(self, variables: Sequence[str], days: tuple[str, str] | None) -> None:
+        """Offer the variables and the days of the chosen series."""
+        for name in variables:
             box = QCheckBox(name)
             box.setChecked(True)
             self.variables[name] = box
             self._boxes.addWidget(box)
-        if days := selection.last_year():
+        if days:
             for edit, day in zip((self.start, self.end), days):
                 edit.setDate(QDate.fromString(day, _DAY))
         for button in (self.show_button, self.csv_button):
@@ -226,19 +299,12 @@ class SeriesTab(QWidget):  # type: ignore[misc]
     def _options(self) -> dict[str, object] | None:
         """Return the options of the commands; None, and why, without a variable."""
         assert self._station is not None
-        assert self._selection is not None
         chosen = [name for name, box in self.variables.items() if box.isChecked()]
         if not chosen:
             self.status.setText(tr("Choose a variable."))
             return None
-        key = self.dataset.currentData()
-        dataset = self._dataset()
         # an hourly series has a version per month: only its key names all of them
-        named = (
-            {"dataset": key}
-            if dataset is None or dataset.is_hourly
-            else {"version": self._selection.version}
-        )
+        named = {"version": self._version} if self._version else {"dataset": self._key}
         return {
             **named,
             "station": self._station.code,
@@ -290,7 +356,9 @@ class SeriesTab(QWidget):  # type: ignore[misc]
             tr("Time (UTC)") if dataset and dataset.is_hourly else tr("Date"),
             *(f"{name} [{units[name]}]" if name in units else name for name in names),
         )
-        self._show_rows(header, [*self._rows, *page.rows], page.cursor)
+        remarks = ["; ".join(map(remark_text, row)) for row in page.remarks]
+        rows = [(*row, remark) for row, remark in zip(page.rows, remarks)]
+        self._show_rows((*header, tr("Remarks")), [*self._rows, *rows], page.cursor)
         text = tr("{shown} of {total}", shown=len(self._rows), total=page.total)
         if page.unverified or (dataset is not None and dataset.unverified):
             text += f" · {unverified_text()}"
@@ -300,16 +368,21 @@ class SeriesTab(QWidget):  # type: ignore[misc]
     def _show_rows(
         self, header: tuple[str, ...], rows: list[tuple[str, ...]], cursor: str | None
     ) -> None:
+        """Show rows, the last cell of each its remarks."""
         self._header, self._rows, self._cursor = header, rows, cursor
-        fill(self.table, header, rows)
+        fill(self.table, *self._table())
         self.copy_button.setEnabled(bool(rows))
         self.more_button.setVisible(cursor is not None)
         self.more_button.setEnabled(cursor is not None)
 
+    def _table(self) -> tuple[tuple[str, ...], list[tuple[str, ...]]]:
+        """Return the header and the rows, the remarks only where a row has one."""
+        if any(row[-1] for row in self._rows):
+            return self._header, self._rows
+        return self._header[:-1], [row[:-1] for row in self._rows]
+
     def _copy(self) -> None:
-        QApplication.clipboard().setText(
-            answers.tab_separated(self._header, self._rows)
-        )
+        QApplication.clipboard().setText(answers.tab_separated(*self._table()))
 
     # --- files and HEC --------------------------------------------------------
 
@@ -337,7 +410,7 @@ class SeriesTab(QWidget):  # type: ignore[misc]
             program=self.program.currentData(),
             form=form,
             stage=self.stage.currentData() if "H" in variables else None,
-            tz=self.zone.currentText() if self.zone.isEnabled() else None,
+            tz=self.zone.currentData() if self.zone.isEnabled() else None,
         )
 
     def _copy_hec(self) -> None:

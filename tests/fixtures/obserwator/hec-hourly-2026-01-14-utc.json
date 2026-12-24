@@ -1,0 +1,70 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.12.1",
+ "command": "series hec",
+ "check": false,
+ "status": "ok",
+ "result": {
+  "schema": "obserwator-hec/1",
+  "dataset": "cz.chmu.hydro_subdaily",
+  "station": "0-203-1-900001",
+  "name": "Špindlerův Mlýn",
+  "river": "Labe",
+  "series_versions": [
+   "series/versions/chmu_hydro_subdaily/2026-01/2026-11-23_aa6f73fc"
+  ],
+  "program": "ras",
+  "form": "table",
+  "hec_type": "INST-VAL",
+  "interval": "1HOUR",
+  "time_zone": "UTC",
+  "start": "2026-01-14T00:00:00Z",
+  "end": "2026-01-14T23:00:00Z",
+  "start_date": "13Jan2026",
+  "start_time": "2400",
+  "end_date": "14Jan2026",
+  "end_time": "2300",
+  "count": 24,
+  "columns": [
+   {
+    "variable": "H",
+    "parameter": "STAGE",
+    "unit": "m",
+    "first": "2026-01-14T00:00:00Z",
+    "last": "2026-01-14T23:00:00Z",
+    "count": 24,
+    "tiers": [
+     "verified"
+    ],
+    "pathname": null
+   }
+  ],
+  "tiers": [
+   "verified"
+  ],
+  "stage": "gauge",
+  "gauge_zero_m": null,
+  "gauge_zero_datum": null,
+  "gauge_zero_date": null,
+  "table": "1\r\n1.01\r\n1.02\r\n1.03\r\n1.04\r\n1.05\r\n1.06\r\n1.07\r\n1.08\r\n1.09\r\n1.1\r\n1.11\r\n1.12\r\n1.13\r\n1.14\r\n1.15\r\n1.16\r\n1.17\r\n1.18\r\n1.19\r\n1.2\r\n1.21\r\n1.22\r\n1.23",
+  "output": null,
+  "files": []
+ },
+ "attribution": [
+  "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+  "Dane ČHMÚ zostały przetworzone"
+ ],
+ "notices": [
+  {
+   "level": "info",
+   "code": "license_terms",
+   "message": "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dane ČHMÚ zostały przetworzone. Licencja CC BY 4.0 dopuszcza kopiowanie, zmiany i użycie komercyjne pod warunkiem uznania autorstwa ČHMÚ, podania licencji i oznaczenia zmian."
+  },
+  {
+   "level": "warning",
+   "code": "stage_gauge",
+   "message": "Stan wody jest w metrach nad zerem wodowskazu, nie jako rzędna, którą jest stage w HEC"
+  }
+ ]
+}

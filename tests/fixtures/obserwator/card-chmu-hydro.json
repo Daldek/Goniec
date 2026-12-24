@@ -1,0 +1,159 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.12.1",
+ "command": "stations read",
+ "check": false,
+ "status": "ok",
+ "result": {
+  "schema": "obserwator-station-card/1",
+  "code": "0-203-1-900001",
+  "provider": "CHMU",
+  "lon": 15.6012345,
+  "lat": 50.4032345,
+  "properties": {
+   "active": true,
+   "elevation_m": null,
+   "established_year": null,
+   "gauge_zero_m": null,
+   "hydrographic_code": "1-05-03-0110",
+   "kind": "hydro",
+   "location_missing_reason": null,
+   "location_source": "cz.chmu.hydro_now",
+   "location_uncertainty_m": 150.0,
+   "meteo_kind": null,
+   "name": "Špindlerův Mlýn",
+   "river": "Labe",
+   "river_km": null,
+   "river_order": null,
+   "station_code": "0-203-1-900001",
+   "thresholds": {
+    "H": {
+     "drought": 45,
+     "q50": 230,
+     "spa1": 120,
+     "spa2": 150,
+     "spa3": 180,
+     "unit": "cm"
+    },
+    "Q": {
+     "drought": 0.215,
+     "q50": 96,
+     "spa1": 14.2,
+     "spa2": 25.6,
+     "spa3": 38.9,
+     "unit": "m3/s"
+    },
+    "source": "chmu_hydro_now",
+    "type": "H"
+   }
+  },
+  "datasets": [
+   {
+    "dataset": "cz.chmu.hydro_daily",
+    "provider": "CHMU",
+    "time_unit": "day",
+    "year_type": "calendar",
+    "rows": 731,
+    "version": "2026-05-21_4517668a",
+    "sha256": "4517668a8eb134089d397d35873c9b738a88056e29d87ad3a7b45c10e0f39ea1",
+    "downloaded_at": "2026-12-24T15:33:31.028549Z",
+    "variables": {
+     "H": {
+      "unit": "cm",
+      "period": null,
+      "first": "2023-01-01",
+      "last": "2024-12-31",
+      "with_value": 730,
+      "accumulated": 0,
+      "gaps": 1
+     },
+     "Q": {
+      "unit": "m3/s",
+      "period": null,
+      "first": "2023-01-01",
+      "last": "2024-12-31",
+      "with_value": 730,
+      "accumulated": 0,
+      "gaps": 1
+     },
+     "T": {
+      "unit": "degC",
+      "period": null,
+      "first": "2023-10-01",
+      "last": "2023-11-30",
+      "with_value": 61,
+      "accumulated": 0,
+      "gaps": 0
+     }
+    }
+   },
+   {
+    "dataset": "cz.chmu.hydro_subdaily",
+    "provider": "CHMU",
+    "time_unit": "hour",
+    "year_type": "calendar",
+    "rows": 96,
+    "version": "2026-07/2026-11-23_eb221b9a",
+    "sha256": "97758179a227b252b0f431aa5193d4a35825420eb5e2b22f534b8733b688de8f",
+    "downloaded_at": "2026-11-23T15:00:00Z",
+    "variables": {
+     "H": {
+      "unit": "cm",
+      "period": null,
+      "first": "2026-01-14T00:00:00Z",
+      "last": "2026-07-15T23:00:00Z",
+      "with_value": 96,
+      "accumulated": 0,
+      "gaps": 0
+     },
+     "Q": {
+      "unit": "m3/s",
+      "period": null,
+      "first": "2026-01-14T00:00:00Z",
+      "last": "2026-07-15T23:00:00Z",
+      "with_value": 96,
+      "accumulated": 0,
+      "gaps": 0
+     }
+    }
+   }
+  ],
+  "profiles": [],
+  "subdaily": true,
+  "first": "2023",
+  "last": "2026",
+  "attribution": [
+   "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+   "Dane ČHMÚ zostały przetworzone",
+   "Źródło: Český úřad zeměměřický a katastrální (ČÚZK), RÚIAN (pozyskano 2026-11-13), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone"
+  ],
+  "attribution_parts": {
+   "catalog": {
+    "attribution": [
+     "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+     "Dane ČHMÚ zostały przetworzone",
+     "Źródło: Český úřad zeměměřický a katastrální (ČÚZK), RÚIAN (pozyskano 2026-11-13), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone"
+    ]
+   },
+   "series": {
+    "attribution": [
+     "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+     "Dane ČHMÚ zostały przetworzone"
+    ]
+   },
+   "results": {
+    "attribution": [
+     "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+     "Dane ČHMÚ zostały przetworzone"
+    ]
+   }
+  }
+ },
+ "attribution": [
+  "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+  "Dane ČHMÚ zostały przetworzone",
+  "Źródło: Český úřad zeměměřický a katastrální (ČÚZK), RÚIAN (pozyskano 2026-11-13), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone"
+ ],
+ "notices": []
+}

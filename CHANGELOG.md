@@ -14,8 +14,9 @@ All notable changes to Goniec. The format follows
   to accept once per server and version before any data are asked for, and opens a tab for
   each service it knows, or says why it cannot. In English and Polish.
 - Obserwator's module, read-only: stations with a search and a choice on the map, their
-  description, latest values and series; the values shown to the clipboard, the server's
-  CSV and HEC-DSS files, and its tables for HEC-RAS and HEC-HMS. The stations and the
+  description, latest values and daily and hourly series, a total of several days and a
+  doubtful value marked; the values shown to the clipboard, the server's CSV and HEC-DSS
+  files, and its tables for HEC-RAS and HEC-HMS. The stations and the
   latest readings as QGIS's own OGC API layers from the server's one point, the latest
   readings read again every 10 minutes. The last answers of a server that does not
   answer stand in for it, with their date.

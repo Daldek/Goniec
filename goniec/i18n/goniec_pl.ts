@@ -144,6 +144,10 @@
             <translation>Najwyższy stan, data</translation>
         </message>
         <message>
+            <source>Hourly values</source>
+            <translation>Wartości godzinowe</translation>
+        </message>
+        <message>
             <source>Hydrographic code</source>
             <translation>Kod hydrograficzny</translation>
         </message>
@@ -242,6 +246,10 @@
         <message>
             <source>Refresh</source>
             <translation>Odśwież</translation>
+        </message>
+        <message>
+            <source>Remarks</source>
+            <translation>Uwagi</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -380,6 +388,10 @@
             <translation>Serwer nie ma serii tej stacji.</translation>
         </message>
         <message>
+            <source>The server has no stored hours of this station.</source>
+            <translation>Serwer nie ma zapisanych godzin tej stacji.</translation>
+        </message>
+        <message>
             <source>The server's limit of requests is used up. Try again in {seconds} s.</source>
             <translation>Limit zapytań serwera jest wyczerpany. Spróbuj ponownie za {seconds} s.</translation>
         </message>
@@ -406,6 +418,10 @@
         <message>
             <source>Time zone</source>
             <translation>Strefa czasowa</translation>
+        </message>
+        <message>
+            <source>UTC+01:00, no summer time</source>
+            <translation>UTC+01:00, bez czasu letniego</translation>
         </message>
         <message>
             <source>Unit</source>
@@ -468,8 +484,20 @@
             <translation>dane operacyjne, niezweryfikowane</translation>
         </message>
         <message>
+            <source>quality {code}</source>
+            <translation>jakość {code}</translation>
+        </message>
+        <message>
             <source>sea</source>
             <translation>morska</translation>
+        </message>
+        <message>
+            <source>sum of several days</source>
+            <translation>suma z kilku dni</translation>
+        </message>
+        <message>
+            <source>the provider's error</source>
+            <translation>błąd dostawcy</translation>
         </message>
         <message>
             <source>yes</source>

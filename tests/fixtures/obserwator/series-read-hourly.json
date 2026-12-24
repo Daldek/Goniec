@@ -1,0 +1,692 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.12.1",
+ "command": "series read",
+ "check": false,
+ "status": "ok",
+ "result": [
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 100.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T00:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 101.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.01,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T01:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 102.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.02,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T02:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 103.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.03,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T03:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 104.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.04,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T04:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 105.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.05,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T05:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 106.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.06,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T06:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 107.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.07,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T07:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 108.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.08,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T08:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 109.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.09,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T09:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 110.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.1,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T10:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 111.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.11,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T11:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 112.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.12,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T12:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 113.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.13,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T13:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 114.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.14,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T14:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 115.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.15,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T15:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 116.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.16,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T16:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 117.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.17,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T17:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 118.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.18,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T18:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 119.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.19,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T19:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 120.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.2,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T20:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 121.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.21,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T21:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 122.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.22,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T22:00:00Z"
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "0-203-1-900001",
+   "dataset": "cz.chmu.hydro_subdaily",
+   "date": "2026-07-14",
+   "hydro_year": 2026,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 123.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    },
+    "Q": {
+     "value": 14.23,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null,
+     "tier": "operational"
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {},
+   "time": "2026-07-14T23:00:00Z"
+  }
+ ],
+ "attribution": [
+  "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+  "Dane ČHMÚ zostały przetworzone"
+ ],
+ "notices": [],
+ "page": {
+  "total": 24,
+  "next_cursor": null,
+  "truncated": false
+ }
+}
