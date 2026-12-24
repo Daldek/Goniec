@@ -22,6 +22,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from goniec.server import (
+    Lines,
     ServerError,
     Service,
     Terms,
@@ -29,8 +30,9 @@ from goniec.server import (
 )
 from goniec.shell import connections
 from goniec.shell.connection_dialog import ConnectionDialog
-from goniec.shell.modules import KINDS, Context, Lines, Module
-from goniec.shell.network import Answer, Network, why
+from goniec.shell.modules import Context, Module
+from goniec.shell.network import Answer, Network, not_answering, why
+from goniec.shell.scroll import scrolled
 from goniec.shell.strip import LinesStrip, linked
 from goniec.shell.texts import tr
 
@@ -42,11 +44,11 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
     ----------
     iface : QgisInterface
         QGIS's window.
-    kinds : sequence of Module subclasses, optional
+    kinds : sequence of Module subclasses
         The modules it knows.
     """
 
-    def __init__(self, iface: Any, kinds: Sequence[type[Module]] = KINDS) -> None:
+    def __init__(self, iface: Any, kinds: Sequence[type[Module]]) -> None:
         super().__init__("Goniec")
         self.setObjectName("GoniecDock")
         self._iface = iface
@@ -76,6 +78,10 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         ):
             buttons.addWidget(button)
 
+        self.notice = QLabel()
+        self.notice.setWordWrap(True)
+        self.notice.setTextFormat(Qt.TextFormat.PlainText)
+        self.notice.hide()
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.message.setTextFormat(Qt.TextFormat.PlainText)
@@ -92,10 +98,10 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         answers = QHBoxLayout()
         answers.addWidget(self.confirm_button)
         answers.addWidget(self.decline_button)
+        self.terms_text.setAlignment(Qt.AlignmentFlag.AlignTop)
         terms = QVBoxLayout(self.terms_page)
-        terms.addWidget(self.terms_text)
+        terms.addWidget(scrolled(self.terms_text), 1)
         terms.addLayout(answers)
-        terms.addStretch()
         self.tabs = QTabWidget()
         self.tabs.currentChanged.connect(self._tab_changed)
         self.pages = QStackedWidget()
@@ -107,6 +113,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         layout = QVBoxLayout(body)
         layout.addWidget(self.choice)
         layout.addLayout(buttons)
+        layout.addWidget(self.notice)
         layout.addWidget(self.pages, 1)
         layout.addWidget(self.strip)
         self.setWidget(body)
@@ -176,6 +183,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
             self.tabs.removeTab(0)
             page.deleteLater()
         self.strip.show_lines(Lines(), None)
+        self.notice.hide()
 
     def _say(self, text: str) -> None:
         self.message.setText(text)
@@ -188,7 +196,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         connections.choose(connection.name)
         self._say(tr("Connecting to {name}…", name=connection.name))
         self._network = Network(connection.address, connection.authcfg)
-        self._network.get(connection.address, self._described)
+        self._network.get_kept(connection.address, self._described)
 
     def _described(self, answer: Answer) -> None:
         if answer.error:
@@ -199,6 +207,9 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         except ServerError:
             self._say(tr("This address is no server of a Nogat tool."))
             return
+        if answer.kept_since is not None:
+            self.notice.setText(not_answering(answer.kept_since))
+            self.notice.show()
         self._services = [
             (service, server.ogcapi_of(service))
             for service in server.services
@@ -225,7 +236,9 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
             link = tr("Terms of service, version {version}", version=version)
             parts.append(
                 f"<h3>{escape(service.name)}</h3>"
-                + "".join(f"<p>{linked(line)}</p>" for line in service.attribution)
+                + "".join(
+                    f"<p>{linked(each)}</p>" for each in service.lines.attribution
+                )
                 + f'<p><a href="{escape(service.terms.url)}">{escape(link)}</a></p>'
             )
         return "".join(parts)
@@ -242,9 +255,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self.tabs.blockSignals(True)
         for number, (service, ogcapi) in enumerate(self._services):
             kind = self._kinds[service.tool]
-            self._shown.append(
-                (service, Lines(service.attribution, service.terms_notice))
-            )
+            self._shown.append((service, service.lines))
             base = service.base(kind.MAJORS)
             if service.state == "unreachable":
                 name = service.name

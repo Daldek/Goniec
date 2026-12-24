@@ -18,10 +18,12 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from goniec.server import Terms
-from goniec.shell.modules import Lines
+from goniec.server import Lines, Terms
+from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
 
+_LINES = 5
+"""The height of the strip; more of its text scrolls."""
 _ADDRESS = re.compile(r"https?://[^\s<>\"]*[^\s<>\".,;)]")
 
 
@@ -57,7 +59,10 @@ class LinesStrip(QWidget):  # type: ignore[misc]
         buttons.addStretch()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.text)
+        self.text.setAlignment(Qt.AlignmentFlag.AlignTop)
+        area = scrolled(self.text)
+        area.setFixedHeight(_LINES * self.fontMetrics().lineSpacing())
+        layout.addWidget(area)
         layout.addLayout(buttons)
         self.show_lines(Lines(), None)
 

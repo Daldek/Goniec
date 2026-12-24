@@ -10,7 +10,11 @@ from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 
+from goniec.obserwator.panel import ObserwatorModule
 from goniec.shell.dock import GoniecDock
+
+KINDS = (ObserwatorModule,)
+"""The modules Goniec has."""
 
 _FOLDER = Path(__file__).resolve().parents[1]
 
@@ -32,7 +36,7 @@ class GoniecPlugin:
         ):
             QCoreApplication.installTranslator(translator)
             self._translator = translator
-        self.dock = GoniecDock(self._iface)
+        self.dock = GoniecDock(self._iface, KINDS)
         self.dock.hide()
         self._iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
         self.action = QAction(
