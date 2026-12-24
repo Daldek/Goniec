@@ -38,6 +38,21 @@ class ServerError(Exception):
 
 
 @dataclass(frozen=True)
+class Lines:
+    """The attribution of what a person sees and the terms of its providers."""
+
+    attribution: tuple[str, ...] = ()
+    terms_notice: tuple[str, ...] = ()
+
+    def __or__(self, other: Lines) -> Lines:
+        """Return the lines of both, each once, these first."""
+        return Lines(
+            tuple(dict.fromkeys(self.attribution + other.attribution)),
+            tuple(dict.fromkeys(self.terms_notice + other.terms_notice)),
+        )
+
+
+@dataclass(frozen=True)
 class Terms:
     """The regulamin of a service: where it is and its version."""
 
@@ -55,6 +70,8 @@ class Service:
         The base of each served major, without a slash at its end.
     ogcapi : str or None
         The landing page of its OGC API, with a slash at its end.
+    lines : Lines
+        Those of every provider it serves.
     state : str
         ``ok``, ``other_version`` or ``unreachable``; a tool's own server is ``ok``.
     """
@@ -66,8 +83,7 @@ class Service:
     ogcapi: str | None = None
     title: str | None = None
     terms: Terms | None = None
-    attribution: tuple[str, ...] = ()
-    terms_notice: tuple[str, ...] = ()
+    lines: Lines = Lines()
     state: str = "ok"
 
     @property
@@ -190,9 +206,16 @@ def _service(entry: Mapping[str, Any], address: str) -> Service:
         terms=Terms(_reference(address, terms["url"]), _text(terms["version"]))
         if terms
         else None,
-        attribution=_texts(entry.get("attribution", [])),
-        terms_notice=_texts(entry.get("terms_notice", [])),
+        lines=lines_of(entry),
         state=_text(entry.get("state", "ok")),
+    )
+
+
+def lines_of(document: Mapping[str, Any]) -> Lines:
+    """Return the lines a document of a server carries (Nogat DEV-20.5)."""
+    return Lines(
+        _texts(document.get("attribution", [])),
+        _texts(document.get("terms_notice", [])),
     )
 
 

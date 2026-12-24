@@ -1,0 +1,11 @@
+date,year,H [cm],H_flag,Q [m3/s],Q_flag,attribution,terms_notice
+2024-09-01,2024,151.0,value,3.25,value,Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy,Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations
+2024-09-02,2024,152.0,value,3.5,value,Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone,
+2024-09-03,2024,153.0,value,3.75,value,,
+2024-09-04,2024,154.0,value,4.0,value,,
+2024-09-05,2024,155.0,value,4.25,value,,
+2024-09-06,2024,156.0,value,4.5,value,,
+2024-09-07,2024,157.0,value,4.75,value,,
+2024-09-08,2024,158.0,value,5.0,value,,
+2024-09-09,2024,,missing,5.25,value,,
+2024-09-10,2024,,missing,5.5,value,,

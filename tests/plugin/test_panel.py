@@ -13,12 +13,12 @@ from qgis.PyQt.QtCore import QCoreApplication, QTranslator
 from replay import Replay
 
 import goniec
-from goniec.server import Terms
+from goniec.server import Lines, Terms
 from goniec.shell import connections
 from goniec.shell.connection_dialog import ConnectionDialog
 from goniec.shell.connections import DEFAULT, Connection
 from goniec.shell.dock import GoniecDock
-from goniec.shell.modules import Context, Lines, Module
+from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, Network
 from goniec.shell.strip import linked
 from goniec.shell.texts import CONTEXT

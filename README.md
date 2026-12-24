@@ -24,6 +24,8 @@ folder. Turn the plugin on in „Plugins → Manage and install plugins”, unde
 1. Open the panel with Goniec's button, or with „Web → Goniec”.
 2. Choose a server and click „Connect”.
 3. Read the server's terms of service and accept them; the panel then opens.
+4. Search a station, or pick one on the map, to see its latest values and its series.
+5. Add the stations or the latest readings to the map in the tab „Layers”.
 
 ## More
 

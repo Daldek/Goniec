@@ -4,6 +4,14 @@
     <context>
         <name>Goniec</name>
         <message>
+            <source>Active</source>
+            <translation>Czynna</translation>
+        </message>
+        <message>
+            <source>Add to the map</source>
+            <translation>Dodaj do mapy</translation>
+        </message>
+        <message>
             <source>Address</source>
             <translation>Adres</translation>
         </message>
@@ -12,12 +20,36 @@
             <translation>Dodaj…</translation>
         </message>
         <message>
+            <source>Alarm level [cm]</source>
+            <translation>Stan alarmowy [cm]</translation>
+        </message>
+        <message>
             <source>Authentication</source>
             <translation>Uwierzytelnianie</translation>
         </message>
         <message>
+            <source>Catchment area [km²]</source>
+            <translation>Powierzchnia zlewni [km²]</translation>
+        </message>
+        <message>
+            <source>Choose H or Q.</source>
+            <translation>Wybierz H lub Q.</translation>
+        </message>
+        <message>
             <source>Choose a server and connect.</source>
             <translation>Wybierz serwer i połącz się.</translation>
+        </message>
+        <message>
+            <source>Choose a variable.</source>
+            <translation>Wybierz zmienną.</translation>
+        </message>
+        <message>
+            <source>Code</source>
+            <translation>Kod</translation>
+        </message>
+        <message>
+            <source>Columns: {columns}</source>
+            <translation>Kolumny: {columns}</translation>
         </message>
         <message>
             <source>Connect</source>
@@ -32,28 +64,192 @@
             <translation>Połączenie</translation>
         </message>
         <message>
+            <source>Copied for {program}.</source>
+            <translation>Skopiowano dla {program}.</translation>
+        </message>
+        <message>
+            <source>Copy</source>
+            <translation>Kopiuj</translation>
+        </message>
+        <message>
+            <source>Copy the table</source>
+            <translation>Kopiuj tabelę</translation>
+        </message>
+        <message>
+            <source>Data</source>
+            <translation>Dane</translation>
+        </message>
+        <message>
+            <source>Date</source>
+            <translation>Data</translation>
+        </message>
+        <message>
+            <source>Datum of the gauge zero</source>
+            <translation>Układ wysokości zera</translation>
+        </message>
+        <message>
+            <source>Days</source>
+            <translation>Dni</translation>
+        </message>
+        <message>
             <source>Disconnect</source>
             <translation>Rozłącz</translation>
+        </message>
+        <message>
+            <source>District</source>
+            <translation>Powiat</translation>
         </message>
         <message>
             <source>Edit…</source>
             <translation>Zmień…</translation>
         </message>
         <message>
+            <source>Elevation [m]</source>
+            <translation>Wysokość [m]</translation>
+        </message>
+        <message>
+            <source>End: {end}</source>
+            <translation>Koniec: {end}</translation>
+        </message>
+        <message>
+            <source>Established</source>
+            <translation>Rok założenia</translation>
+        </message>
+        <message>
+            <source>Gauge zero [m]</source>
+            <translation>Zero wodowskazu [m]</translation>
+        </message>
+        <message>
             <source>Give a name that no other connection has.</source>
             <translation>Podaj nazwę, której nie ma żadne inne połączenie.</translation>
+        </message>
+        <message>
+            <source>Goniec does not understand the server's answer.</source>
+            <translation>Goniec nie rozumie odpowiedzi serwera.</translation>
+        </message>
+        <message>
+            <source>Highest level [cm]</source>
+            <translation>Najwyższy stan [cm]</translation>
+        </message>
+        <message>
+            <source>Highest level, date</source>
+            <translation>Najwyższy stan, data</translation>
+        </message>
+        <message>
+            <source>Hydrographic code</source>
+            <translation>Kod hydrograficzny</translation>
         </message>
         <message>
             <source>I accept the terms of service</source>
             <translation>Akceptuję regulamin</translation>
         </message>
         <message>
+            <source>Interval: {interval}, values: {count}, type: {type}</source>
+            <translation>Krok: {interval}, liczba wartości: {count}, typ: {type}</translation>
+        </message>
+        <message>
+            <source>Kind</source>
+            <translation>Rodzaj</translation>
+        </message>
+        <message>
+            <source>Layers</source>
+            <translation>Warstwy</translation>
+        </message>
+        <message>
+            <source>Lowest level [cm]</source>
+            <translation>Najniższy stan [cm]</translation>
+        </message>
+        <message>
+            <source>Lowest level, date</source>
+            <translation>Najniższy stan, data</translation>
+        </message>
+        <message>
             <source>Name</source>
             <translation>Nazwa</translation>
         </message>
         <message>
+            <source>Name, river or code</source>
+            <translation>Nazwa, rzeka lub kod</translation>
+        </message>
+        <message>
+            <source>Now</source>
+            <translation>Teraz</translation>
+        </message>
+        <message>
+            <source>Pick on the map</source>
+            <translation>Wskaż na mapie</translation>
+        </message>
+        <message>
+            <source>Program</source>
+            <translation>Program</translation>
+        </message>
+        <message>
+            <source>Property</source>
+            <translation>Właściwość</translation>
+        </message>
+        <message>
+            <source>Provider</source>
+            <translation>Dostawca</translation>
+        </message>
+        <message>
+            <source>Province</source>
+            <translation>Województwo</translation>
+        </message>
+        <message>
+            <source>QGIS could not read the layer {name}.</source>
+            <translation>QGIS nie odczytał warstwy {name}.</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>Odczyt…</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Odśwież</translation>
+        </message>
+        <message>
             <source>Remove</source>
             <translation>Usuń</translation>
+        </message>
+        <message>
+            <source>River kilometre [km]</source>
+            <translation>Kilometr rzeki [km]</translation>
+        </message>
+        <message>
+            <source>River or lake</source>
+            <translation>Rzeka lub jezioro</translation>
+        </message>
+        <message>
+            <source>Save CSV…</source>
+            <translation>Zapisz CSV…</translation>
+        </message>
+        <message>
+            <source>Save HEC-DSS…</source>
+            <translation>Zapisz HEC-DSS…</translation>
+        </message>
+        <message>
+            <source>Save as</source>
+            <translation>Zapisz jako</translation>
+        </message>
+        <message>
+            <source>Saved: {path}</source>
+            <translation>Zapisano: {path}</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>Serie</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>Pokaż</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>Pokaż dalsze</translation>
+        </message>
+        <message>
+            <source>Show on the map</source>
+            <translation>Pokaż na mapie</translation>
         </message>
         <message>
             <source>Sources</source>
@@ -62,6 +258,22 @@
         <message>
             <source>Sources and terms</source>
             <translation>Źródła i warunki</translation>
+        </message>
+        <message>
+            <source>Stage</source>
+            <translation>Stan wody</translation>
+        </message>
+        <message>
+            <source>Start: {start} ({zone})</source>
+            <translation>Początek: {start} ({zone})</translation>
+        </message>
+        <message>
+            <source>Station</source>
+            <translation>Stacja</translation>
+        </message>
+        <message>
+            <source>Stations</source>
+            <translation>Stacje</translation>
         </message>
         <message>
             <source>Terms of service</source>
@@ -92,8 +304,28 @@
             <translation>Adres musi zaczynać się od http:// albo https://.</translation>
         </message>
         <message>
+            <source>The file was not saved: {why}</source>
+            <translation>Pliku nie zapisano: {why}</translation>
+        </message>
+        <message>
+            <source>The numbers have a decimal point: set the program to it.</source>
+            <translation>Liczby mają kropkę dziesiętną: ustaw ją w programie.</translation>
+        </message>
+        <message>
             <source>The server did not answer: {why}</source>
             <translation>Serwer nie odpowiedział: {why}</translation>
+        </message>
+        <message>
+            <source>The server does not answer. You see what it served on {date}.</source>
+            <translation>Serwer nie odpowiada. Widać to, co udostępniał {date}.</translation>
+        </message>
+        <message>
+            <source>The server has no current data of this station.</source>
+            <translation>Serwer nie ma danych bieżących tej stacji.</translation>
+        </message>
+        <message>
+            <source>The server has no series of this station.</source>
+            <translation>Serwer nie ma serii tej stacji.</translation>
         </message>
         <message>
             <source>The server's limit of requests is used up. Try again in {seconds} s.</source>
@@ -108,12 +340,92 @@
             <translation>Ten serwer nie ma usługi, którą zna Goniec.</translation>
         </message>
         <message>
+            <source>This server has no stations and no map layers.</source>
+            <translation>Ten serwer nie ma stacji ani warstw mapy.</translation>
+        </message>
+        <message>
+            <source>Time (UTC)</source>
+            <translation>Czas (UTC)</translation>
+        </message>
+        <message>
+            <source>Time zone</source>
+            <translation>Strefa czasowa</translation>
+        </message>
+        <message>
+            <source>Unit</source>
+            <translation>Jednostka</translation>
+        </message>
+        <message>
+            <source>Value</source>
+            <translation>Wartość</translation>
+        </message>
+        <message>
+            <source>Variable</source>
+            <translation>Zmienna</translation>
+        </message>
+        <message>
+            <source>Variables</source>
+            <translation>Zmienne</translation>
+        </message>
+        <message>
+            <source>Warning level [cm]</source>
+            <translation>Stan ostrzegawczy [cm]</translation>
+        </message>
+        <message>
+            <source>Water level and discharge for HEC</source>
+            <translation>Stan wody i przepływ dla HEC</translation>
+        </message>
+        <message>
+            <source>above the gauge zero</source>
+            <translation>nad zerem wodowskazu</translation>
+        </message>
+        <message>
+            <source>as the server chooses</source>
+            <translation>wybiera serwer</translation>
+        </message>
+        <message>
+            <source>elevation</source>
+            <translation>rzędna</translation>
+        </message>
+        <message>
+            <source>groundwater</source>
+            <translation>wód podziemnych</translation>
+        </message>
+        <message>
+            <source>hydrological</source>
+            <translation>hydrologiczna</translation>
+        </message>
+        <message>
+            <source>meteorological</source>
+            <translation>meteorologiczna</translation>
+        </message>
+        <message>
+            <source>no</source>
+            <translation>nie</translation>
+        </message>
+        <message>
+            <source>operational data, unverified</source>
+            <translation>dane operacyjne, niezweryfikowane</translation>
+        </message>
+        <message>
+            <source>sea</source>
+            <translation>morska</translation>
+        </message>
+        <message>
+            <source>yes</source>
+            <translation>tak</translation>
+        </message>
+        <message>
             <source>{name} is unavailable now. Try again later.</source>
             <translation>{name}: usługa jest teraz niedostępna. Spróbuj ponownie później.</translation>
         </message>
         <message>
             <source>{name} {version} serves version {served} of its API and Goniec knows version {spoken}. Update Goniec or choose another server.</source>
             <translation>{name} {version} udostępnia API w wersji {served}, a Goniec zna wersję {spoken}. Zaktualizuj Gońca albo wybierz inny serwer.</translation>
+        </message>
+        <message>
+            <source>{shown} of {total}</source>
+            <translation>{shown} z {total}</translation>
         </message>
     </context>
 </TS>

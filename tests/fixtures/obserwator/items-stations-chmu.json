@@ -1,0 +1,235 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "0-20000-0-99903",
+   "geometry": null,
+   "properties": {
+    "station_code": "0-20000-0-99903",
+    "name": "Nordvik, Base",
+    "kind": "meteo",
+    "provider": "CHMU",
+    "active": true,
+    "elevation_m": null,
+    "established_year": 1950,
+    "gauge_zero_m": null,
+    "hydrographic_code": null,
+    "location_missing_reason": "outside_country",
+    "location_source": null,
+    "location_uncertainty_m": null,
+    "meteo_kind": null,
+    "river": null,
+    "river_km": null,
+    "river_order": null,
+    "thresholds": null,
+    "datasets": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "0-203-0-90000000002",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     15.27,
+     49.85
+    ]
+   },
+   "properties": {
+    "station_code": "0-203-0-90000000002",
+    "name": "Srážková Lhota",
+    "kind": "meteo",
+    "provider": "CHMU",
+    "active": true,
+    "elevation_m": 455.0,
+    "established_year": 1994,
+    "gauge_zero_m": null,
+    "hydrographic_code": null,
+    "location_missing_reason": null,
+    "location_source": "cz.chmu.meteo_now",
+    "location_uncertainty_m": 556.6,
+    "meteo_kind": null,
+    "river": null,
+    "river_km": null,
+    "river_order": null,
+    "thresholds": null,
+    "datasets": "cz.chmu.meteo_daily"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "0-203-0-90001",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.8213,
+     50.2147
+    ]
+   },
+   "properties": {
+    "station_code": "0-203-0-90001",
+    "name": "Fiktivní Ves-Horní",
+    "kind": "meteo",
+    "provider": "CHMU",
+    "active": true,
+    "elevation_m": 318.5,
+    "established_year": 1961,
+    "gauge_zero_m": null,
+    "hydrographic_code": null,
+    "location_missing_reason": null,
+    "location_source": "cz.chmu.meteo_now",
+    "location_uncertainty_m": 150.0,
+    "meteo_kind": null,
+    "river": null,
+    "river_km": null,
+    "river_order": null,
+    "thresholds": null,
+    "datasets": "cz.chmu.meteo_daily"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "0-203-1-900001",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     15.6012345,
+     50.4032345
+    ]
+   },
+   "properties": {
+    "station_code": "0-203-1-900001",
+    "name": "Špindlerův Mlýn",
+    "kind": "hydro",
+    "provider": "CHMU",
+    "active": true,
+    "elevation_m": null,
+    "established_year": null,
+    "gauge_zero_m": null,
+    "hydrographic_code": "1-05-03-0110",
+    "location_missing_reason": null,
+    "location_source": "cz.chmu.hydro_now",
+    "location_uncertainty_m": 150.0,
+    "meteo_kind": null,
+    "river": "Labe",
+    "river_km": null,
+    "river_order": null,
+    "thresholds": "{\"H\":{\"drought\":45,\"q50\":230,\"spa1\":120,\"spa2\":150,\"spa3\":180,\"unit\":\"cm\"},\"Q\":{\"drought\":0.215,\"q50\":96,\"spa1\":14.2,\"spa2\":25.6,\"spa3\":38.9,\"unit\":\"m3/s\"},\"source\":\"chmu_hydro_now\",\"type\":\"H\"}",
+    "datasets": "cz.chmu.hydro_daily"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "0-203-1-900002",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     17.2512345,
+     49.8512345
+    ]
+   },
+   "properties": {
+    "station_code": "0-203-1-900002",
+    "name": "Zapadlá Ves",
+    "kind": "hydro",
+    "provider": "CHMU",
+    "active": false,
+    "elevation_m": null,
+    "established_year": null,
+    "gauge_zero_m": null,
+    "hydrographic_code": "2-01-02-0030",
+    "location_missing_reason": null,
+    "location_source": "cz.chmu.hydro_stations",
+    "location_uncertainty_m": 150.0,
+    "meteo_kind": null,
+    "river": "Zapadlý potok",
+    "river_km": null,
+    "river_order": null,
+    "thresholds": "{\"H\":{\"drought\":null,\"q50\":null,\"spa1\":null,\"spa2\":null,\"spa3\":null,\"unit\":\"cm\"},\"Q\":{\"drought\":0.12,\"q50\":57.3,\"spa1\":8.4,\"spa2\":15.1,\"spa3\":22.8,\"unit\":\"m3/s\"},\"source\":\"chmu_hydro_stations\",\"type\":\"Q\"}",
+    "datasets": "cz.chmu.hydro_daily"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "0-203-1-900004",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.6012345,
+     49.2012345
+    ]
+   },
+   "properties": {
+    "station_code": "0-203-1-900004",
+    "name": "Nulová Lhota",
+    "kind": "hydro",
+    "provider": "CHMU",
+    "active": true,
+    "elevation_m": null,
+    "established_year": null,
+    "gauge_zero_m": null,
+    "hydrographic_code": null,
+    "location_missing_reason": null,
+    "location_source": "cz.chmu.hydro_stations",
+    "location_uncertainty_m": 150.0,
+    "meteo_kind": null,
+    "river": "Bezejmenný potok",
+    "river_km": null,
+    "river_order": null,
+    "thresholds": "{\"H\":{\"drought\":30,\"q50\":210,\"spa1\":null,\"spa2\":140,\"spa3\":170,\"unit\":\"cm\"},\"Q\":{\"drought\":null,\"q50\":null,\"spa1\":null,\"spa2\":null,\"spa3\":null,\"unit\":\"m3/s\"},\"source\":\"chmu_hydro_now\",\"type\":\"H\"}",
+    "datasets": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "0-203-1-CB900003",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.3012345,
+     49.6012345
+    ]
+   },
+   "properties": {
+    "station_code": "0-203-1-CB900003",
+    "name": "Smyšlená Ves",
+    "kind": "hydro",
+    "provider": "CHMU",
+    "active": true,
+    "elevation_m": null,
+    "established_year": null,
+    "gauge_zero_m": null,
+    "hydrographic_code": "1-08-01-0010",
+    "location_missing_reason": null,
+    "location_source": "cz.chmu.hydro_now",
+    "location_uncertainty_m": 150.0,
+    "meteo_kind": null,
+    "river": "Vymyšlenka",
+    "river_km": null,
+    "river_order": null,
+    "thresholds": "{\"H\":{\"drought\":null,\"q50\":null,\"spa1\":null,\"spa2\":null,\"spa3\":null,\"unit\":\"cm\"},\"Q\":{\"drought\":0.08,\"q50\":42.7,\"spa1\":6.5,\"spa2\":11.2,\"spa3\":17.4,\"unit\":\"m3/s\"},\"source\":\"chmu_hydro_now\",\"type\":\"Q\"}",
+    "datasets": ""
+   }
+  }
+ ],
+ "numberMatched": 7,
+ "numberReturned": 7,
+ "links": [
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/stations-chmu/items",
+   "rel": "self",
+   "type": "application/geo+json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/stations-chmu",
+   "rel": "collection",
+   "type": "application/json"
+  }
+ ],
+ "attribution": [
+  "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+  "Dane ČHMÚ zostały przetworzone",
+  "Źródło: Český úřad zeměměřický a katastrální (ČÚZK), RÚIAN (pozyskano 2026-11-13), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone"
+ ]
+}

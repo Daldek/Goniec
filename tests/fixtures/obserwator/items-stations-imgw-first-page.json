@@ -1,0 +1,109 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "123750000",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.01,
+     52.23
+    ]
+   },
+   "properties": {
+    "station_code": "123750000",
+    "name": "Warszawa",
+    "kind": "meteo",
+    "provider": "IMGW",
+    "absolute_max_level_cm": null,
+    "absolute_max_level_dates": null,
+    "absolute_min_level_cm": null,
+    "absolute_min_level_dates": null,
+    "active": true,
+    "alarm_level_cm": null,
+    "catchment_area_km2": null,
+    "details_source": null,
+    "district": null,
+    "elevation_m": null,
+    "established_year": null,
+    "gauge_zero_datum": null,
+    "gauge_zero_m": null,
+    "hydrographic_code": null,
+    "location_missing_reason": null,
+    "location_source": "pl.imgw.meteo_now",
+    "location_uncertainty_m": 556.6,
+    "meteo_kind": "precipitation",
+    "province": null,
+    "river": null,
+    "river_km": null,
+    "river_order": null,
+    "warning_level_cm": null,
+    "datasets": "pl.imgw.meteo_precip_daily"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "123760000",
+   "geometry": null,
+   "properties": {
+    "station_code": "123760000",
+    "name": "Stacja Bez Miejsca",
+    "kind": "meteo",
+    "provider": "IMGW",
+    "absolute_max_level_cm": null,
+    "absolute_max_level_dates": null,
+    "absolute_min_level_cm": null,
+    "absolute_min_level_dates": null,
+    "active": true,
+    "alarm_level_cm": null,
+    "catchment_area_km2": null,
+    "details_source": null,
+    "district": null,
+    "elevation_m": null,
+    "established_year": null,
+    "gauge_zero_datum": null,
+    "gauge_zero_m": null,
+    "hydrographic_code": null,
+    "location_missing_reason": "none",
+    "location_source": null,
+    "location_uncertainty_m": null,
+    "meteo_kind": "precipitation",
+    "province": null,
+    "river": null,
+    "river_km": null,
+    "river_order": null,
+    "warning_level_cm": null,
+    "datasets": "pl.imgw.meteo_precip_daily"
+   }
+  }
+ ],
+ "numberMatched": 6,
+ "numberReturned": 2,
+ "links": [
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/stations-imgw/items?limit=2",
+   "rel": "self",
+   "type": "application/geo+json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/stations-imgw",
+   "rel": "collection",
+   "type": "application/json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/stations-imgw/items?limit=2&offset=2",
+   "rel": "next",
+   "type": "application/geo+json"
+  }
+ ],
+ "attribution": [
+  "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+  "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone",
+  "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, PRG (wytworzono 2026, pozyskano 2026-11-13); dane przetworzone"
+ ],
+ "terms_notice": [
+  "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations",
+  "Regulamin serwisu hydrologicznego IMGW-PIB: https://hydro.imgw.pl/#/regulamin"
+ ]
+}

@@ -33,6 +33,43 @@ does not know.
 The strip at the bottom names the sources of what you see. „Sources and terms” shows them
 with the terms of the providers; „Terms of service” opens those of the server.
 
+## Obserwator
+
+### Stations
+
+The list holds the stations of every provider the server serves. Search by name, river or
+code, without regard to case and diacritics, or click „Pick on the map” and then the map.
+„Show on the map” centres the map on the chosen station.
+
+| Tab | Shows |
+|---|---|
+| Station | what the provider's catalog says of the station |
+| Now | the latest values with their units and times in UTC; „operational data, unverified” unless the provider verified them |
+| Series | the station's series: choose the data, the variables and the days, then „Show” |
+
+A tab is absent when the server does not serve its data.
+
+When the server does not answer, the panel shows what it served last and says when.
+
+### Taking values with you
+
+- „Copy” puts the rows shown on the clipboard, separated by tabs, with a decimal point.
+- „Save CSV…” saves the server's own file of the chosen days, sources and terms included.
+- „Copy the table” gives water level (H) and discharge (Q) in the form HEC-RAS or HEC-HMS
+  takes in its editor. The start, the interval and the type to set there stand below the
+  button, with what the server says of the stage. HEC-HMS takes one variable at a time.
+- „Save HEC-DSS…” saves the same as a DSS file, where the server writes them.
+
+The clipboard holds the values only: name their sources, which the strip shows, where you
+use them.
+
+### Map layers
+
+„Layers” lists the server's collections. A layer added from it is QGIS's own layer of an
+„OGC API – Features”: a project with it opens without Goniec too. Its sources and terms are
+in the layer's properties, under „Metadata”. A layer of latest readings reads its data
+again every 10 minutes.
+
 ## Requests
 
 Goniec sends `GET` requests only, through QGIS's network settings (its proxy, its timeout
