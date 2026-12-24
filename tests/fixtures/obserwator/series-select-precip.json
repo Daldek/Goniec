@@ -1,0 +1,33 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.12.1",
+ "command": "series select",
+ "check": false,
+ "status": "ok",
+ "result": {
+  "schema": "obserwator-selection/1",
+  "dataset": "pl.imgw.meteo_precip_daily",
+  "version": "series/versions/imgw_meteo_precip_daily/2026-10-17_cc3f9bf7/series.json",
+  "stations": [
+   "123750000"
+  ],
+  "variables": [
+   "P",
+   "snow_cover",
+   "fresh_snow"
+  ],
+  "years": [
+   2001
+  ],
+  "year_type": "calendar"
+ },
+ "attribution": [
+  "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+  "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+ ],
+ "terms_notice": [
+  "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+ ],
+ "notices": []
+}

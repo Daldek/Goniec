@@ -217,5 +217,126 @@
    "Cache-Control": "public, max-age=86400"
   },
   "file": "items-stations-imgw-first-page.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/stations/read?station=0-203-1-900001",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"ee6e6c72194a0642f3d922a3f766062d\"",
+   "Cache-Control": "private, max-age=3600"
+  },
+  "file": "card-chmu-hydro.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/stations/read?station=149190310",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"651ea7bb0623dee2665b7bdabbaba15c\"",
+   "Cache-Control": "private, max-age=3600"
+  },
+  "file": "card-imgw-hydro.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/stations/read?station=123750000",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"e348dd067df5f5c2e501b2bb6ca48a7c\"",
+   "Cache-Control": "private, max-age=3600"
+  },
+  "file": "card-imgw-precip.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/subdaily",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"6474cefada29eb186c22fc5b428cb16c\"",
+   "Cache-Control": "private, max-age=0"
+  },
+  "file": "subdaily.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-01-14&end=2026-01-14&program=ras&form=table&tz=UTC",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"998f8a1ae8af8bbc072f47af88c04210\"",
+   "Cache-Control": "private, max-age=3600"
+  },
+  "file": "hec-hourly-2026-01-14-utc.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-01-14&end=2026-01-14&program=ras&form=table&tz=UTC%2B01%3A00",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"92f8eace39a9dbdc1430ea2602db9e12\"",
+   "Cache-Control": "private, max-age=3600"
+  },
+  "file": "hec-hourly-2026-01-14-utc1.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-07-14&end=2026-07-14&program=ras&form=table&tz=UTC",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"cc526731fcac2a3aff9f45995f69d05d\"",
+   "Cache-Control": "private, max-age=3600"
+  },
+  "file": "hec-hourly-2026-07-14-utc.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-07-14&end=2026-07-14&program=ras&form=table&tz=UTC%2B01%3A00",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"efb895fb1511fbf743ef6dd167792fa1\"",
+   "Cache-Control": "private, max-age=3600"
+  },
+  "file": "hec-hourly-2026-07-14-utc1.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/read?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H%2CQ&start=2026-07-14&end=2026-07-14&limit=1000",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"b7064059d78ec573e0df2a08eaf0f34d\"",
+   "Cache-Control": "private, max-age=3600"
+  },
+  "file": "series-read-hourly.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/select?dataset=pl.imgw.meteo_precip_daily&stations=123750000",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"046ff4a6fa4267cd0667122f1d85fc66\"",
+   "Cache-Control": "private, max-age=3600"
+  },
+  "file": "series-select-precip.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/read?version=series%2Fversions%2Fimgw_meteo_precip_daily%2F2026-10-17_cc3f9bf7%2Fseries.json&station=123750000&variables=P&start=2001-01-01&end=2001-12-31&limit=1000",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"192a1ba76327e91e5796948a75a011c9\"",
+   "Cache-Control": "private, max-age=86400"
+  },
+  "file": "series-read-precip.json"
  }
 ]
