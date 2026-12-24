@@ -50,7 +50,9 @@ def test_a_fronts_own_address_gives_every_service_at_its_site() -> None:
     assert service.terms is not None
     assert service.terms.url == f"{SITE}terms.html"
     assert service.name == "Obserwator"
-    assert any("IMGW" in line or "Meteorologii" in line for line in service.attribution)
+    assert any(
+        "IMGW" in line or "Meteorologii" in line for line in service.lines.attribution
+    )
 
 
 def test_a_tools_own_server_is_read_relative_to_its_document() -> None:

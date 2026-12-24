@@ -1,0 +1,26 @@
+{
+ "title": "Latarnik",
+ "description": "",
+ "links": [
+  {
+   "href": "https://latarnik.example.org/ogcapi/",
+   "rel": "self",
+   "type": "application/json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/api",
+   "rel": "service-desc",
+   "type": "application/vnd.oai.openapi+json;version=3.0"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/conformance",
+   "rel": "conformance",
+   "type": "application/json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections",
+   "rel": "data",
+   "type": "application/json"
+  }
+ ]
+}

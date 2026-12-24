@@ -1,0 +1,232 @@
+{
+ "links": [
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections",
+   "rel": "self",
+   "type": "application/json"
+  }
+ ],
+ "collections": [
+  {
+   "id": "hydrograf-streams",
+   "title": "Cieki",
+   "links": [
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/hydrograf-streams",
+     "rel": "self",
+     "type": "application/json"
+    }
+   ]
+  },
+  {
+   "id": "stations-imgw",
+   "title": "Stacje: IMGW-PIB",
+   "description": "Stacje z bieżącego katalogu stacji IMGW-PIB w magazynie serwera: punkt każdej stacji (bez punktu, gdy nie ma położenia), kod stacji jako identyfikator obiektu, właściwości z katalogu (obiekt lub lista jako tekst JSON) i datasets, serie zawierające stację, rozdzielone znakiem ;.\n\nŹródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy\nDane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone\nŹródło: Główny Urząd Geodezji i Kartografii – GUGiK, PRG (wytworzono 2026, pozyskano 2026-11-13); dane przetworzone\nRegulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations\nRegulamin serwisu hydrologicznego IMGW-PIB: https://hydro.imgw.pl/#/regulamin",
+   "links": [
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/stations-imgw",
+     "rel": "self",
+     "type": "application/json"
+    },
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/stations-imgw/items",
+     "rel": "items",
+     "type": "application/geo+json"
+    },
+    {
+     "href": "https://danepubliczne.imgw.pl/regulations",
+     "rel": "license",
+     "type": "text/html",
+     "title": "IMGW-PIB"
+    }
+   ],
+   "itemType": "feature",
+   "crs": [
+    "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+   ],
+   "extent": {
+    "spatial": {
+     "bbox": [
+      [
+       20.1,
+       49.7,
+       21.01,
+       52.23
+      ]
+     ],
+     "crs": "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+    }
+   }
+  },
+  {
+   "id": "latest-imgw-hydro",
+   "title": "Ostatnie odczyty: IMGW-PIB, hydrologiczne",
+   "description": "dane operacyjne, niezweryfikowane: ostatnie odczyty stacji IMGW-PIB (rodzaj: hydrologiczne) z migawki danych bieżących serwera, najwyżej dziesięciominutowej; punkt każdej stacji katalogu z odczytem, wartość, jednostka i czas (UTC) każdej zmiennej, a sumy także jej okres (ISO 8601), poziom weryfikacji (tier) i fetched_at, czas migawki.\n\nŹródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy\nDane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone\nŹródło: Główny Urząd Geodezji i Kartografii – GUGiK, PRG (wytworzono 2026, pozyskano 2026-11-13); dane przetworzone\nRegulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations\nRegulamin serwisu hydrologicznego IMGW-PIB: https://hydro.imgw.pl/#/regulamin",
+   "links": [
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/latest-imgw-hydro",
+     "rel": "self",
+     "type": "application/json"
+    },
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/latest-imgw-hydro/items",
+     "rel": "items",
+     "type": "application/geo+json"
+    },
+    {
+     "href": "https://danepubliczne.imgw.pl/regulations",
+     "rel": "license",
+     "type": "text/html",
+     "title": "IMGW-PIB"
+    }
+   ],
+   "itemType": "feature",
+   "crs": [
+    "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+   ],
+   "extent": {
+    "spatial": {
+     "bbox": [
+      [
+       20.1,
+       49.7,
+       20.1,
+       49.7
+      ]
+     ],
+     "crs": "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+    }
+   }
+  },
+  {
+   "id": "latest-imgw-meteo",
+   "title": "Ostatnie odczyty: IMGW-PIB, meteorologiczne",
+   "description": "dane operacyjne, niezweryfikowane: ostatnie odczyty stacji IMGW-PIB (rodzaj: meteorologiczne) z migawki danych bieżących serwera, najwyżej dziesięciominutowej; punkt każdej stacji katalogu z odczytem, wartość, jednostka i czas (UTC) każdej zmiennej, a sumy także jej okres (ISO 8601), poziom weryfikacji (tier) i fetched_at, czas migawki.\n\nŹródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy\nDane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone\nŹródło: Główny Urząd Geodezji i Kartografii – GUGiK, PRG (wytworzono 2026, pozyskano 2026-11-13); dane przetworzone\nRegulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations\nRegulamin serwisu hydrologicznego IMGW-PIB: https://hydro.imgw.pl/#/regulamin",
+   "links": [
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/latest-imgw-meteo",
+     "rel": "self",
+     "type": "application/json"
+    },
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/latest-imgw-meteo/items",
+     "rel": "items",
+     "type": "application/geo+json"
+    },
+    {
+     "href": "https://danepubliczne.imgw.pl/regulations",
+     "rel": "license",
+     "type": "text/html",
+     "title": "IMGW-PIB"
+    }
+   ],
+   "itemType": "feature",
+   "crs": [
+    "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+   ],
+   "extent": {
+    "spatial": {
+     "bbox": [
+      [
+       21.01,
+       52.23,
+       21.01,
+       52.23
+      ]
+     ],
+     "crs": "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+    }
+   }
+  },
+  {
+   "id": "stations-chmu",
+   "title": "Stacje: ČHMÚ",
+   "description": "Stacje z bieżącego katalogu stacji ČHMÚ w magazynie serwera: punkt każdej stacji (bez punktu, gdy nie ma położenia), kod stacji jako identyfikator obiektu, właściwości z katalogu (obiekt lub lista jako tekst JSON) i datasets, serie zawierające stację, rozdzielone znakiem ;.\n\nŹródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)\nDane ČHMÚ zostały przetworzone\nŹródło: Český úřad zeměměřický a katastrální (ČÚZK), RÚIAN (pozyskano 2026-11-13), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone",
+   "links": [
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/stations-chmu",
+     "rel": "self",
+     "type": "application/json"
+    },
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/stations-chmu/items",
+     "rel": "items",
+     "type": "application/geo+json"
+    },
+    {
+     "href": "https://creativecommons.org/licenses/by/4.0/",
+     "rel": "license",
+     "type": "text/html",
+     "title": "CC-BY-4.0"
+    },
+    {
+     "href": "https://www.chmi.cz/vylou%C4%8Den%C3%AD-odpov%C4%9Bdnosti",
+     "rel": "license",
+     "type": "text/html"
+    }
+   ],
+   "itemType": "feature",
+   "crs": [
+    "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+   ],
+   "extent": {
+    "spatial": {
+     "bbox": [
+      [
+       14.3012345,
+       49.2012345,
+       17.2512345,
+       50.4032345
+      ]
+     ],
+     "crs": "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+    }
+   }
+  },
+  {
+   "id": "latest-chmu-hydro",
+   "title": "Ostatnie odczyty: ČHMÚ, hydrologiczne",
+   "description": "dane operacyjne, niezweryfikowane: ostatnie odczyty stacji ČHMÚ (rodzaj: hydrologiczne) z migawki danych bieżących serwera, najwyżej dziesięciominutowej; punkt każdej stacji katalogu z odczytem, wartość, jednostka i czas (UTC) każdej zmiennej, a sumy także jej okres (ISO 8601), poziom weryfikacji (tier) i fetched_at, czas migawki.\n\nŹródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)\nDane ČHMÚ zostały przetworzone\nŹródło: Český úřad zeměměřický a katastrální (ČÚZK), RÚIAN (pozyskano 2026-11-13), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone",
+   "links": [
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/latest-chmu-hydro",
+     "rel": "self",
+     "type": "application/json"
+    },
+    {
+     "href": "https://latarnik.example.org/ogcapi/collections/latest-chmu-hydro/items",
+     "rel": "items",
+     "type": "application/geo+json"
+    },
+    {
+     "href": "https://creativecommons.org/licenses/by/4.0/",
+     "rel": "license",
+     "type": "text/html",
+     "title": "CC-BY-4.0"
+    },
+    {
+     "href": "https://www.chmi.cz/vylou%C4%8Den%C3%AD-odpov%C4%9Bdnosti",
+     "rel": "license",
+     "type": "text/html"
+    }
+   ],
+   "itemType": "feature",
+   "crs": [
+    "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+   ],
+   "extent": {
+    "spatial": {
+     "bbox": [
+      [
+       14.3012345,
+       49.2012345,
+       17.2512345,
+       50.4032345
+      ]
+     ],
+     "crs": "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+    }
+   }
+  }
+ ]
+}

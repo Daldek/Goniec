@@ -1,0 +1,221 @@
+[
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/datasets/list?limit=1000",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"feafc48f57f3cbd60d654c2b6d13a7e6\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "datasets-list.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/select?dataset=pl.imgw.hydro_daily&stations=149190310",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"f37225d9c2166356140bc47b2cd1a8b9\"",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "series-select.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/read?version=series%2Fversions%2Fimgw_hydro_daily%2F2026-12-01_10a3ae30%2Fseries.json&station=149190310&variables=H%2CQ&start=2023-11-01&end=2024-10-31&limit=1000",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"9be436bd8a3b35f6de9596b453961083\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "series-read.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/read?version=series%2Fversions%2Fimgw_hydro_daily%2F2026-12-01_10a3ae30%2Fseries.json&station=149190310&variables=H%2CQ&start=2023-11-01&end=2024-10-31&limit=5",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"cd45ef53756b10d63675024794d2dd30\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "series-read-first-page.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/export?version=series%2Fversions%2Fimgw_hydro_daily%2F2026-12-01_10a3ae30%2Fseries.json&station=149190310&variables=H%2CQ&start=2024-09-01&end=2024-09-10&format=csv",
+  "status": 200,
+  "headers": {
+   "Content-Disposition": "attachment; filename=\"obserwator_series_pl.imgw.hydro_daily_149190310.csv\"",
+   "Content-Type": "text/csv; charset=utf-8",
+   "ETag": "\"5b1f5c154943d0910f3cbf56b918c8a5\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "series-export.csv"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/hec?version=series%2Fversions%2Fimgw_hydro_daily%2F2026-12-01_10a3ae30%2Fseries.json&station=149190310&variables=H%2CQ&start=2024-09-01&end=2024-09-08&program=ras&form=table",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"74d991900675b67e04063166e5e62772\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "hec-ras.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/hec?version=series%2Fversions%2Fimgw_hydro_daily%2F2026-12-01_10a3ae30%2Fseries.json&station=149190310&variables=Q&start=2024-09-01&end=2024-09-13&program=ras&form=table",
+  "status": 422,
+  "headers": {
+   "Content-Type": "application/problem+json",
+   "Cache-Control": "no-store"
+  },
+  "file": "hec-ras-refused.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/current/read?provider=CHMU&kind=hydro&station=0-203-1-900001",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"8fa3e99cd4c60299e6c175644ad01e9f\"",
+   "Cache-Control": "public, max-age=0"
+  },
+  "file": "current-chmu-hydro.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/current/read?provider=CHMU&kind=meteo&station=0-20000-0-11406",
+  "status": 403,
+  "headers": {
+   "Content-Type": "application/problem+json",
+   "Cache-Control": "no-store"
+  },
+  "file": "current-refused.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"8800220a1d2d70534f7e647641be774c\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "ogc-landing.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/conformance",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"3679314beac110fd6b77c9a44ea9f584\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "ogc-conformance.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"c10fe7e8f204f8b62d9cfb4195370333\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "ogc-collections.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/api",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.oai.openapi+json;version=3.0",
+   "ETag": "\"7c3a54f4480ef31c255390bd45a930a2\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "ogc-api.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/stations-imgw",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"b9dcfa2ecafd313fdd8f09bcc3eb9d6c\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "collection-stations-imgw.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/stations-imgw/items",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/geo+json",
+   "ETag": "\"d5a090aae0e41b090656ceaa71e9016b\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "items-stations-imgw.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/stations-chmu",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"766cbc327ec2cbb896cc4dc195118eff\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "collection-stations-chmu.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/stations-chmu/items",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/geo+json",
+   "ETag": "\"6fad49cf329036b7ed07154adfe278d0\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "items-stations-chmu.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/latest-chmu-hydro",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"948e55de34a250a3c10c3d5488d17076\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "collection-latest-chmu-hydro.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/latest-chmu-hydro/items",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/geo+json",
+   "ETag": "\"52c4c2db39d7b2917a1ffdd69f921448\"",
+   "Cache-Control": "public, max-age=0"
+  },
+  "file": "items-latest-chmu-hydro.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/stations-imgw/items?limit=2",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/geo+json",
+   "ETag": "\"f8e8ecd01130d95964398f17587d8b96\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "items-stations-imgw-first-page.json"
+ }
+]

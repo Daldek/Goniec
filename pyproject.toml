@@ -74,7 +74,13 @@ source = ["goniec"]
 branch = true
 # They import QGIS, which the gate's environment lacks: `scripts/test-in-qgis.sh`
 # tests them (CLAUDE.md, Deviations).
-omit = ["goniec/shell/*"]
+omit = [
+    "goniec/shell/*",
+    "goniec/obserwator/layers.py",
+    "goniec/obserwator/panel.py",
+    "goniec/obserwator/series.py",
+    "goniec/obserwator/tables.py",
+]
 
 [tool.coverage.report]
 fail_under = 80
