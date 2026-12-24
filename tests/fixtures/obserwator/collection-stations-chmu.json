@@ -1,0 +1,45 @@
+{
+ "id": "stations-chmu",
+ "title": "Stacje: ČHMÚ",
+ "description": "Stacje z bieżącego katalogu stacji ČHMÚ w magazynie serwera: punkt każdej stacji (bez punktu, gdy nie ma położenia), kod stacji jako identyfikator obiektu, właściwości z katalogu (obiekt lub lista jako tekst JSON) i datasets, serie zawierające stację, rozdzielone znakiem ;.\n\nŹródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)\nDane ČHMÚ zostały przetworzone\nŹródło: Český úřad zeměměřický a katastrální (ČÚZK), RÚIAN (pozyskano 2026-11-13), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone",
+ "links": [
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/stations-chmu",
+   "rel": "self",
+   "type": "application/json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/stations-chmu/items",
+   "rel": "items",
+   "type": "application/geo+json"
+  },
+  {
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "rel": "license",
+   "type": "text/html",
+   "title": "CC-BY-4.0"
+  },
+  {
+   "href": "https://www.chmi.cz/vylou%C4%8Den%C3%AD-odpov%C4%9Bdnosti",
+   "rel": "license",
+   "type": "text/html"
+  }
+ ],
+ "itemType": "feature",
+ "crs": [
+  "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+ ],
+ "extent": {
+  "spatial": {
+   "bbox": [
+    [
+     14.3012345,
+     49.2012345,
+     17.2512345,
+     50.4032345
+    ]
+   ],
+   "crs": "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+  }
+ }
+}

@@ -67,6 +67,12 @@ class Replay:
         self._answers[f"{host} {path}"] = answer
         self._write()
 
+    def load(self, recording: Path) -> None:
+        """Answer all that a directory with an ``index.json`` recorded."""
+        for each in json.loads((recording / "index.json").read_text("utf-8")):
+            body = (recording / each["file"]).read_bytes()
+            self.put(each["host"], each["path"], body, each["status"], each["headers"])
+
     def asked(self) -> list[Asked]:
         """Return the requests so far, in their order."""
         lines = (self._directory / "requests.jsonl").read_text("utf-8").splitlines()

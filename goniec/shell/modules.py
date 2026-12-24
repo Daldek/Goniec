@@ -13,23 +13,8 @@ from typing import Any, ClassVar
 
 from qgis.PyQt.QtWidgets import QWidget
 
-from goniec.server import Service
+from goniec.server import Lines, Service
 from goniec.shell.network import Network
-
-
-@dataclass(frozen=True)
-class Lines:
-    """The attribution of what a person sees and the terms of its providers."""
-
-    attribution: tuple[str, ...] = ()
-    terms_notice: tuple[str, ...] = ()
-
-    def __or__(self, other: Lines) -> Lines:
-        """Return the lines of both, each once, these first."""
-        return Lines(
-            tuple(dict.fromkeys(self.attribution + other.attribution)),
-            tuple(dict.fromkeys(self.terms_notice + other.terms_notice)),
-        )
 
 
 @dataclass(frozen=True)
@@ -80,7 +65,3 @@ class Module(QWidget):  # type: ignore[misc]
 
     def leave(self) -> None:
         """Give back what the module took of QGIS; called once, before it goes."""
-
-
-KINDS: tuple[type[Module], ...] = ()
-"""The modules Goniec has."""

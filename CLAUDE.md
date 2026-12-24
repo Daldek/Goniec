@@ -16,7 +16,7 @@ them applies to it (DEV §1). User documentation: [README.md](README.md). Nogat 
 - Without the author's approval in the session never merge, tag, publish or rewrite
   shared history (DEV-3.3).
 - Run `scripts/gate.sh` before every commit and do not commit while it fails (DEV-7.6);
-  after a change in `goniec/shell/` or in what a module shows, also
+  after a change in `goniec/shell/` or in what a module shows also
   `scripts/test-in-qgis.sh` in both versions.
 - GPL-2.0-or-later ([ADR-0001](docs/decisions/0001-licence.md)); no library beside QGIS's
   own and no compiled code in `goniec/`.
@@ -27,6 +27,8 @@ them applies to it (DEV §1). User documentation: [README.md](README.md). Nogat 
 - No data are asked for before the server's terms of service are accepted.
 - A connection's authentication goes to its own origin only; a secret is in QGIS's
   authentication manager, never in the settings, a log or an error.
+- The layers and the stations come from the one OGC API point of the server the person
+  chose, never from a tool's own when there is one: a collection's id says whose it is.
 - A text of a server is shown as text, never as HTML; only `http(s)` addresses are opened.
 - Qt only through `qgis.PyQt`, its enums in full (`Qt.ItemDataRole.UserRole`): Qt 5 and 6
   run the same code. Syntax and library of Python 3.9.
@@ -52,9 +54,14 @@ Qt's `lrelease` too. Tests are offline. Coverage floor 80%.
 ```
 goniec/metadata.txt         # what QGIS and plugins.qgis.org read; the version
 goniec/server.py            # nogat-server/1, addresses, error documents; no QGIS
+goniec/kept.py              # the last answers, for a server that does not answer
+goniec/obserwator/answers.py  # Obserwator's answers as plain data; no QGIS
+goniec/obserwator/panel.py  # its part of the panel: stations, latest values, layers
+goniec/obserwator/series.py # the series of a station, its files and HEC's tables
+goniec/obserwator/layers.py # a collection as QGIS's own OAPIF layer
 goniec/shell/plugin.py      # what QGIS loads: button, menu, translation, panel
 goniec/shell/dock.py        # the panel: connection, terms of service, a tab per service
-goniec/shell/modules.py     # the framework of the modules, KINDS lists them
+goniec/shell/modules.py     # the framework of the modules; plugin.py lists them
 goniec/shell/network.py     # GET through QGIS's network manager
 goniec/shell/connections.py # connections and accepted terms in QGIS's settings
 goniec/shell/strip.py       # the lines of what is shown

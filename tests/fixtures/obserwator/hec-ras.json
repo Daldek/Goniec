@@ -1,0 +1,85 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.12.0",
+ "command": "series hec",
+ "check": false,
+ "status": "ok",
+ "result": {
+  "schema": "obserwator-hec/1",
+  "dataset": "pl.imgw.hydro_daily",
+  "station": "149190310",
+  "name": "Raba Górna",
+  "river": "Raba",
+  "series_versions": [
+   "series/versions/imgw_hydro_daily/2026-12-01_10a3ae30"
+  ],
+  "program": "ras",
+  "form": "table",
+  "hec_type": "PER-AVER",
+  "interval": "1DAY",
+  "time_zone": "UTC",
+  "start": "2024-09-02T00:00:00Z",
+  "end": "2024-09-09T00:00:00Z",
+  "start_date": "01Sep2024",
+  "start_time": "2400",
+  "end_date": "08Sep2024",
+  "end_time": "2400",
+  "count": 8,
+  "columns": [
+   {
+    "variable": "H",
+    "parameter": "STAGE",
+    "unit": "m",
+    "first": "2024-09-02T00:00:00Z",
+    "last": "2024-09-09T00:00:00Z",
+    "count": 8,
+    "tiers": [
+     "verified"
+    ],
+    "pathname": null
+   },
+   {
+    "variable": "Q",
+    "parameter": "FLOW",
+    "unit": "m3/s",
+    "first": "2024-09-02T00:00:00Z",
+    "last": "2024-09-09T00:00:00Z",
+    "count": 8,
+    "tiers": [
+     "verified"
+    ],
+    "pathname": null
+   }
+  ],
+  "tiers": [
+   "verified"
+  ],
+  "stage": "elevation",
+  "gauge_zero_m": 281.617,
+  "gauge_zero_datum": "EVRF2007",
+  "gauge_zero_date": "2026-12-24",
+  "table": "283.127\t3.25\r\n283.137\t3.5\r\n283.147\t3.75\r\n283.157\t4\r\n283.167\t4.25\r\n283.177\t4.5\r\n283.187\t4.75\r\n283.197\t5",
+  "output": null,
+  "files": []
+ },
+ "attribution": [
+  "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+  "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+ ],
+ "terms_notice": [
+  "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+ ],
+ "notices": [
+  {
+   "level": "info",
+   "code": "license_terms",
+   "message": "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy. Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone. Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+  },
+  {
+   "level": "info",
+   "code": "stage_elevation",
+   "message": "Stan wody jest rzędną: H plus zero wodowskazu 281.617 m (układ EVRF2007) ze strony stacji pobranej 2026-12-24; Obserwator nie zna wcześniejszego zera, więc okres przed zmianą zera jest o nią przesunięty"
+  }
+ ]
+}

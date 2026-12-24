@@ -9,11 +9,14 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
 
 from qgis.core import QgsApplication, QgsNetworkAccessManager
-from qgis.PyQt.QtCore import QObject, QUrl
+from qgis.PyQt.QtCore import QObject, QStandardPaths, QUrl
 from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 
+from goniec.kept import Kept
 from goniec.server import origin, problem_detail
 from goniec.shell.texts import language, tr
 
@@ -32,6 +35,8 @@ class Answer:
         By names in lower case.
     error : str
         What failed, in QGIS's words; empty for a good answer.
+    kept_since : datetime or None
+        When a kept answer came that stands in for a server that cannot answer.
     """
 
     url: str
@@ -39,6 +44,7 @@ class Answer:
     headers: Mapping[str, str]
     body: bytes
     error: str = ""
+    kept_since: datetime | None = None
 
 
 def why(answer: Answer) -> str:
@@ -51,6 +57,19 @@ def why(answer: Answer) -> str:
                 seconds=wait,
             )
     return problem_detail(answer.body) or answer.error
+
+
+def not_answering(since: datetime) -> str:
+    """Return the words of what is shown while a server does not answer."""
+    return tr(
+        "The server does not answer. You see what it served on {date}.",
+        date=since.strftime("%Y-%m-%d %H:%M"),
+    )
+
+
+def not_understood() -> str:
+    """Return the words of an answer that is another document than asked for."""
+    return tr("Goniec does not understand the server's answer.")
 
 
 class Network(QObject):  # type: ignore[misc]
@@ -72,6 +91,8 @@ class Network(QObject):  # type: ignore[misc]
         self._origin = origin(address)
         self._authcfg = authcfg
         self._pending: dict[QNetworkReply, Callable[[Answer], None]] = {}
+        place = QStandardPaths.StandardLocation.CacheLocation
+        self._kept = Kept(Path(QStandardPaths.writableLocation(place)) / "goniec")
 
     def authcfg_for(self, url: str) -> str:
         """Return the authentication for an address: the connection's own only."""
@@ -92,6 +113,23 @@ class Network(QObject):  # type: ignore[misc]
         reply = QgsNetworkAccessManager.instance().get(request)
         self._pending[reply] = then
         reply.finished.connect(lambda: self._finished(reply))
+
+    def get_kept(self, url: str, then: Callable[[Answer], None]) -> None:
+        """Ask for an address and keep the answer for when the server cannot give one.
+
+        Its last answer then stands in, with `Answer.kept_since`.
+        """
+
+        def answered(answer: Answer) -> None:
+            is_down = answer.status is None or answer.status >= 500
+            if not answer.error and QUrl(answer.url) == QUrl(url):
+                # not one of another address: its references are relative to that
+                self._kept.keep(url, answer.body)
+            elif is_down and (last := self._kept.last(url)):
+                answer = Answer(url, None, {}, last[0], kept_since=last[1])
+            then(answer)
+
+        self.get(url, answered)
 
     def close(self) -> None:
         """Drop every request under way; none of them is answered any more."""
@@ -121,6 +159,35 @@ class Network(QObject):  # type: ignore[misc]
                 error=reply.errorString() if failed else "",
             )
         )
+
+
+class Latest:
+    """The requests for one place of the panel: only the newest is answered.
+
+    Parameters
+    ----------
+    network : Network
+        The connection's requests.
+    """
+
+    def __init__(self, network: Network) -> None:
+        self._network = network
+        self._turn = 0
+
+    def get(self, url: str, then: Callable[[Answer], None]) -> None:
+        """Ask for an address; the answer to a former request is dropped."""
+        self.drop()
+        turn = self._turn
+
+        def answered(answer: Answer) -> None:
+            if turn == self._turn:
+                then(answer)
+
+        self._network.get(url, answered)
+
+    def drop(self) -> None:
+        """Leave the request under way without its answer."""
+        self._turn += 1
 
 
 def _number(member: object) -> object:
