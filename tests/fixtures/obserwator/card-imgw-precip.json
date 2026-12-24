@@ -1,0 +1,135 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.12.1",
+ "command": "stations read",
+ "check": false,
+ "status": "ok",
+ "result": {
+  "schema": "obserwator-station-card/1",
+  "code": "123750000",
+  "provider": "IMGW",
+  "lon": 21.01,
+  "lat": 52.23,
+  "properties": {
+   "absolute_max_level_cm": null,
+   "absolute_max_level_dates": null,
+   "absolute_min_level_cm": null,
+   "absolute_min_level_dates": null,
+   "active": true,
+   "alarm_level_cm": null,
+   "catchment_area_km2": null,
+   "details_source": null,
+   "district": null,
+   "elevation_m": null,
+   "established_year": null,
+   "gauge_zero_datum": null,
+   "gauge_zero_m": null,
+   "hydrographic_code": null,
+   "kind": "meteo",
+   "location_missing_reason": null,
+   "location_source": "pl.imgw.meteo_now",
+   "location_uncertainty_m": 556.6,
+   "meteo_kind": "precipitation",
+   "name": "Warszawa",
+   "province": null,
+   "river": null,
+   "river_km": null,
+   "river_order": null,
+   "station_code": "123750000",
+   "warning_level_cm": null
+  },
+  "datasets": [
+   {
+    "dataset": "pl.imgw.meteo_precip_daily",
+    "provider": "IMGW",
+    "time_unit": "day",
+    "year_type": "calendar",
+    "rows": 31,
+    "version": "2026-10-17_cc3f9bf7",
+    "sha256": "cc3f9bf7de4f788ae59268f20443babe323a88c75d33190afb563f43b515c98d",
+    "downloaded_at": "2026-12-24T15:33:07.195217Z",
+    "variables": {
+     "P": {
+      "unit": "mm",
+      "period": null,
+      "first": "2001-01-02",
+      "last": "2001-01-31",
+      "with_value": 30,
+      "accumulated": 1,
+      "gaps": 0
+     },
+     "fresh_snow": {
+      "unit": "cm",
+      "period": null,
+      "first": "2001-01-01",
+      "last": "2001-01-31",
+      "with_value": 31,
+      "accumulated": 0,
+      "gaps": 0
+     },
+     "snow_cover": {
+      "unit": "cm",
+      "period": null,
+      "first": "2001-01-01",
+      "last": "2001-01-31",
+      "with_value": 31,
+      "accumulated": 0,
+      "gaps": 0
+     }
+    }
+   }
+  ],
+  "profiles": [],
+  "subdaily": false,
+  "first": "2001",
+  "last": "2001",
+  "attribution": [
+   "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+   "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone",
+   "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, PRG (wytworzono 2026, pozyskano 2026-11-13); dane przetworzone"
+  ],
+  "terms_notice": [
+   "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+  ],
+  "attribution_parts": {
+   "catalog": {
+    "attribution": [
+     "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+     "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone",
+     "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, PRG (wytworzono 2026, pozyskano 2026-11-13); dane przetworzone"
+    ],
+    "terms_notice": [
+     "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+    ]
+   },
+   "series": {
+    "attribution": [
+     "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+     "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+    ],
+    "terms_notice": [
+     "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+    ]
+   },
+   "results": {
+    "attribution": [
+     "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+     "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+    ],
+    "terms_notice": [
+     "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+    ]
+   }
+  }
+ },
+ "attribution": [
+  "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+  "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone",
+  "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, PRG (wytworzono 2026, pozyskano 2026-11-13); dane przetworzone"
+ ],
+ "terms_notice": [
+  "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+ ],
+ "notices": []
+}

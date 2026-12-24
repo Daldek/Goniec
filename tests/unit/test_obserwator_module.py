@@ -11,15 +11,21 @@ import pytest
 
 from goniec.kept import Kept
 from goniec.obserwator.answers import (
+    Card,
+    Hours,
+    Remark,
+    Selection,
     Station,
     file_name,
     matching,
     nearest,
     query,
+    read_card,
     read_collections,
     read_current,
     read_datasets,
     read_hec,
+    read_hours,
     read_selection,
     read_series,
     read_stations,
@@ -165,7 +171,7 @@ def test_a_selection_names_its_version_and_its_newest_year() -> None:
         r"series/versions/imgw_hydro_daily/[^/]+/series\.json", selection.version
     )
     assert selection.variables == ("H", "Q", "T")
-    assert selection.last_year() == ("2023-11-01", "2024-10-31")
+    assert selection.last_year(None) == ("2023-11-01", "2024-10-31")
 
     calendar = read_selection(
         changed(
@@ -173,7 +179,7 @@ def test_a_selection_names_its_version_and_its_newest_year() -> None:
             lambda document: document["result"].update(year_type="calendar"),
         )
     )
-    assert calendar.last_year() == ("2024-01-01", "2024-12-31")
+    assert calendar.last_year(None) == ("2024-01-01", "2024-12-31")
 
 
 def test_a_series_is_a_row_per_record_with_an_empty_cell_for_a_gap() -> None:
@@ -293,3 +299,60 @@ def test_a_kept_answer_is_the_last_one_byte_for_byte(tmp_path: Path) -> None:
     assert found is not None
     assert found[0] == b"\x00 2"
     assert len(list((tmp_path / "goniec").iterdir())) == 2
+
+
+def test_a_total_of_several_days_is_told_beside_its_value() -> None:
+    page = read_series(body("series-read-precip.json"), ["P"])
+
+    assert page.rows[:3] == (
+        ("2001-01-01", ""),
+        ("2001-01-02", "9.2"),
+        ("2001-01-03", "0"),
+    )
+    assert page.remarks[:3] == ((), (Remark("P", "accumulated", None),), ())
+    assert len(page.remarks) == len(page.rows)
+
+
+def test_a_providers_doubt_of_a_value_is_told_and_not_of_a_missing_one() -> None:
+    def doubted(document: Any) -> None:
+        first, second, third = document["result"][1:4]
+        first["measurements"]["P"].update(flag="value", quality=2)
+        second["measurements"]["P"].update(value=None, flag="missing", quality=4)
+        third["measurements"]["P"].update(quality=0)
+
+    page = read_series(changed("series-read-precip.json", doubted), ["P"])
+
+    assert page.remarks[1:4] == ((Remark("P", None, 2),), (), ())
+
+
+def test_a_card_says_whether_there_are_hours_and_when_a_series_ends() -> None:
+    assert read_card(body("card-imgw-hydro.json")) == Card(
+        False, {"pl.imgw.hydro_daily": "2024-02-29"}
+    )
+    assert read_card(body("card-chmu-hydro.json")).has_hours
+
+
+def test_the_hours_name_their_series_and_its_newest_day() -> None:
+    def none_stored(document: Any) -> None:
+        document["result"]["stored"]["last"] = None
+
+    hours = read_hours(body("subdaily.json"))
+
+    assert hours == Hours("cz.chmu.hydro_subdaily", ("H", "Q", "T"), "2026-07-15")
+    assert read_hours(changed("subdaily.json", none_stored)).last_day is None
+
+
+@pytest.mark.parametrize(
+    ("day", "year_type", "year"),
+    [
+        ("1995-06-30", "hydrological", ("1994-11-01", "1995-10-31")),
+        ("1995-11-01", "hydrological", ("1995-11-01", "1996-10-31")),
+        ("1995-11-01", "calendar", ("1995-01-01", "1995-12-31")),
+    ],
+)
+def test_a_closed_station_opens_on_its_own_last_year(
+    day: str, year_type: str, year: tuple[str, str]
+) -> None:
+    selection = Selection("v", ("H",), (1951, 2024), year_type)
+
+    assert selection.last_year(day) == year

@@ -1,0 +1,54 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.12.1",
+ "command": "series subdaily",
+ "check": false,
+ "status": "ok",
+ "result": {
+  "schema": "obserwator-subdaily/1",
+  "station": "0-203-1-900001",
+  "provider": "CHMU",
+  "dataset": "cz.chmu.hydro_subdaily",
+  "from": "2026-12-24",
+  "units": {
+   "H": "cm",
+   "Q": "m3/s",
+   "T": "degC"
+  },
+  "stored": {
+   "dates": [],
+   "values": {
+    "H": [],
+    "Q": [],
+    "T": []
+   },
+   "flags": {
+    "H": [],
+    "Q": [],
+    "T": []
+   },
+   "tiers": {
+    "H": [],
+    "Q": [],
+    "T": []
+   },
+   "versions": [],
+   "last": "2026-07-15T23:00:00Z"
+  },
+  "live": {
+   "dataset": "cz.chmu.hydro_current",
+   "tier": "operational",
+   "dates": [],
+   "values": {
+    "H": [],
+    "Q": [],
+    "T": []
+   },
+   "hours": 1009,
+   "fetched_at": "2026-12-24T15:51:13Z",
+   "error": null
+  }
+ },
+ "notices": []
+}

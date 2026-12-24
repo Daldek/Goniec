@@ -49,6 +49,21 @@ code, without regard to case and diacritics, or click „Pick on the map” and 
 
 A tab is absent when the server does not serve its data.
 
+„Series” opens on the year of the station's newest value. The column „Remarks” is there when
+a value shown needs one:
+
+| Remark | Means |
+|---|---|
+| sum of several days | precipitation collected over several days and given on the last of them: no value of one day |
+| the provider's error | the provider published a value known to be wrong, so there is none |
+| quality 2 | the provider's own code of the value's quality, when it is not 0 |
+
+„Copy” takes the column along. The CSV has every flag and code of the server.
+
+„Hourly values” stands among the data of a hydrological station whose hours the server
+serves, and opens on the last week of those it has stored; the hours after them are in „Now”.
+Their times and the days you choose are in UTC.
+
 When the server does not answer, the panel shows what it served last and says when.
 
 ### Taking values with you
@@ -58,6 +73,9 @@ When the server does not answer, the panel shows what it served last and says wh
 - „Copy the table” gives water level (H) and discharge (Q) in the form HEC-RAS or HEC-HMS
   takes in its editor. The start, the interval and the type to set there stand below the
   button, with what the server says of the stage. HEC-HMS takes one variable at a time.
+  „Time zone” is that of the start and the end of an hourly table: UTC, or UTC+01:00 all year,
+  which is Polish winter time and an hour behind the clock in summer. The values are those of
+  the same hours in either.
 - „Save HEC-DSS…” saves the same as a DSS file, where the server writes them.
 
 The clipboard holds the values only: name their sources, which the strip shows, where you

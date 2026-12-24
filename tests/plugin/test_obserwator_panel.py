@@ -25,6 +25,7 @@ from qgis.PyQt.QtWidgets import QApplication, QFileDialog
 from replay import Asked, Replay
 
 from goniec.obserwator.panel import ObserwatorModule
+from goniec.obserwator.series import SeriesTab
 from goniec.shell import connections
 from goniec.shell.connections import Connection
 from goniec.shell.dock import GoniecDock
@@ -232,7 +233,7 @@ def test_more_of_a_long_series_follows_the_cursor(
     series = with_series(module).series
     path = "/api/v1/series/read"
     given = {
-        "version": series._selection.version,  # type: ignore[union-attr]
+        "version": str(series._version),
         "station": RABA,
         "variables": "H%2CQ",
         "start": "2023-11-01",
@@ -297,6 +298,126 @@ def test_a_table_for_hec_is_copied_as_the_server_wrote_it(
         assert told in series.hec_text.text()
     (hec,) = asked(replay, "/api/v1/series/hec")
     assert "tz=" not in hec.path
+
+
+def shown_rows(series: SeriesTab, start: str, end: str) -> list[list[str]]:
+    """Show some days of the chosen series."""
+    for edit, day in ((series.start, start), (series.end, end)):
+        edit.setDate(edit.date().fromString(day, "yyyy-MM-dd"))
+    series.show_button.click()
+    until(series.table.rowCount)
+    return cells(series.table)
+
+
+def test_a_total_of_several_days_is_marked_in_the_table_and_the_clipboard(
+    module: ObserwatorModule,
+) -> None:
+    pick(module, "123750000")
+    series = module.series
+    until(series.show_button.isEnabled)
+    for name, box in series.variables.items():
+        box.setChecked(name == "P")
+
+    rows = shown_rows(series, "2001-01-01", "2001-12-31")
+
+    assert series.table.horizontalHeaderItem(2).text() == "Remarks"
+    assert rows[1] == ["2001-01-02", "9.2", "P: sum of several days"]
+    assert rows[2] == ["2001-01-03", "0", ""]
+    series.copy_button.click()
+    lines = QApplication.clipboard().text().splitlines()
+    assert lines[0] == "Date\tP [mm]\tRemarks"
+    assert lines[2] == "2001-01-02\t9.2\tP: sum of several days"
+
+
+def with_hours(module: ObserwatorModule) -> SeriesTab:
+    """Choose Špindlerův Mlýn and its hourly values."""
+    pick(module, SPINDLER)
+    series = module.series
+    until(lambda: series.dataset.count() == 2)
+    assert series.dataset.itemText(1) == "Hourly values"
+    series.dataset.setCurrentIndex(1)
+    until(series.show_button.isEnabled)
+    return series
+
+
+def test_the_hours_of_a_station_are_offered_and_read(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    series = with_hours(module)
+    days = [edit.date().toString("yyyy-MM-dd") for edit in (series.start, series.end)]
+    assert days == ["2026-07-09", "2026-07-15"]  # the last week of the stored hours
+    series.variables["T"].setChecked(False)
+
+    rows = shown_rows(series, "2026-07-14", "2026-07-14")
+
+    assert series.table.horizontalHeaderItem(0).text() == "Time (UTC)"
+    assert len(rows) == 24
+    assert rows[5] == ["2026-07-14T05:00:00Z", "105", "14.05"]
+    assert "unverified" in series.status.text()
+    chosen = [each.path for each in asked(replay, "/api/v1/series/select")]
+    assert not [path for path in chosen if "subdaily" in path]
+
+
+@pytest.mark.parametrize(
+    ("day", "zone", "start"),
+    [
+        ("2026-01-14", "UTC", "13Jan2026 2400 (UTC)"),
+        ("2026-01-14", "UTC+01:00", "14Jan2026 0100 (UTC+01:00)"),
+        ("2026-07-14", "UTC", "13Jul2026 2400 (UTC)"),
+        ("2026-07-14", "UTC+01:00", "14Jul2026 0100 (UTC+01:00)"),
+    ],
+)
+def test_an_hourly_table_for_hec_has_the_zone_chosen_in_winter_and_in_summer(
+    module: ObserwatorModule, replay: Replay, day: str, zone: str, start: str
+) -> None:
+    series = with_hours(module)
+    assert not series.hec.isHidden()
+    assert series.zone.isEnabled()
+    for name, box in series.variables.items():
+        box.setChecked(name == "H")
+    for edit in (series.start, series.end):
+        edit.setDate(edit.date().fromString(day, "yyyy-MM-dd"))
+    series.zone.setCurrentIndex(series.zone.findData(zone))
+
+    series.hec_button.click()
+    until(lambda: "Copied" in series.hec_text.text())
+
+    assert f"Start: {start}" in series.hec_text.text()
+    assert "INST-VAL" in series.hec_text.text()
+    # the first value is that of 00:00 UTC in either zone: 1.00 m at that hour
+    copied = QApplication.clipboard().text().splitlines()
+    assert (copied[0], copied[23], len(copied)) == ("1", "1.23", 24)
+    (hec,) = asked(replay, "/api/v1/series/hec")
+    assert parse_qs(urlsplit(hec.path).query)["tz"] == [zone]
+
+
+def test_a_server_that_has_no_hours_of_a_station_says_so(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    none = json.loads((RECORDED / "subdaily.json").read_bytes())
+    none["result"]["stored"]["last"] = None
+    replay.put(SITE, "/api/v1/series/subdaily", json.dumps(none))
+    pick(module, SPINDLER)
+    until(lambda: module.series.dataset.count() == 2)
+
+    module.series.dataset.setCurrentIndex(1)
+    until(lambda: "no stored hours" in module.series.status.text())
+
+    assert not module.series.show_button.isEnabled()
+
+
+def test_a_closed_station_opens_on_the_year_of_its_last_value(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    card = json.loads((RECORDED / "card-imgw-hydro.json").read_bytes())
+    for held in card["result"]["datasets"][0]["variables"].values():
+        held["last"] = "1995-06-30"
+    replay.put(SITE, f"/api/v1/stations/read?station={RABA}", json.dumps(card))
+
+    series = with_series(module).series
+
+    days = [edit.date().toString("yyyy-MM-dd") for edit in (series.start, series.end)]
+    assert days == ["1994-11-01", "1995-10-31"]
 
 
 def test_a_refused_table_leaves_the_clipboard_alone(
