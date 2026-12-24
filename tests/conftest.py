@@ -7,4 +7,4 @@ from importlib.util import find_spec
 if find_spec("qgis"):
     pytest_plugins = ["in_qgis"]
 else:
-    collect_ignore = ["plugin"]
+    collect_ignore = ["plugin", "e2e"]

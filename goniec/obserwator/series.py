@@ -26,9 +26,9 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from goniec.obserwator import answers
-from goniec.obserwator.answers import AnswerError, Dataset, Selection, Station
+from goniec.obserwator.answers import Dataset, Selection, Station
 from goniec.obserwator.tables import fill, table
-from goniec.server import Lines
+from goniec.server import AnswerError, Lines
 from goniec.shell.modules import Context
 from goniec.shell.network import Answer, Latest, not_understood, why
 from goniec.shell.texts import tr

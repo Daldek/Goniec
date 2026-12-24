@@ -61,8 +61,10 @@ class Replay:
         headers: Mapping[str, str] | None = None,
     ) -> None:
         """Answer a path, or a path with its query, with this from now on."""
-        text = body if isinstance(body, str) else body.decode()
+        content = body.encode() if isinstance(body, str) else body
         given = {"Content-Type": "application/json", **(headers or {})}
+        # latin-1 gives each byte a character: a tile is no text
+        text = content.decode("latin-1")
         answer = {"status": status, "headers": given, "body": text}
         self._answers[f"{host} {path}"] = answer
         self._write()
@@ -123,7 +125,7 @@ def _serve(directory: Path, hosts: list[str]) -> None:
                     status, body = 304, ""
                 for name, origin in origins.items():
                     body = body.replace(f"https://{name}", origin)
-                content = body.encode()
+                content = body.encode("latin-1")
                 self.send_response(status)
                 for name, value in found["headers"].items():
                     self.send_header(name, value)
