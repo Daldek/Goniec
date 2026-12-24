@@ -64,7 +64,7 @@ testpaths = ["tests"]
 pythonpath = [".", "scripts", "tests"]
 addopts = "--strict-markers -m 'not live' --tb=short"
 markers = [
-    "live: real network services; none in this project",
+    "live: a running server, the default connection or GONIEC_SERVER (tests/e2e)",
     "slow: more than ~10 s or Docker",
     "db: needs a database (none in this project)",
 ]
@@ -76,6 +76,8 @@ branch = true
 # tests them (CLAUDE.md, Deviations).
 omit = [
     "goniec/shell/*",
+    "goniec/hydrograf/layers.py",
+    "goniec/hydrograf/panel.py",
     "goniec/obserwator/layers.py",
     "goniec/obserwator/panel.py",
     "goniec/obserwator/series.py",

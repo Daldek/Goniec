@@ -19,3 +19,7 @@ All notable changes to Goniec. The format follows
   latest readings as QGIS's own OGC API layers from the server's one point, the latest
   readings read again every 10 minutes. The last answers of a server that does not
   answer stand in for it, with their date.
+- Hydrograf's module, read-only: its streams, by the least area they drain, its land cover,
+  its terrain and, where its operator offers them, its storm sewers as QGIS's own tile
+  layers from the server's one OGC API point, in the colours of Hydrograf's map, each with
+  the line of its sources.

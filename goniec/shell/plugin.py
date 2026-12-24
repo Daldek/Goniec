@@ -10,10 +10,11 @@ from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 
+from goniec.hydrograf.panel import HydrografModule
 from goniec.obserwator.panel import ObserwatorModule
 from goniec.shell.dock import GoniecDock
 
-KINDS = (ObserwatorModule,)
+KINDS = (ObserwatorModule, HydrografModule)
 """The modules Goniec has."""
 
 _FOLDER = Path(__file__).resolve().parents[1]
