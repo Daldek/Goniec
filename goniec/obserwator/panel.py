@@ -6,6 +6,7 @@ import contextlib
 from collections.abc import Mapping
 from functools import partial
 from typing import Any
+from urllib.parse import urlsplit
 
 from qgis.core import (
     QgsCoordinateReferenceSystem,
@@ -209,6 +210,9 @@ class ObserwatorModule(Module):
         self._datasets: dict[str, Dataset] = {}
         self._definitions: dict[str, str] = {}
         self._tries = 3
+        self._again = QTimer(self)
+        self._again.setSingleShot(True)
+        self._again.timeout.connect(self._ask_collections)
         self._current = Latest(context.network)
         self._station: Station | None = None
         self._former_tool: QgsMapTool | None = None
@@ -290,7 +294,8 @@ class ObserwatorModule(Module):
             context.network.get(url, self._defined)
 
     def leave(self) -> None:
-        """Give the map's tool back."""
+        """Give the map's tool back and ask no more."""
+        self._again.stop()
         self.pick_button.setChecked(False)
 
     def _set_lines(self, place: str, lines: Lines) -> None:
@@ -312,7 +317,7 @@ class ObserwatorModule(Module):
         if not collections and has_stations and self._tries:
             # a front lists them a moment after it learns that they are there
             self._tries -= 1
-            QTimer.singleShot(PAUSE_MS, self, self._ask_collections)
+            self._again.start(PAUSE_MS)
             return
         self._set_lines("stations", Lines())
         for each in collections:
@@ -514,6 +519,40 @@ class ObserwatorModule(Module):
 
     def _add_layers(self, collections: list[Collection]) -> None:
         self.say("")
+        ogcapi = self.context.ogcapi
+        if ogcapi and collections and self.context.network.authcfg_for(ogcapi):
+            then = partial(self._add_private, collections)
+            self.context.network.get(ogcapi, then)
+        else:
+            self._add_each(collections)
+
+    def _add_private(self, collections: list[Collection], answer: Answer) -> None:
+        """Add layers with an authentication, unless QGIS would send it elsewhere too.
+
+        QGIS reads the addresses its landing page names with the layer's authentication,
+        whoever's they are: a front names each tool's definition at the tool's site.
+        """
+        if answer.error:
+            self.say(why(answer))
+            return
+        try:
+            followed = answers.read_landing(answer.body, answer.url)
+        except AnswerError:
+            self.say(not_understood())
+            return
+        for address in followed:
+            if not self.context.network.authcfg_for(address):
+                self.say(
+                    tr(
+                        "QGIS would send this connection's authentication to {host} "
+                        "too. For these layers add a connection to that address.",
+                        host=urlsplit(address).netloc,
+                    )
+                )
+                return
+        self._add_each(collections)
+
+    def _add_each(self, collections: list[Collection]) -> None:
         for each in collections:
             # one feature brings the lines of the collection's data
             self.context.network.get(

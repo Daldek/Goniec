@@ -97,6 +97,10 @@ a project with it opens without Goniec too. Its sources and terms are in the lay
 properties, under „Metadata”. A layer of latest readings reads its data again every
 10 minutes.
 
+QGIS sends a layer's authentication to every address the server's OGC API names. When one of
+them is not the connection's own, as on a private front whose tools have sites of their own,
+Goniec adds no such layer and names the address: add a connection to it.
+
 ## Hydrograf
 
 The tab lists the map layers the server serves. Click one to read what it shows and its

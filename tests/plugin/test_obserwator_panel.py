@@ -12,6 +12,8 @@ import pytest
 from in_qgis import FIXTURES, Window, settle, tick, until
 from qgis.core import (
     Qgis,
+    QgsApplication,
+    QgsAuthMethodConfig,
     QgsCoordinateReferenceSystem,
     QgsNetworkAccessManager,
     QgsPointXY,
@@ -676,6 +678,50 @@ def test_a_layer_is_qgiss_own_with_the_lines_of_its_data(
     assert layer.autoRefreshMode() == Qgis.AutoRefreshMode.Disabled
     data = [each for each in replay.asked() if "/ogcapi/collections" in each.path]
     assert {each.host for each in data} == {FRONT}
+
+
+def with_key(dock: GoniecDock, address: str) -> ObserwatorModule:
+    """Connect to an address with an authentication of QGIS's own."""
+    manager = QgsApplication.authManager()
+    manager.setMasterPassword("only-for-this-test", True)
+    config = QgsAuthMethodConfig("APIHeader")
+    config.setName("stations")
+    config.setConfig("X-Example-Key", "example")
+    manager.storeAuthenticationConfig(config)
+    connections.save(Connection("Front", address, config.id()))
+    dock._list_connections("Front")
+    return opened(dock)
+
+
+def test_a_private_fronts_key_goes_to_no_other_address_with_a_layer(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    module = with_key(dock, replay.url(FRONT, SERVER))
+
+    tick(module.layers, ["stations-imgw"])
+    until(module.status.text)
+    settle()
+
+    assert urlsplit(replay.url(SITE)).netloc in module.status.text()
+    assert not QgsProject.instance().mapLayers()
+    keys = {each.host for each in replay.asked() if "x-example-key" in each.headers}
+    assert keys == {FRONT}
+
+
+def test_a_private_servers_layer_is_read_with_its_key(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    landing = (RECORDED / "ogc-landing.json").read_text("utf-8")
+    for each in (SITE, "hydrograf.example.org"):
+        landing = landing.replace(each, FRONT)
+    replay.put(FRONT, "/ogcapi/", landing)
+    replay.put(FRONT, "/ogcapi/api", (RECORDED / "ogc-api.json").read_bytes())
+
+    layer = add(with_key(dock, replay.url(FRONT, SERVER)), "stations-imgw")
+
+    assert len(list(layer.getFeatures())) == 6
+    asked_for = [each for each in replay.asked() if "/ogcapi" in each.path]
+    assert {each.headers.get("x-example-key") for each in asked_for} == {"example"}
 
 
 def test_a_latest_layer_reads_its_data_again(
