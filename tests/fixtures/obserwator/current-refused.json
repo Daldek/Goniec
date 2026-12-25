@@ -1,0 +1,12 @@
+{
+ "type": "urn:obserwator:error:forbidden",
+ "title": "Operacja niedozwolona",
+ "status": 403,
+ "detail": "Serwer publiczny podaje dane bieżące tylko z migawki całej odpowiedzi, a dane bieżące meteo dostawcy CHMU czyta się stacja po stacji",
+ "instance": "/api/v1/current/read",
+ "code": "forbidden",
+ "details": {
+  "reason": "public_live",
+  "option": "kind"
+ }
+}

@@ -1,0 +1,2345 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.13.0",
+ "command": "variables list",
+ "check": false,
+ "status": "ok",
+ "result": {
+  "schema": "obserwator-variables/1",
+  "variables": [
+   {
+    "id": "H",
+    "unit": "cm",
+    "ucum": "cm",
+    "standard_name": "water_surface_height_above_reference_datum",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Stan wody: wysokość zwierciadła wody nad zerem wodowskazu",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "COSTAN",
+       "datasets": [
+        "pl.imgw.hydro_daily"
+       ]
+      },
+      {
+       "code": "stan_wody",
+       "datasets": [
+        "pl.imgw.hydro_current"
+       ]
+      },
+      {
+       "code": "status/data",
+       "datasets": [
+        "pl.imgw.hydro_operational"
+       ]
+      },
+      {
+       "code": "B00020S",
+       "datasets": [
+        "pl.imgw.hydro_telemetry"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "HD",
+       "datasets": [
+        "cz.chmu.hydro_daily"
+       ]
+      },
+      {
+       "code": "H",
+       "datasets": [
+        "cz.chmu.hydro_recent",
+        "cz.chmu.hydro_current"
+       ]
+      },
+      {
+       "code": "HH",
+       "datasets": [
+        "cz.chmu.hydro_hourly"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "3",
+       "datasets": [
+        "se.smhi.hydro_daily_archive"
+       ]
+      }
+     ],
+     "SYKE": [
+      {
+       "code": "W",
+       "datasets": [
+        "fi.syke.level_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q",
+    "unit": "m3/s",
+    "ucum": "m3/s",
+    "standard_name": "water_volume_transport_in_river_channel",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Przepływ: objętość wody przepływającej przez przekrój poprzeczny rzeki w jednostce czasu",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "COPRZP",
+       "datasets": [
+        "pl.imgw.hydro_daily"
+       ]
+      },
+      {
+       "code": "przeplyw",
+       "datasets": [
+        "pl.imgw.hydro_current"
+       ]
+      },
+      {
+       "code": "discharge",
+       "datasets": [
+        "pl.imgw.hydro_operational"
+       ]
+      },
+      {
+       "code": "B00050S",
+       "datasets": [
+        "pl.imgw.hydro_telemetry"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "QD",
+       "datasets": [
+        "cz.chmu.hydro_daily"
+       ]
+      },
+      {
+       "code": "Q",
+       "datasets": [
+        "cz.chmu.hydro_recent",
+        "cz.chmu.hydro_current"
+       ]
+      },
+      {
+       "code": "QH",
+       "datasets": [
+        "cz.chmu.hydro_hourly"
+       ]
+      }
+     ],
+     "GDANSKIEWODY": [
+      {
+       "code": "flow",
+       "datasets": [
+        "pl.gdanskiewody.measurements"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "1",
+       "datasets": [
+        "se.smhi.hydro_daily_archive"
+       ]
+      },
+      {
+       "code": "2",
+       "datasets": [
+        "se.smhi.hydro_quarter_archive"
+       ]
+      }
+     ],
+     "SYKE": [
+      {
+       "code": "Q",
+       "datasets": [
+        "fi.syke.discharge_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "T",
+    "unit": "degC",
+    "ucum": "Cel",
+    "kinds": [
+     "hydro",
+     "groundwater",
+     "sea"
+    ],
+    "definition": "Temperatura wody rzeki, jeziora, wody podziemnej albo morza",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "COPTMP",
+       "datasets": [
+        "pl.imgw.hydro_daily"
+       ]
+      },
+      {
+       "code": "temperatura_wody",
+       "datasets": [
+        "pl.imgw.hydro_current"
+       ]
+      },
+      {
+       "code": "water-temperature",
+       "datasets": [
+        "pl.imgw.hydro_operational"
+       ]
+      },
+      {
+       "code": "B00100S",
+       "datasets": [
+        "pl.imgw.hydro_telemetry"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "TD",
+       "datasets": [
+        "cz.chmu.hydro_daily",
+        "cz.chmu.groundwater_daily"
+       ]
+      },
+      {
+       "code": "TH",
+       "datasets": [
+        "cz.chmu.hydro_recent",
+        "cz.chmu.hydro_current"
+       ]
+      },
+      {
+       "code": "TT",
+       "datasets": [
+        "cz.chmu.groundwater_weekly"
+       ]
+      }
+     ],
+     "GDANSKIEWODY": [
+      {
+       "code": "watertemp",
+       "datasets": [
+        "pl.gdanskiewody.measurements"
+       ]
+      }
+     ],
+     "PIG": [
+      {
+       "code": "Temperature",
+       "datasets": [
+        "pl.pig.groundwater_logger"
+       ]
+      }
+     ],
+     "CMEMS": [
+      {
+       "code": "TEMP",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "4",
+       "datasets": [
+        "se.smhi.hydro_daily_archive"
+       ]
+      }
+     ],
+     "SYKE": [
+      {
+       "code": "T",
+       "datasets": [
+        "fi.syke.temperature_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "H_min",
+    "unit": "cm",
+    "ucum": "cm",
+    "standard_name": "water_surface_height_above_reference_datum",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Najniższy stan wody okresu (miesiąca, półrocza albo roku)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "MCSTAN[MCWSKEX=1]",
+       "datasets": [
+        "pl.imgw.hydro_monthly"
+       ]
+      },
+      {
+       "code": "PLWLKS[PLRDZW=H,PLWSKEX=1]",
+       "datasets": [
+        "pl.imgw.hydro_semiannual"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "H_mean",
+    "unit": "cm",
+    "ucum": "cm",
+    "standard_name": "water_surface_height_above_reference_datum",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Średni stan wody okresu (miesiąca, półrocza albo roku)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "MCSTAN[MCWSKEX=2]",
+       "datasets": [
+        "pl.imgw.hydro_monthly"
+       ]
+      },
+      {
+       "code": "PLWLKS[PLRDZW=H,PLWSKEX=2]",
+       "datasets": [
+        "pl.imgw.hydro_semiannual"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "H_max",
+    "unit": "cm",
+    "ucum": "cm",
+    "standard_name": "water_surface_height_above_reference_datum",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Najwyższy stan wody okresu (miesiąca, półrocza albo roku)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "MCSTAN[MCWSKEX=3]",
+       "datasets": [
+        "pl.imgw.hydro_monthly"
+       ]
+      },
+      {
+       "code": "PLWLKS[PLRDZW=H,PLWSKEX=3]",
+       "datasets": [
+        "pl.imgw.hydro_semiannual"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q_min",
+    "unit": "m3/s",
+    "ucum": "m3/s",
+    "standard_name": "water_volume_transport_in_river_channel",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Najniższy przepływ okresu (miesiąca, półrocza albo roku)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "MCPRZP[MCWSKEX=1]",
+       "datasets": [
+        "pl.imgw.hydro_monthly"
+       ]
+      },
+      {
+       "code": "PLWLKS[PLRDZW=Q,PLWSKEX=1]",
+       "datasets": [
+        "pl.imgw.hydro_semiannual"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q_mean",
+    "unit": "m3/s",
+    "ucum": "m3/s",
+    "standard_name": "water_volume_transport_in_river_channel",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Średni przepływ okresu (miesiąca, półrocza albo roku)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "MCPRZP[MCWSKEX=2]",
+       "datasets": [
+        "pl.imgw.hydro_monthly"
+       ]
+      },
+      {
+       "code": "PLWLKS[PLRDZW=Q,PLWSKEX=2]",
+       "datasets": [
+        "pl.imgw.hydro_semiannual"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q_max",
+    "unit": "m3/s",
+    "ucum": "m3/s",
+    "standard_name": "water_volume_transport_in_river_channel",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Najwyższy przepływ okresu (miesiąca, półrocza albo roku)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "MCPRZP[MCWSKEX=3]",
+       "datasets": [
+        "pl.imgw.hydro_monthly"
+       ]
+      },
+      {
+       "code": "PLWLKS[PLRDZW=Q,PLWSKEX=3]",
+       "datasets": [
+        "pl.imgw.hydro_semiannual"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "T_min",
+    "unit": "degC",
+    "ucum": "Cel",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Najniższa temperatura wody okresu (miesiąca, półrocza albo roku)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "MCPTMP[MCWSKEX=1]",
+       "datasets": [
+        "pl.imgw.hydro_monthly"
+       ]
+      },
+      {
+       "code": "PLWLKS[PLRDZW=T,PLWSKEX=1]",
+       "datasets": [
+        "pl.imgw.hydro_semiannual"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "T_mean",
+    "unit": "degC",
+    "ucum": "Cel",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Średnia temperatura wody okresu (miesiąca, półrocza albo roku)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "MCPTMP[MCWSKEX=2]",
+       "datasets": [
+        "pl.imgw.hydro_monthly"
+       ]
+      },
+      {
+       "code": "PLWLKS[PLRDZW=T,PLWSKEX=2]",
+       "datasets": [
+        "pl.imgw.hydro_semiannual"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "T_max",
+    "unit": "degC",
+    "ucum": "Cel",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Najwyższa temperatura wody okresu (miesiąca, półrocza albo roku)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "MCPTMP[MCWSKEX=3]",
+       "datasets": [
+        "pl.imgw.hydro_monthly"
+       ]
+      },
+      {
+       "code": "PLWLKS[PLRDZW=T,PLWSKEX=3]",
+       "datasets": [
+        "pl.imgw.hydro_semiannual"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "H_asl",
+    "unit": "m",
+    "ucum": "m",
+    "kinds": [
+     "hydro",
+     "groundwater"
+    ],
+    "definition": "Poziom wody w metrach nad poziomem morza, rzeki, jeziora albo wody podziemnej, jak publikuje go dostawca (nie każdy podaje układ wysokości)",
+    "providers": {
+     "CHMU": [
+      {
+       "code": "HD",
+       "datasets": [
+        "cz.chmu.groundwater_daily"
+       ]
+      },
+      {
+       "code": "HT",
+       "datasets": [
+        "cz.chmu.groundwater_weekly"
+       ]
+      }
+     ],
+     "GDANSKIEWODY": [
+      {
+       "code": "water",
+       "datasets": [
+        "pl.gdanskiewody.measurements"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "spring_yield",
+    "unit": "l/s",
+    "ucum": "L/s",
+    "kinds": [
+     "groundwater"
+    ],
+    "definition": "Wydajność źródła: objętość wody, którą daje w jednostce czasu",
+    "providers": {
+     "CHMU": [
+      {
+       "code": "YD",
+       "datasets": [
+        "cz.chmu.groundwater_daily"
+       ]
+      },
+      {
+       "code": "YT",
+       "datasets": [
+        "cz.chmu.groundwater_weekly"
+       ]
+      }
+     ],
+     "PIG": [
+      {
+       "code": "WYDAJNOSC",
+       "datasets": [
+        "pl.pig.groundwater_readings"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "depth_to_water",
+    "unit": "m",
+    "ucum": "m",
+    "standard_name": "water_table_depth",
+    "kinds": [
+     "groundwater"
+    ],
+    "definition": "Głębokość od powierzchni terenu do zwierciadła wody podziemnej, dodatnia poniżej terenu, ujemna nad nim (woda samowypływowa)",
+    "providers": {
+     "PIG": [
+      {
+       "code": "GLEBOKOSC_ZWIERCIADLA",
+       "datasets": [
+        "pl.pig.groundwater_readings"
+       ]
+      },
+      {
+       "code": "VALUE",
+       "datasets": [
+        "pl.pig.groundwater_operational"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Tair",
+    "unit": "degC",
+    "ucum": "Cel",
+    "standard_name": "air_temperature",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Temperatura powietrza w czasie wartości (pomiar albo wartość jednej godziny)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "temperatura_powietrza",
+       "datasets": [
+        "pl.imgw.meteo_current"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "T",
+       "datasets": [
+        "cz.chmu.meteo_current"
+       ]
+      }
+     ],
+     "GDANSKIEWODY": [
+      {
+       "code": "temp",
+       "datasets": [
+        "pl.gdanskiewody.measurements"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "1",
+       "datasets": [
+        "se.smhi.meteo_hourly_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Tmax",
+    "unit": "degC",
+    "ucum": "Cel",
+    "standard_name": "air_temperature",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Maksymalna temperatura powietrza doby",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "TMAX",
+       "datasets": [
+        "pl.imgw.meteo_climate_daily",
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "TMA",
+       "datasets": [
+        "cz.chmu.meteo_daily"
+       ]
+      }
+     ],
+     "CAMELS": [
+      {
+       "code": "maximum_temperature_mean",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily",
+        "pl.camels.forcing_g2dc_daily"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "20",
+       "datasets": [
+        "se.smhi.meteo_daily_archive",
+        "se.smhi.meteo_recent"
+       ]
+      }
+     ],
+     "FMI": [
+      {
+       "code": "tmax",
+       "datasets": [
+        "fi.fmi.daily_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Tmin",
+    "unit": "degC",
+    "ucum": "Cel",
+    "standard_name": "air_temperature",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Minimalna temperatura powietrza doby",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "TMIN",
+       "datasets": [
+        "pl.imgw.meteo_climate_daily",
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "TMI",
+       "datasets": [
+        "cz.chmu.meteo_daily"
+       ]
+      }
+     ],
+     "CAMELS": [
+      {
+       "code": "minimum_temperature_mean",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily",
+        "pl.camels.forcing_g2dc_daily"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "19",
+       "datasets": [
+        "se.smhi.meteo_daily_archive",
+        "se.smhi.meteo_recent"
+       ]
+      }
+     ],
+     "FMI": [
+      {
+       "code": "tmin",
+       "datasets": [
+        "fi.fmi.daily_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Tmean",
+    "unit": "degC",
+    "ucum": "Cel",
+    "standard_name": "air_temperature",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Średnia temperatura powietrza doby",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "STD",
+       "datasets": [
+        "pl.imgw.meteo_climate_daily",
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "T",
+       "datasets": [
+        "cz.chmu.meteo_daily"
+       ]
+      }
+     ],
+     "CAMELS": [
+      {
+       "code": "temperature_mean",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "2",
+       "datasets": [
+        "se.smhi.meteo_daily_archive",
+        "se.smhi.meteo_recent"
+       ]
+      }
+     ],
+     "FMI": [
+      {
+       "code": "tday",
+       "datasets": [
+        "fi.fmi.daily_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Tground",
+    "unit": "degC",
+    "ucum": "Cel",
+    "standard_name": "air_temperature",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Minimalna temperatura powietrza przy gruncie w ciągu doby",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "TMNG",
+       "datasets": [
+        "pl.imgw.meteo_climate_daily",
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "P",
+    "unit": "mm",
+    "ucum": "mm",
+    "standard_name": "lwe_thickness_of_precipitation_amount",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Opad: wysokość warstwy wody, która spadła (śnieg i lód jako ich równoważnik wodny), suma za okres wartości (dobę, godzinę albo dziesięć minut)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "SMDB",
+       "datasets": [
+        "pl.imgw.meteo_climate_daily",
+        "pl.imgw.meteo_precip_daily",
+        "pl.imgw.meteo_synop_daily"
+       ]
+      },
+      {
+       "code": "opad_10min",
+       "datasets": [
+        "pl.imgw.meteo_current"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "SRA",
+       "datasets": [
+        "cz.chmu.meteo_daily"
+       ]
+      },
+      {
+       "code": "SRA10M",
+       "datasets": [
+        "cz.chmu.meteo_current"
+       ]
+      }
+     ],
+     "GDANSKIEWODY": [
+      {
+       "code": "rain",
+       "datasets": [
+        "pl.gdanskiewody.measurements"
+       ]
+      }
+     ],
+     "CAMELS": [
+      {
+       "code": "precipitation_mean",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily",
+        "pl.camels.forcing_g2dc_daily"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "5",
+       "datasets": [
+        "se.smhi.meteo_daily_archive",
+        "se.smhi.meteo_recent"
+       ]
+      },
+      {
+       "code": "7",
+       "datasets": [
+        "se.smhi.meteo_hourly_archive"
+       ]
+      }
+     ],
+     "FMI": [
+      {
+       "code": "rrday",
+       "datasets": [
+        "fi.fmi.daily_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "P_day",
+    "unit": "mm",
+    "ucum": "mm",
+    "standard_name": "lwe_thickness_of_precipitation_amount",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Suma opadu pory dziennej doby",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "WODZ",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "P_night",
+    "unit": "mm",
+    "ucum": "mm",
+    "standard_name": "lwe_thickness_of_precipitation_amount",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Suma opadu pory nocnej",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "WONO",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "snow_cover",
+    "unit": "cm",
+    "ucum": "cm",
+    "standard_name": "surface_snow_thickness",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Wysokość pokrywy śnieżnej",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "PKSN",
+       "datasets": [
+        "pl.imgw.meteo_climate_daily",
+        "pl.imgw.meteo_precip_daily",
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "SCE",
+       "datasets": [
+        "cz.chmu.meteo_daily"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "8",
+       "datasets": [
+        "se.smhi.meteo_daily_archive",
+        "se.smhi.meteo_recent"
+       ]
+      }
+     ],
+     "FMI": [
+      {
+       "code": "snow",
+       "datasets": [
+        "fi.fmi.daily_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "fresh_snow",
+    "unit": "cm",
+    "ucum": "cm",
+    "standard_name": "thickness_of_snowfall_amount",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Wysokość świeżo spadłego śniegu",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "HSS",
+       "datasets": [
+        "pl.imgw.meteo_precip_daily"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "SNO",
+       "datasets": [
+        "cz.chmu.meteo_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "snow_water_equivalent",
+    "unit": "mm/cm",
+    "ucum": "mm/cm",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Równoważnik wodny śniegu",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "RWSN",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sunshine",
+    "unit": "h",
+    "ucum": "h",
+    "standard_name": "duration_of_sunshine",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Usłonecznienie: czas, przez który świeciło słońce",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "USL",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "10",
+       "datasets": [
+        "se.smhi.meteo_hourly_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "rain_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania opadu deszczu",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "DESZ",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "snowfall_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania opadu śniegu",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "SNEG",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sleet_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania opadu deszczu ze śniegiem",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "DISN",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "hail_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania gradu",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "GRAD",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "fog_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania mgły",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "MGLA",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "mist_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania zamglenia",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "ZMGL",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "rime_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania sadzi",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "SADZ",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "glaze_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania gołoledzi",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "GOLO",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "drifting_snow_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania zamieci śnieżnej niskiej",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "ZMNI",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "blowing_snow_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania zamieci śnieżnej wysokiej",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "ZMWS",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "haze_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania zmętnienia",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "ZMET",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wind_10_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania wiatru o prędkości co najmniej 10 m/s",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "FF10",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wind_15_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania wiatru o prędkości powyżej 15 m/s",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "FF15",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "thunderstorm_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania burzy",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "BRZA",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "dew_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania rosy",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "ROSA",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "hoarfrost_duration",
+    "unit": "h",
+    "ucum": "h",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Czas trwania szronu",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "SZRO",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "snow_cover_occurrence",
+    "unit": "0/1",
+    "ucum": null,
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Wystąpienie pokrywy śnieżnej w ciągu doby: 1, gdy wystąpiła, inaczej 0",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "DZPS",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "lightning_occurrence",
+    "unit": "0/1",
+    "ucum": null,
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Wystąpienie błyskawicy w ciągu doby: 1, gdy wystąpiła, inaczej 0",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "DZBL",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "isotherm_lower",
+    "unit": "cm",
+    "ucum": "cm",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Izoterma dolna",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "IZD",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "isotherm_upper",
+    "unit": "cm",
+    "ucum": "cm",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Izoterma górna",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "IZG",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "actinometry",
+    "unit": "J/cm2",
+    "ucum": "J/cm2",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Aktynometria: suma promieniowania słonecznego doby",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "AKTN",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "cloud_cover",
+    "unit": "okta",
+    "ucum": null,
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Zachmurzenie ogólne",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "NOS",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wind_speed",
+    "unit": "m/s",
+    "ucum": "m/s",
+    "standard_name": "wind_speed",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Prędkość wiatru",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "FWS",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      },
+      {
+       "code": "wiatr_srednia_predkosc",
+       "datasets": [
+        "pl.imgw.meteo_current"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "F",
+       "datasets": [
+        "cz.chmu.meteo_current"
+       ]
+      }
+     ],
+     "GDANSKIEWODY": [
+      {
+       "code": "windlevel",
+       "datasets": [
+        "pl.gdanskiewody.measurements"
+       ]
+      }
+     ],
+     "CAMELS": [
+      {
+       "code": "wind_speed_mean",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily",
+        "pl.camels.forcing_g2dc_daily"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "4",
+       "datasets": [
+        "se.smhi.meteo_hourly_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wind_direction",
+    "unit": "deg",
+    "ucum": "deg",
+    "standard_name": "wind_from_direction",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Kierunek wiatru: skąd wieje wiatr, w stopniach od północy zgodnie z ruchem wskazówek zegara",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "wiatr_kierunek",
+       "datasets": [
+        "pl.imgw.meteo_current"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "D",
+       "datasets": [
+        "cz.chmu.meteo_current"
+       ]
+      }
+     ],
+     "GDANSKIEWODY": [
+      {
+       "code": "winddir",
+       "datasets": [
+        "pl.gdanskiewody.measurements"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "3",
+       "datasets": [
+        "se.smhi.meteo_hourly_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wind_gust",
+    "unit": "m/s",
+    "ucum": "m/s",
+    "standard_name": "wind_speed_of_gust",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Poryw wiatru: największa prędkość krótkich porywów wiatru w okresie wartości",
+    "providers": {
+     "SMHI": [
+      {
+       "code": "21",
+       "datasets": [
+        "se.smhi.meteo_hourly_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "vapour_pressure",
+    "unit": "hPa",
+    "ucum": "hPa",
+    "standard_name": "water_vapor_partial_pressure_in_air",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Ciśnienie cząstkowe pary wodnej w powietrzu",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "CPW",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "humidity",
+    "unit": "%",
+    "ucum": "%",
+    "standard_name": "relative_humidity",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Wilgotność względna powietrza",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "WLGS",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      },
+      {
+       "code": "wilgotnosc_wzgledna",
+       "datasets": [
+        "pl.imgw.meteo_current"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "H",
+       "datasets": [
+        "cz.chmu.meteo_current"
+       ]
+      }
+     ],
+     "GDANSKIEWODY": [
+      {
+       "code": "humidity",
+       "datasets": [
+        "pl.gdanskiewody.measurements"
+       ]
+      }
+     ],
+     "CAMELS": [
+      {
+       "code": "relative_humidity_mean",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily",
+        "pl.camels.forcing_g2dc_daily"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "6",
+       "datasets": [
+        "se.smhi.meteo_hourly_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "dew_point",
+    "unit": "degC",
+    "ucum": "Cel",
+    "standard_name": "dew_point_temperature",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Temperatura punktu rosy: temperatura, do której powietrze musi się ochłodzić przy swoim ciśnieniu i zawartości pary wodnej, aby osiągnąć nasycenie",
+    "providers": {
+     "SMHI": [
+      {
+       "code": "39",
+       "datasets": [
+        "se.smhi.meteo_hourly_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "pressure_station",
+    "unit": "hPa",
+    "ucum": "hPa",
+    "standard_name": "surface_air_pressure",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Ciśnienie powietrza na poziomie stacji",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "PPPS",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ],
+     "CHMU": [
+      {
+       "code": "P",
+       "datasets": [
+        "cz.chmu.meteo_current"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "pressure_sea",
+    "unit": "hPa",
+    "ucum": "hPa",
+    "standard_name": "air_pressure_at_mean_sea_level",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Ciśnienie powietrza zredukowane do poziomu morza",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "PPPM",
+       "datasets": [
+        "pl.imgw.meteo_synop_daily"
+       ]
+      }
+     ],
+     "CAMELS": [
+      {
+       "code": "sea_level_air_pressure_mean",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily"
+       ]
+      }
+     ],
+     "SMHI": [
+      {
+       "code": "9",
+       "datasets": [
+        "se.smhi.meteo_hourly_archive"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "pressure",
+    "unit": "hPa",
+    "ucum": "hPa",
+    "standard_name": "air_pressure",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Ciśnienie powietrza, jak publikuje je dostawca, bez podanego poziomu",
+    "providers": {
+     "GDANSKIEWODY": [
+      {
+       "code": "pressure",
+       "datasets": [
+        "pl.gdanskiewody.measurements"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "irradiance",
+    "unit": "W/m2",
+    "ucum": "W/m2",
+    "standard_name": "surface_downwelling_shortwave_flux_in_air",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Natężenie promieniowania słonecznego całkowitego: moc promieniowania docierającego do poziomej powierzchni przy gruncie",
+    "providers": {
+     "GDANSKIEWODY": [
+      {
+       "code": "sun",
+       "datasets": [
+        "pl.gdanskiewody.measurements"
+       ]
+      }
+     ],
+     "CAMELS": [
+      {
+       "code": "radiation_global_mean",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "ks",
+    "unit": "mm",
+    "ucum": "mm",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Opad maksymalny o danym czasie trwania i prawdopodobieństwie przewyższenia (kwantyl PMAXTP)",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "ks",
+       "datasets": [
+        "pl.imgw.pmaxtp"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sg",
+    "unit": "mm",
+    "ucum": "mm",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Górna granica przedziału ufności kwantyla PMAXTP",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "sg",
+       "datasets": [
+        "pl.imgw.pmaxtp"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "rb",
+    "unit": "mm",
+    "ucum": "mm",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Błąd estymacji kwantyla PMAXTP",
+    "providers": {
+     "IMGW": [
+      {
+       "code": "rb",
+       "datasets": [
+        "pl.imgw.pmaxtp"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "P_min",
+    "unit": "mm",
+    "ucum": "mm",
+    "standard_name": "lwe_thickness_of_precipitation_amount",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Najmniejszy opad doby wśród komórek zlewni",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "precipitation_min",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily",
+        "pl.camels.forcing_g2dc_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "P_max",
+    "unit": "mm",
+    "ucum": "mm",
+    "standard_name": "lwe_thickness_of_precipitation_amount",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Największy opad doby wśród komórek zlewni",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "precipitation_max",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily",
+        "pl.camels.forcing_g2dc_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "P_sd",
+    "unit": "mm",
+    "ucum": "mm",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Odchylenie standardowe opadu doby wśród komórek zlewni",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "precipitation_stdev",
+       "datasets": [
+        "pl.camels.forcing_eobs_daily",
+        "pl.camels.forcing_g2dc_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "q_lstm",
+    "unit": "mm",
+    "ucum": "mm",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Odpływ jednostkowy zlewni symulowany modelem LSTM: wynik modelu, nie pomiar",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "discharge_spec_sim_lstm",
+       "datasets": [
+        "pl.camels.simulations_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q_lstm",
+    "unit": "m3/s",
+    "ucum": "m3/s",
+    "standard_name": "water_volume_transport_in_river_channel",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Przepływ symulowany modelem LSTM: wynik modelu, nie pomiar",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "discharge_vol_sim_lstm",
+       "datasets": [
+        "pl.camels.simulations_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "q_lstm_sd",
+    "unit": "mm",
+    "ucum": "mm",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Odchylenie standardowe odpływu jednostkowego modelu LSTM w jego zespole",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "discharge_spec_sim_lstm_ensemble_std",
+       "datasets": [
+        "pl.camels.simulations_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "q_hbv",
+    "unit": "mm",
+    "ucum": "mm",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Odpływ jednostkowy zlewni symulowany modelem HBV: wynik modelu, nie pomiar",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "discharge_spec_sim_hbv",
+       "datasets": [
+        "pl.camels.simulations_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "Q_hbv",
+    "unit": "m3/s",
+    "ucum": "m3/s",
+    "standard_name": "water_volume_transport_in_river_channel",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Przepływ symulowany modelem HBV: wynik modelu, nie pomiar",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "discharge_vol_sim_hbv",
+       "datasets": [
+        "pl.camels.simulations_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "q_hbv_sd",
+    "unit": "mm",
+    "ucum": "mm",
+    "kinds": [
+     "hydro"
+    ],
+    "definition": "Odchylenie standardowe odpływu jednostkowego modelu HBV między jego kalibracjami",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "discharge_spec_sim_hbv_ensemble_std",
+       "datasets": [
+        "pl.camels.simulations_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "PET_hargreaves",
+    "unit": "mm",
+    "ucum": "mm",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Ewapotranspiracja potencjalna obliczona wzorem Hargreavesa",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "pet_hargreaves",
+       "datasets": [
+        "pl.camels.simulations_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "PET_penman",
+    "unit": "mm",
+    "ucum": "mm",
+    "kinds": [
+     "meteo"
+    ],
+    "definition": "Ewapotranspiracja potencjalna obliczona równaniem Penmana–Monteitha",
+    "providers": {
+     "CAMELS": [
+      {
+       "code": "pet_penman",
+       "datasets": [
+        "pl.camels.simulations_daily"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sea_level",
+    "unit": "m",
+    "ucum": "m",
+    "standard_name": "water_surface_height_above_reference_datum",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Poziom morza: wysokość powierzchni morza w metrach nad własnym poziomem odniesienia platformy, różnym w zależności od kraju i platformy (podaje go katalog)",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "SLEV",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "salinity",
+    "unit": "PSU",
+    "ucum": null,
+    "standard_name": "sea_water_practical_salinity",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Zasolenie praktyczne wody morskiej (PSS-78), bezwymiarowe, zapisywane PSU",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "PSAL",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "current_speed",
+    "unit": "m/s",
+    "ucum": "m/s",
+    "standard_name": "sea_water_speed",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Prędkość poziomego prądu wody morskiej",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "HCSP",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "current_direction",
+    "unit": "deg",
+    "ucum": "deg",
+    "standard_name": "direction_of_sea_water_velocity",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Kierunek prądu: dokąd płynie woda, w stopniach od północy zgodnie z ruchem wskazówek zegara",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "HCDT",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "current_east",
+    "unit": "m/s",
+    "ucum": "m/s",
+    "standard_name": "eastward_sea_water_velocity",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Składowa wschodnia prędkości prądu (ujemna ku zachodowi)",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "EWCT",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "current_north",
+    "unit": "m/s",
+    "ucum": "m/s",
+    "standard_name": "northward_sea_water_velocity",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Składowa północna prędkości prądu (ujemna ku południu)",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "NSCT",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wave_height",
+    "unit": "m",
+    "ucum": "m",
+    "standard_name": "sea_surface_wave_significant_height",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Wysokość fali znacznej Hm0, z widma falowania",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "VHM0",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wave_height_max",
+    "unit": "m",
+    "ucum": "m",
+    "standard_name": "sea_surface_wave_maximum_height",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Najwyższa pojedyncza fala zapisu (przejścia przez zero)",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "VZMX",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wave_period_peak",
+    "unit": "s",
+    "ucum": "s",
+    "standard_name": "sea_surface_wave_period_at_variance_spectral_density_maximum",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Okres szczytowy fal: okres maksimum widma",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "VTPK",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wave_period_mean",
+    "unit": "s",
+    "ucum": "s",
+    "standard_name": "sea_surface_wave_mean_period_from_variance_spectral_density_second_frequency_moment",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Średni okres fal Tm02, z momentów widma",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "VTM02",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wave_direction",
+    "unit": "deg",
+    "ucum": "deg",
+    "standard_name": "sea_surface_wave_from_direction",
+    "kinds": [
+     "sea"
+    ],
+    "definition": "Średni kierunek fal: skąd nadchodzą, w stopniach od północy zgodnie z ruchem wskazówek zegara",
+    "providers": {
+     "CMEMS": [
+      {
+       "code": "VMDR",
+       "datasets": [
+        "xx.cmems.latest",
+        "xx.cmems.monthly",
+        "xx.cmems.history"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "notices": []
+}

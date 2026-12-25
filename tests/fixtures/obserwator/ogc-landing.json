@@ -1,0 +1,47 @@
+{
+ "title": "Nogat",
+ "description": "Zbiory wszystkich narzędzi tego serwisu pod jednym adresem: Obserwator, Hydrograf.",
+ "links": [
+  {
+   "href": "https://latarnik.example.org/ogcapi/",
+   "rel": "self",
+   "type": "application/json"
+  },
+  {
+   "href": "https://obserwator.example.org/ogcapi/api",
+   "rel": "service-desc",
+   "type": "application/vnd.oai.openapi+json;version=3.0"
+  },
+  {
+   "href": "https://hydrograf.example.org/api/v1/openapi.json",
+   "rel": "service-desc",
+   "type": "application/vnd.oai.openapi+json;version=3.1",
+   "title": "The OpenAPI definition of the server"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/conformance",
+   "rel": "conformance",
+   "type": "application/json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/conformance",
+   "rel": "http://www.opengis.net/def/rel/ogc/1.0/conformance",
+   "type": "application/json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections",
+   "rel": "data",
+   "type": "application/json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections",
+   "rel": "http://www.opengis.net/def/rel/ogc/1.0/data",
+   "type": "application/json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/tileMatrixSets",
+   "rel": "http://www.opengis.net/def/rel/ogc/1.0/tiling-schemes",
+   "type": "application/json"
+  }
+ ]
+}

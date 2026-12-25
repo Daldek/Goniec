@@ -1,0 +1,612 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.12.1",
+ "command": "series read",
+ "check": false,
+ "status": "ok",
+ "result": [
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-01",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": null,
+     "flag": "missing",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-02",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 9.2,
+     "flag": "accumulated",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-03",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-04",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-05",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-06",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-07",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-08",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-09",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-10",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-11",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-12",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-13",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-14",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-15",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-16",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-17",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-18",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-19",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-20",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-21",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-22",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-23",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-24",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-25",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-26",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-27",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-28",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-29",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-30",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "123750000",
+   "dataset": "pl.imgw.meteo_precip_daily",
+   "date": "2001-01-31",
+   "hydro_year": 2001,
+   "period": null,
+   "measurements": {
+    "P": {
+     "value": 0.0,
+     "flag": "no_phenomenon",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  }
+ ],
+ "attribution": [
+  "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+  "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+ ],
+ "terms_notice": [
+  "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+ ],
+ "notices": [],
+ "page": {
+  "total": 31,
+  "next_cursor": null,
+  "truncated": false
+ }
+}
