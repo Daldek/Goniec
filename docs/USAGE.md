@@ -16,8 +16,6 @@ to the connection's own address only (its scheme, host and port), not to the add
 server names for its services. For a private service at another address, add a connection
 to that address.
 
-The public server opens later; until then use your own server or another address.
-
 ## The terms of service
 
 A server open to others names its terms of service. Goniec shows them with the sources of
