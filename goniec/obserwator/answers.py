@@ -150,6 +150,37 @@ def read_stations(body: bytes) -> StationPage:
     return reading(read, body)
 
 
+@dataclass(frozen=True)
+class Threshold:
+    """A level a provider gives for a station, such as one of a flood's.
+
+    Attributes
+    ----------
+    name : str
+        The provider's key of it, ``spa1``.
+    """
+
+    name: str
+    variable: str
+    unit: str
+    value: float
+
+
+def read_thresholds(text: str) -> tuple[Threshold, ...]:
+    """Read the property ``thresholds``, which a feature holds as JSON text."""
+
+    def read(document: Any) -> tuple[Threshold, ...]:
+        return tuple(
+            Threshold(name, variable, levels["unit"], value)
+            for variable, levels in document.items()
+            if isinstance(levels, dict)
+            for name, value in levels.items()
+            if name != "unit" and value is not None
+        )
+
+    return reading(read, text.encode())
+
+
 def folded(text: str) -> str:
     """Return a text without case and diacritics: „Łódź” is „lodz”."""
     plain = unicodedata.normalize("NFKD", text.casefold().replace("ł", "l"))
@@ -191,6 +222,24 @@ def nearest(
 
 
 # --- the commands -------------------------------------------------------------
+
+_UNITS = {"m3/s": "m³/s", "degC": "°C", "J/cm2": "J/cm²", "deg": "°"}
+
+
+def unit_text(unit: str) -> str:
+    """Return a unit of the server as a person writes it: ``m³/s`` for ``m3/s``."""
+    return _UNITS.get(unit, unit)
+
+
+def time_text(time: str) -> str:
+    """Return a time of the server as a person writes it: ``2026-07-14 05:00``."""
+    return re.sub(r"(?<=\d)T(\d\d:\d\d)(?::00)?(:\d\d)?Z$", r" \1\2", time)
+
+
+def variable_text(name: str, definitions: Mapping[str, str]) -> str:
+    """Return a variable with the first words of its definition, if it has one."""
+    words = re.split(r"[:(]", definitions.get(name, ""), maxsplit=1)[0].strip()
+    return f"{name} – {words}" if words else name
 
 
 def query(base: str, command: str, **options: object) -> str:
@@ -260,6 +309,8 @@ class Dataset:
     is_hourly : bool
         Whether its records are hours, in a version per calendar month; every other
         dataset has one version, and its records keep the source's day.
+    is_model : bool
+        Whether its values are a model's output, not observations.
     """
 
     key: str
@@ -268,6 +319,7 @@ class Dataset:
     has_hec: bool
     unverified: bool
     is_hourly: bool
+    is_model: bool
 
 
 def read_datasets(body: bytes) -> tuple[dict[str, Dataset], str | None]:
@@ -282,10 +334,21 @@ def read_datasets(body: bytes) -> tuple[dict[str, Dataset], str | None]:
                 has_hec=each.get("hec_type") is not None,
                 unverified=each.get("tier") not in (None, "verified"),
                 is_hourly=each["time_unit"] == "hour",
+                is_model=each.get("model_output") is True,
             )
             for each in _result(document)
         }
         return found, (document.get("page") or {}).get("next_cursor")
+
+    return reading(read, body)
+
+
+def read_variables(body: bytes) -> dict[str, str]:
+    """Read ``variables list``: what each variable is, in the words of the server."""
+
+    def read(document: Any) -> dict[str, str]:
+        listed = _result(document)["variables"]
+        return {each["id"]: each["definition"] for each in listed}
 
     return reading(read, body)
 
@@ -351,9 +414,8 @@ def read_hours(body: bytes) -> Hours:
 
 @dataclass(frozen=True)
 class Selection:
-    """The version of a series that holds a station, and what it holds of it."""
+    """What the current version of a series holds of a station."""
 
-    version: str
     variables: tuple[str, ...]
     years: tuple[int, ...]
     year_type: str
@@ -382,7 +444,6 @@ def read_selection(body: bytes) -> Selection:
     def read(document: Any) -> Selection:
         result = _result(document)
         return Selection(
-            result["version"],
             tuple(result["variables"]),
             tuple(result["years"]),
             result["year_type"],
@@ -475,7 +536,7 @@ def _remarks(
 
 def _stamp(record: Mapping[str, Any]) -> str:
     """Return when a record is: its hour or its day, and its half-year if it has one."""
-    parts = (record.get("time") or record["date"], record.get("period"))
+    parts = (time_text(record.get("time") or record["date"]), record.get("period"))
     return " ".join(part for part in parts if part)
 
 

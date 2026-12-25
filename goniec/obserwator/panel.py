@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+from collections.abc import Mapping
 from functools import partial
 from typing import Any
 
@@ -65,6 +67,7 @@ def property_text(name: str) -> str:
         "catchment_area_km2": tr("Catchment area [km²]"),
         "gauge_zero_m": tr("Gauge zero [m]"),
         "gauge_zero_datum": tr("Datum of the gauge zero"),
+        "gauge_zero_vertical_crs": tr("Datum of the gauge zero"),
         "elevation_m": tr("Elevation [m]"),
         "active": tr("Active"),
         "established_year": tr("Established"),
@@ -77,22 +80,86 @@ def property_text(name: str) -> str:
         "absolute_max_level_cm": tr("Highest level [cm]"),
         "absolute_max_level_dates": tr("Highest level, date"),
         "datasets": tr("Series"),
+        "first_year": tr("First year of the series"),
+        "last_year": tr("Last year of the series"),
+        "meteo_kind": tr("Type of station"),
+        "groundwater_kind": tr("Type of point"),
+        "location_uncertainty_m": tr("Uncertainty of the location [m]"),
+        "location_missing_reason": tr("Why there is no location"),
     }.get(name, name)
 
 
-def described(station: Station) -> list[tuple[str, str]]:
-    """Return the properties of a station that has a value, in words."""
+def value_text(name: str, value: object) -> str:
+    """Return the value of a property in words; a new one as the server gives it."""
+    if value is True or value is False:
+        return tr("yes") if value else tr("no")
+    text = answers.shown(value)
+    if name == "kind":
+        return kind_text(text)
+    if name == "gauge_zero_vertical_crs":
+        system = QgsCoordinateReferenceSystem(text)
+        return f"{system.description()} ({text})" if system.isValid() else text
+    return {
+        ("meteo_kind", "climate"): tr("climatological"),
+        ("meteo_kind", "precipitation"): tr("precipitation only"),
+        ("meteo_kind", "synop"): tr("synoptic"),
+        ("groundwater_kind", "bore"): tr("observation borehole"),
+        ("groundwater_kind", "spring"): tr("spring"),
+        ("location_missing_reason", "none"): tr("the provider gives none"),
+        ("location_missing_reason", "zero"): tr("the provider gives zeros"),
+        ("location_missing_reason", "outside_country"): tr(
+            "outside the provider's country"
+        ),
+    }.get((name, text), text)
+
+
+def threshold_text(name: str) -> str:
+    """Return a threshold in words; a new one as the server names it."""
+    return {
+        "spa1": tr("Flood degree 1"),
+        "spa2": tr("Flood degree 2"),
+        "spa3": tr("Flood degree 3"),
+        "q50": tr("50-year flood"),
+        "drought": tr("Drought"),
+    }.get(name, name)
+
+
+_LEFT_OUT = ("location_source", "details_source", "river_order", "profiles")
+"""Properties that are keys of the server, not words for a person."""
+
+
+def described(
+    station: Station, datasets: Mapping[str, Dataset]
+) -> list[tuple[str, str]]:
+    """Return the properties of a station that say something to a person, in words.
+
+    The rest, a provider's own groups among them, is in the station's map layer.
+    """
     rows = []
     for name, value in station.properties.items():
-        if value is None or value == "":
+        if value is None or value == "" or name in _LEFT_OUT:
             continue
-        if value is True or value is False:
-            text = tr("yes") if value else tr("no")
-        elif name == "kind":
-            text = kind_text(value)
-        else:
-            text = answers.shown(value)
-        rows.append((property_text(name), text))
+        if name == "gauge_zero_vertical_crs" and station.properties.get(
+            "gauge_zero_datum"
+        ):
+            continue  # the older name gives the same datum in the provider's word
+        if name == "datasets":
+            titles = (
+                datasets[key].title if key in datasets else key
+                for key in station.datasets
+            )
+            rows.append((property_text(name), ", ".join(titles)))
+        elif name == "thresholds":
+            rows += [
+                (
+                    f"{threshold_text(each.name)}: "
+                    f"{each.variable} [{answers.unit_text(each.unit)}]",
+                    answers.shown(each.value),
+                )
+                for each in answers.read_thresholds(value)
+            ]
+        elif not (isinstance(value, str) and value.startswith("{")):
+            rows.append((property_text(name), value_text(name, value)))
     return rows
 
 
@@ -136,6 +203,7 @@ class ObserwatorModule(Module):
         self._lines = {"stations": Lines(), "current": Lines(), "series": Lines()}
         self._stations: dict[str, list[Station]] = {}
         self._datasets: dict[str, Dataset] = {}
+        self._definitions: dict[str, str] = {}
         self._current = Latest(context.network)
         self._station: Station | None = None
         self._former_tool: QgsMapTool | None = None
@@ -212,6 +280,9 @@ class ObserwatorModule(Module):
             self.ask_kept(f"{context.ogcapi}collections", self._listed)
         if "series" in capabilities:
             self._ask_datasets(None)
+        if capabilities & {"current", "series"}:
+            url = answers.query(context.base, "variables list")
+            context.network.get(url, self._defined)
 
     def leave(self) -> None:
         """Give the map's tool back."""
@@ -269,8 +340,16 @@ class ObserwatorModule(Module):
         self._datasets |= datasets
         if cursor is None:
             self.series.set_datasets(self._datasets)
+            self._describe()
         else:
             self._ask_datasets(cursor)
+
+    def _defined(self, answer: Answer) -> None:
+        """Take what each variable is; without it the names stand alone."""
+        if not answer.error:
+            with contextlib.suppress(AnswerError):
+                self._definitions = answers.read_variables(answer.body)
+                self.series.set_definitions(self._definitions)
 
     # --- a station ------------------------------------------------------------
 
@@ -298,12 +377,16 @@ class ObserwatorModule(Module):
         self._station = station
         self.details.setEnabled(True)
         self.center_button.setEnabled(station.point is not None)
-        rows = described(station)
-        fill(self.about, (tr("Property"), tr("Value")), rows)
+        self._describe()
         if "current" in self.context.service.capabilities:
             self._ask_current()
         if "series" in self.context.service.capabilities:
             self.series.set_station(station)
+
+    def _describe(self) -> None:
+        if self._station is not None:
+            rows = described(self._station, self._datasets)
+            fill(self.about, (tr("Property"), tr("Value")), rows)
 
     def _ask_current(self) -> None:
         if self._station is None:
@@ -336,7 +419,12 @@ class ObserwatorModule(Module):
             self.now_table,
             (tr("Variable"), tr("Value"), tr("Unit"), tr("Time (UTC)")),
             [
-                (each.variable, answers.shown(each.value), each.unit, each.time)
+                (
+                    answers.variable_text(each.variable, self._definitions),
+                    answers.shown(each.value),
+                    answers.unit_text(each.unit),
+                    answers.time_text(each.time),
+                )
                 for each in current.readings
             ],
         )
