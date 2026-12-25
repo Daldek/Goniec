@@ -26,5 +26,7 @@ def fill(
     made.setRowCount(len(rows))
     for row, cells in enumerate(rows):
         for column, cell in enumerate(cells):
-            made.setItem(row, column, QTableWidgetItem(cell))
+            item = QTableWidgetItem(cell)
+            item.setToolTip(cell)  # the whole text of a cell too narrow for it
+            made.setItem(row, column, item)
     made.resizeColumnsToContents()

@@ -4,6 +4,10 @@
     <context>
         <name>Goniec</name>
         <message>
+            <source>50-year flood</source>
+            <translation>Woda 50-letnia</translation>
+        </message>
+        <message>
             <source>Active</source>
             <translation>Czynna</translation>
         </message>
@@ -37,7 +41,7 @@
         </message>
         <message>
             <source>Choose H or Q.</source>
-            <translation>Wybierz H lub Q.</translation>
+            <translation>Zaznacz stan wody (H) lub przepływ (Q).</translation>
         </message>
         <message>
             <source>Choose a server and connect.</source>
@@ -45,7 +49,7 @@
         </message>
         <message>
             <source>Choose a variable.</source>
-            <translation>Wybierz zmienną.</translation>
+            <translation>Zaznacz co najmniej jedną zmienną.</translation>
         </message>
         <message>
             <source>Code</source>
@@ -104,12 +108,16 @@
             <translation>Powiat</translation>
         </message>
         <message>
+            <source>Drought</source>
+            <translation>Susza</translation>
+        </message>
+        <message>
             <source>Edit…</source>
             <translation>Zmień…</translation>
         </message>
         <message>
             <source>Elevation [m]</source>
-            <translation>Wysokość [m]</translation>
+            <translation>Wysokość [m n.p.m.]</translation>
         </message>
         <message>
             <source>End: {end}</source>
@@ -120,12 +128,28 @@
             <translation>Rok założenia</translation>
         </message>
         <message>
+            <source>First year of the series</source>
+            <translation>Pierwszy rok szeregów</translation>
+        </message>
+        <message>
+            <source>Flood degree 1</source>
+            <translation>1. stopień powodziowy</translation>
+        </message>
+        <message>
+            <source>Flood degree 2</source>
+            <translation>2. stopień powodziowy</translation>
+        </message>
+        <message>
+            <source>Flood degree 3</source>
+            <translation>3. stopień powodziowy</translation>
+        </message>
+        <message>
             <source>Forest</source>
             <translation>Las</translation>
         </message>
         <message>
             <source>Gauge zero [m]</source>
-            <translation>Zero wodowskazu [m]</translation>
+            <translation>Zero wodowskazu [m n.p.m.]</translation>
         </message>
         <message>
             <source>Give a name that no other connection has.</source>
@@ -170,6 +194,10 @@
         <message>
             <source>Kind</source>
             <translation>Rodzaj</translation>
+        </message>
+        <message>
+            <source>Last year of the series</source>
+            <translation>Ostatni rok szeregów</translation>
         </message>
         <message>
             <source>Layers</source>
@@ -241,7 +269,7 @@
         </message>
         <message>
             <source>Reading…</source>
-            <translation>Odczyt…</translation>
+            <translation>Wczytywanie…</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -289,7 +317,7 @@
         </message>
         <message>
             <source>Series</source>
-            <translation>Serie</translation>
+            <translation>Szeregi</translation>
         </message>
         <message>
             <source>Show</source>
@@ -365,7 +393,7 @@
         </message>
         <message>
             <source>The numbers have a decimal point: set the program to it.</source>
-            <translation>Liczby mają kropkę dziesiętną: ustaw ją w programie.</translation>
+            <translation>Liczby mają kropkę dziesiętną: taki separator ustaw w programie.</translation>
         </message>
         <message>
             <source>The server did not answer: {why}</source>
@@ -373,7 +401,7 @@
         </message>
         <message>
             <source>The server does not answer. You see what it served on {date}.</source>
-            <translation>Serwer nie odpowiada. Widać to, co udostępniał {date}.</translation>
+            <translation>Serwer nie odpowiada. Pokazane dane pochodzą z {date}.</translation>
         </message>
         <message>
             <source>The server has no current data of this station.</source>
@@ -385,11 +413,11 @@
         </message>
         <message>
             <source>The server has no series of this station.</source>
-            <translation>Serwer nie ma serii tej stacji.</translation>
+            <translation>Serwer nie ma szeregów tej stacji.</translation>
         </message>
         <message>
             <source>The server has no stored hours of this station.</source>
-            <translation>Serwer nie ma zapisanych godzin tej stacji.</translation>
+            <translation>Serwer nie ma wartości godzinowych tej stacji.</translation>
         </message>
         <message>
             <source>The server's limit of requests is used up. Try again in {seconds} s.</source>
@@ -397,7 +425,7 @@
         </message>
         <message>
             <source>This address is no server of a Nogat tool.</source>
-            <translation>Pod tym adresem nie ma serwera narzędzia Nogatu.</translation>
+            <translation>Pod tym adresem nie działa serwer, z którym Goniec umie się połączyć.</translation>
         </message>
         <message>
             <source>This server has no map layers.</source>
@@ -405,7 +433,7 @@
         </message>
         <message>
             <source>This server has no service that Goniec knows.</source>
-            <translation>Ten serwer nie ma usługi, którą zna Goniec.</translation>
+            <translation>Ten serwer nie ma usług, które zna Goniec.</translation>
         </message>
         <message>
             <source>This server has no stations and no map layers.</source>
@@ -420,8 +448,20 @@
             <translation>Strefa czasowa</translation>
         </message>
         <message>
+            <source>Type of point</source>
+            <translation>Rodzaj punktu</translation>
+        </message>
+        <message>
+            <source>Type of station</source>
+            <translation>Typ stacji</translation>
+        </message>
+        <message>
             <source>UTC+01:00, no summer time</source>
             <translation>UTC+01:00, bez czasu letniego</translation>
+        </message>
+        <message>
+            <source>Uncertainty of the location [m]</source>
+            <translation>Niepewność położenia [m]</translation>
         </message>
         <message>
             <source>Unit</source>
@@ -452,16 +492,24 @@
             <translation>Stan wody i przepływ dla HEC</translation>
         </message>
         <message>
+            <source>Why there is no location</source>
+            <translation>Dlaczego brak położenia</translation>
+        </message>
+        <message>
             <source>above the gauge zero</source>
             <translation>nad zerem wodowskazu</translation>
         </message>
         <message>
             <source>as the server chooses</source>
-            <translation>wybiera serwer</translation>
+            <translation>dobiera serwer</translation>
+        </message>
+        <message>
+            <source>climatological</source>
+            <translation>klimatologiczna</translation>
         </message>
         <message>
             <source>elevation</source>
-            <translation>rzędna</translation>
+            <translation>rzędna (m n.p.m.)</translation>
         </message>
         <message>
             <source>groundwater</source>
@@ -480,20 +528,52 @@
             <translation>nie</translation>
         </message>
         <message>
+            <source>observation borehole</source>
+            <translation>otwór obserwacyjny</translation>
+        </message>
+        <message>
             <source>operational data, unverified</source>
             <translation>dane operacyjne, niezweryfikowane</translation>
         </message>
         <message>
+            <source>output of a model, not observations</source>
+            <translation>wynik modelu, nie obserwacje</translation>
+        </message>
+        <message>
+            <source>outside the provider's country</source>
+            <translation>poza krajem dostawcy</translation>
+        </message>
+        <message>
+            <source>precipitation only</source>
+            <translation>opadowa</translation>
+        </message>
+        <message>
             <source>quality {code}</source>
-            <translation>jakość {code}</translation>
+            <translation>kod jakości {code}</translation>
         </message>
         <message>
             <source>sea</source>
             <translation>morska</translation>
         </message>
         <message>
+            <source>spring</source>
+            <translation>źródło</translation>
+        </message>
+        <message>
             <source>sum of several days</source>
             <translation>suma z kilku dni</translation>
+        </message>
+        <message>
+            <source>synoptic</source>
+            <translation>synoptyczna</translation>
+        </message>
+        <message>
+            <source>the provider gives none</source>
+            <translation>dostawca go nie podaje</translation>
+        </message>
+        <message>
+            <source>the provider gives zeros</source>
+            <translation>dostawca podaje zera</translation>
         </message>
         <message>
             <source>the provider's error</source>
@@ -509,7 +589,7 @@
         </message>
         <message>
             <source>{name} {version} serves version {served} of its API and Goniec knows version {spoken}. Update Goniec or choose another server.</source>
-            <translation>{name} {version} udostępnia API w wersji {served}, a Goniec zna wersję {spoken}. Zaktualizuj Gońca albo wybierz inny serwer.</translation>
+            <translation>Goniec nie współpracuje z tą wersją usługi: {name} {version} ma API w wersji {served}, a Goniec zna wersję {spoken}. Zaktualizuj Gońca albo wybierz inny serwer.</translation>
         </message>
         <message>
             <source>{shown} of {total}</source>

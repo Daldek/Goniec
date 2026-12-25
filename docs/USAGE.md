@@ -2,8 +2,8 @@
 
 ## Connections
 
-The panel lists „Latarnik”, the public front of the Nogat tools, and the connections you
-add. „Add…” takes:
+The panel lists „Latarnik”, the public server of the Nogat tools, and the connections you
+add. Choose one and click „Connect”. „Add…” takes:
 
 | Field | Value |
 |---|---|
@@ -16,7 +16,7 @@ to the connection's own address only (its scheme, host and port), not to the add
 server names for its services. For a private service at another address, add a connection
 to that address.
 
-The public front opens later; until then use your own server or another address.
+The public server opens later; until then use your own server or another address.
 
 ## The terms of service
 
@@ -43,14 +43,22 @@ code, without regard to case and diacritics, or click „Pick on the map” and 
 
 | Tab | Shows |
 |---|---|
-| Station | what the provider's catalog says of the station |
+| Station | what the provider's catalog says of the station, in words; the datum of the gauge zero in the provider's name of it or with its EPSG code |
 | Now | the latest values with their units and times in UTC; „operational data, unverified” unless the provider verified them |
 | Series | the station's series: choose the data, the variables and the days, then „Show” |
 
-A tab is absent when the server does not serve its data.
+A tab is absent when the server does not serve its data. Properties that are keys of the
+server or a provider's own groups of data are not in „Station”: the station's map layer has
+all of them, in its attribute table. ČHMÚ's flood degrees are its own for the gauge:
+1 vigilance, 2 readiness, 3 danger.
 
-„Series” opens on the year of the station's newest value. The column „Remarks” is there when
-a value shown needs one:
+A variable stands with its first words of explanation, such as „H – Water level”; point at
+one in „Series” to read the whole. With many variables the list scrolls: untick those you
+do not need.
+
+„Series” opens on the year of the station's newest value. The line above the table says when
+the values are unverified, or the output of a model and not observations. The column
+„Remarks” is there when a value shown needs one:
 
 | Remark | Means |
 |---|---|
@@ -62,7 +70,8 @@ a value shown needs one:
 
 „Hourly values” stands among the data of a hydrological station whose hours the server
 serves, and opens on the last week of those it has stored; the hours after them are in „Now”.
-Their times and the days you choose are in UTC.
+Their times and the days you choose are in UTC: an hour behind the clock in Poland and
+Czechia in winter, two in summer.
 
 When the server does not answer, the panel shows what it served last and says when.
 
@@ -83,10 +92,11 @@ use them.
 
 ### Map layers
 
-„Layers” lists the server's collections. A layer added from it is QGIS's own layer of an
-„OGC API – Features”: a project with it opens without Goniec too. Its sources and terms are
-in the layer's properties, under „Metadata”. A layer of latest readings reads its data
-again every 10 minutes.
+„Layers” lists the stations and the latest readings of each provider. Tick what you want and
+click „Add to the map”. A layer added from it is QGIS's own layer of an „OGC API – Features”:
+a project with it opens without Goniec too. Its sources and terms are in the layer's
+properties, under „Metadata”. A layer of latest readings reads its data again every
+10 minutes.
 
 ## Hydrograf
 
@@ -120,4 +130,5 @@ with its `ETag`. Answers come in Polish when QGIS is in Polish, else in English.
 
 ## Tested with
 
-QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested.
+QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested. Obserwator 3.13.0 and the
+development versions after it, whose new names of fields Goniec reads beside the old ones.
