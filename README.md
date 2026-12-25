@@ -10,15 +10,14 @@ its own.
 
 ## Installation
 
-Prerequisites: QGIS 3.44 or newer, 4.x included, and Git.
+Prerequisites: QGIS 3.44 or newer, 4.x included. In QGIS open „Plugins → Manage and
+install plugins”, then either:
 
-```sh
-git clone https://github.com/Daldek/Goniec.git
-cp -r Goniec/goniec "<QGIS profile>/python/plugins/"
-```
-
-„Settings → User profiles → Open active profile folder” in QGIS shows the profile's
-folder. Turn the plugin on in „Plugins → Manage and install plugins”, under „Installed”.
+- **From QGIS's plugin repository:** under „Settings” tick „Show also Experimental
+  Plugins”, then find „Goniec” under „All” and click „Install Experimental Plugin”.
+- **From a file:** download `goniec-<version>.zip` of the
+  [latest release](https://github.com/Daldek/Goniec/releases), then „Install from ZIP”. A
+  release is there some days before QGIS's volunteers approve it for their repository.
 
 ## First use
 
