@@ -268,6 +268,10 @@
             <translation>QGIS nie odczytał warstwy {name}.</translation>
         </message>
         <message>
+            <source>QGIS would send this connection's authentication to {host} too. For these layers add a connection to that address.</source>
+            <translation>QGIS wysłałby dane logowania tego połączenia także pod adres {host}. Żeby dodać te warstwy, dodaj połączenie z tamtym adresem.</translation>
+        </message>
+        <message>
             <source>Reading…</source>
             <translation>Wczytywanie…</translation>
         </message>
