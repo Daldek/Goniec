@@ -39,6 +39,7 @@ from goniec.obserwator.tables import fill, table
 from goniec.server import AnswerError, Lines
 from goniec.shell.modules import Context
 from goniec.shell.network import Answer, Latest, not_understood, why
+from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
 
 PAGE = 1000
@@ -46,6 +47,8 @@ _DIRECTORY = "goniec/directory"
 _DAY = "yyyy-MM-dd"
 _HEC = ("H", "Q")
 """The variables of HEC's forms: the stage comes first."""
+_VARIABLES = 6
+"""The most variables shown at once; the others scroll."""
 _HOURS = "hours"
 """The choice of a station's hours in place of a dataset, which the server names."""
 
@@ -90,7 +93,7 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self._station: Station | None = None
         self._card = Card()
         self._key: str | None = None
-        self._version: str | None = None
+        self._definitions: Mapping[str, str] = {}
         self._rows: list[tuple[str, ...]] = []
         self._header: tuple[str, ...] = ()
         self._shown: dict[str, object] = {}
@@ -100,7 +103,13 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self.dataset = QComboBox()
         self.dataset.currentIndexChanged.connect(self._dataset_chosen)
         self.variables: dict[str, QCheckBox] = {}
-        self._boxes = QHBoxLayout()
+        boxes = QWidget()
+        self._boxes = QVBoxLayout(boxes)
+        self._boxes.setContentsMargins(0, 0, 0, 0)
+        self._variables_area = scrolled(boxes)
+        self._variables_area.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAsNeeded
+        )
         self.start = QDateEdit()
         self.end = QDateEdit()
         for day in (self.start, self.end):
@@ -136,6 +145,12 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self.zone = QComboBox()
         self.zone.addItem("UTC", "UTC")
         self.zone.addItem(tr("UTC+01:00, no summer time"), "UTC+01:00")
+        for box in (self.dataset, self.program, self.stage, self.zone):
+            # a long text in it must not make the tab wider than the panel
+            box.setSizeAdjustPolicy(
+                QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+            )
+            box.setMinimumContentsLength(10)
         self.hec_button = QPushButton(tr("Copy the table"))
         self.hec_button.clicked.connect(self._copy_hec)
         self.dss_button = QPushButton(tr("Save HEC-DSS…"))
@@ -152,7 +167,9 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         taking.addWidget(self.dss_button)
         self.hec = QGroupBox(tr("Water level and discharge for HEC"))
         self._has_hec = "hec-table" in capabilities
+        grows = QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
         form = QFormLayout(self.hec)
+        form.setFieldGrowthPolicy(grows)
         form.addRow(tr("Program"), self.program)
         form.addRow(tr("Stage"), self.stage)
         form.addRow(tr("Time zone"), self.zone)
@@ -160,8 +177,9 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         form.addRow(self.hec_text)
 
         choice = QFormLayout()
+        choice.setFieldGrowthPolicy(grows)
         choice.addRow(tr("Data"), self.dataset)
-        choice.addRow(tr("Variables"), self._boxes)
+        choice.addRow(tr("Variables"), self._variables_area)
         choice.addRow(tr("Days"), days)
         layout = QVBoxLayout(self)
         layout.addLayout(choice)
@@ -180,6 +198,16 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         for row in range(self.dataset.count()):
             self.dataset.setItemText(row, self._title(self.dataset.itemData(row)))
         self._show_hec()
+
+    def set_definitions(self, definitions: Mapping[str, str]) -> None:
+        """Take what each variable is, in the words of the server."""
+        self._definitions = definitions
+        for name, box in self.variables.items():
+            self._name_box(name, box)
+
+    def _name_box(self, name: str, box: QCheckBox) -> None:
+        box.setText(answers.variable_text(name, self._definitions))
+        box.setToolTip(self._definitions.get(name, ""))
 
     def _title(self, key: str) -> str:
         if key == _HOURS:
@@ -217,7 +245,7 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         """Forget the dataset chosen before and what was shown of it."""
         self._asking.drop()
         self._taking.drop()
-        self._key = self._version = None
+        self._key = None
         self._show_rows((), [], None)
         self.status.clear()
         self.hec_text.clear()
@@ -225,6 +253,7 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         while self._boxes.count():
             self._boxes.takeAt(0).widget().deleteLater()
         self.variables = {}
+        self._fit_variables()
         for button in (self.show_button, self.csv_button):
             button.setEnabled(False)
         self._show_hec()
@@ -266,7 +295,6 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         if selection is None:
             return
         assert self._key is not None
-        self._version = selection.version
         days = selection.last_year(self._card.last_days.get(self._key))
         self._offer(selection.variables, days)
 
@@ -285,16 +313,26 @@ class SeriesTab(QWidget):  # type: ignore[misc]
     def _offer(self, variables: Sequence[str], days: tuple[str, str] | None) -> None:
         """Offer the variables and the days of the chosen series."""
         for name in variables:
-            box = QCheckBox(name)
+            box = QCheckBox()
+            self._name_box(name, box)
             box.setChecked(True)
             self.variables[name] = box
             self._boxes.addWidget(box)
+        self._fit_variables()
         if days:
             for edit, day in zip((self.start, self.end), days):
                 edit.setDate(QDate.fromString(day, _DAY))
         for button in (self.show_button, self.csv_button):
             button.setEnabled(True)
         self._show_hec()
+
+    def _fit_variables(self) -> None:
+        """Show up to `_VARIABLES` lines; a synoptic station has some forty."""
+        lines = [box.sizeHint().height() for box in self.variables.values()]
+        shown = lines[:_VARIABLES]
+        spaces = self._boxes.spacing() * len(shown)
+        bar = self._variables_area.horizontalScrollBar().sizeHint().height()
+        self._variables_area.setFixedHeight(sum(shown) + spaces + bar)
 
     def _options(self) -> dict[str, object] | None:
         """Return the options of the commands; None, and why, without a variable."""
@@ -303,10 +341,8 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         if not chosen:
             self.status.setText(tr("Choose a variable."))
             return None
-        # an hourly series has a version per month: only its key names all of them
-        named = {"version": self._version} if self._version else {"dataset": self._key}
         return {
-            **named,
+            "dataset": self._key,  # its current version, of each month of an hourly one
             "station": self._station.code,
             "variables": chosen,
             "start": self.start.date().toString(_DAY),
@@ -354,7 +390,10 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         units = dataset.variables if dataset else {}
         header = (
             tr("Time (UTC)") if dataset and dataset.is_hourly else tr("Date"),
-            *(f"{name} [{units[name]}]" if name in units else name for name in names),
+            *(
+                f"{name} [{answers.unit_text(units[name])}]" if name in units else name
+                for name in names
+            ),
         )
         remarks = ["; ".join(map(remark_text, row)) for row in page.remarks]
         rows = [(*row, remark) for row, remark in zip(page.rows, remarks)]
@@ -362,6 +401,8 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         text = tr("{shown} of {total}", shown=len(self._rows), total=page.total)
         if page.unverified or (dataset is not None and dataset.unverified):
             text += f" · {unverified_text()}"
+        if dataset is not None and dataset.is_model:
+            text += f" · {tr('output of a model, not observations')}"
         self.status.setText(text)
         self._show_lines(page.lines)
 

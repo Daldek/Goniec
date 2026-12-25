@@ -28,7 +28,8 @@ class LayerList(QWidget):  # type: ignore[misc]
     Parameters
     ----------
     add : callable
-        Gets the ticked collections, in the list's order, at „Add to the map”.
+        Gets the ticked collections, in the list's order, at „Add to the map”; without
+        a tick the one of the line a person is on.
     """
 
     chosen = pyqtSignal(object)
@@ -64,4 +65,7 @@ class LayerList(QWidget):  # type: ignore[misc]
             if item.checkState() == Qt.CheckState.Checked:
                 item.setCheckState(Qt.CheckState.Unchecked)
                 taken.append(item.data(Qt.ItemDataRole.UserRole))
+        if not taken:
+            chosen = self.list.selectedItems()
+            taken = [item.data(Qt.ItemDataRole.UserRole) for item in chosen]
         self._add(taken)

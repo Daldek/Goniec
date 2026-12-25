@@ -24,7 +24,8 @@ from qgis.PyQt.QtCore import QCoreApplication, Qt
 from qgis.PyQt.QtWidgets import QApplication, QFileDialog
 from replay import Asked, Replay
 
-from goniec.obserwator.panel import ObserwatorModule
+from goniec.obserwator.answers import Station
+from goniec.obserwator.panel import ObserwatorModule, described
 from goniec.obserwator.series import SeriesTab
 from goniec.shell import connections
 from goniec.shell.connections import Connection
@@ -70,6 +71,7 @@ def opened(dock: GoniecDock) -> ObserwatorModule:
     module = dock.modules[0]
     assert isinstance(module, ObserwatorModule)
     until(lambda: module.count.text() == "13 of 13" and module._datasets)
+    until(lambda: module._definitions)
     return module
 
 
@@ -161,13 +163,93 @@ def test_a_station_shows_its_description_and_its_latest_values(
     assert about["Kind"] == "hydrological"
     assert "Catchment area [km²]" not in about  # no value, no row
     assert cells(module.now_table) == [
-        ["H", "101", "cm", "2026-11-23T12:30:00Z"],
-        ["Q", "1.72961", "m3/s", "2026-11-23T12:30:00Z"],
+        ["H – Stan wody", "101", "cm", "2026-11-23 12:30"],
+        ["Q – Przepływ", "1.72961", "m³/s", "2026-11-23 12:30"],
     ]
     assert module.now_text.text() == "operational data, unverified"
     (current,) = asked(replay, "/api/v1/current/read")
     assert current.host == SITE
     assert "ČHMÚ" in dock.strip.text.text()
+
+
+@pytest.mark.parametrize(
+    ("served", "told"),
+    [
+        ({"gauge_zero_datum": "EVRF2007"}, "EVRF2007"),
+        (
+            {
+                "gauge_zero_datum": "EVRF2007",
+                "gauge_zero_vertical_crs": "EPSG:9651",
+            },
+            "EVRF2007",
+        ),
+        (
+            {"gauge_zero_vertical_crs": "EPSG:9651"},
+            "PL-EVRF2007 height (EPSG:9651)",
+        ),
+        ({"gauge_zero_vertical_crs": "Kronsztad60"}, "Kronsztad60"),
+    ],
+)
+def test_the_datum_of_a_gauge_is_one_row_under_its_old_and_new_name(
+    served: dict[str, str], told: str
+) -> None:
+    station = Station("1", "IMGW", None, {"gauge_zero_m": 184.806, **served})
+
+    assert described(station, {}) == [
+        ("Gauge zero [m]", "184.806"),
+        ("Datum of the gauge zero", told),
+    ]
+
+
+def test_a_station_is_described_in_words_and_not_in_keys(
+    module: ObserwatorModule,
+) -> None:
+    properties = {
+        "kind": "hydro",
+        "location_source": "cz.chmu.hydro_now",
+        "location_missing_reason": "outside_country",
+        "thresholds": '{"H":{"unit":"cm","spa1":120},"source":"cz.chmu.hydro_now"}',
+        "platform": '{"types":["MO"]}',
+        "datasets": "pl.imgw.hydro_daily;new.key",
+    }
+
+    assert described(Station("1", "CHMU", None, properties), module._datasets) == [
+        ("Kind", "hydrological"),
+        ("Why there is no location", "outside the provider's country"),
+        ("Flood degree 1: H [cm]", "120"),
+        ("Series", "Dane hydrologiczne dobowe, new.key"),
+    ]
+
+
+def test_a_station_with_many_variables_shows_some_and_scrolls_the_rest(
+    module: ObserwatorModule,
+) -> None:
+    series = with_series(module).series
+    line = series.variables["H"].sizeHint().height()
+    assert series._variables_area.height() >= 3 * line
+    series._offer([f"V{n}" for n in range(60)], None)
+
+    assert 6 * line <= series._variables_area.height() < 10 * line
+    assert len(series.variables) == 63
+
+
+def test_a_long_choice_does_not_widen_the_panel(module: ObserwatorModule) -> None:
+    series = with_series(module).series
+    assert not series.hec.isHidden()
+    width = series.minimumSizeHint().width()
+    for box in (series.dataset, series.program, series.stage, series.zone):
+        box.setItemText(0, "a long text of a choice " * 10)
+
+    assert series.minimumSizeHint().width() == width
+
+
+def test_a_line_chosen_without_a_tick_is_added(module: ObserwatorModule) -> None:
+    module.layers.list.setCurrentRow(0)
+    module.layers.add_button.click()
+
+    until(lambda: QgsProject.instance().mapLayers())
+    (layer,) = QgsProject.instance().mapLayers().values()
+    assert layer.name() == "Stacje: IMGW-PIB"
 
 
 def test_a_refusal_is_told_in_the_servers_words(
@@ -198,7 +280,7 @@ def test_the_answer_for_a_station_left_behind_is_not_shown(
     assert not module.now_table.rowCount()
 
 
-def test_a_series_is_read_by_its_version_and_shown_as_served(
+def test_a_series_is_read_by_its_dataset_and_shown_as_served(
     module: ObserwatorModule, dock: GoniecDock, replay: Replay
 ) -> None:
     series = with_series(module).series
@@ -208,10 +290,12 @@ def test_a_series_is_read_by_its_version_and_shown_as_served(
     recorded = json.loads((RECORDED / "series-read.json").read_bytes())
     (read,) = asked(replay, "/api/v1/series/read")
     options = parse_qs(urlsplit(read.path).query)
-    assert options["version"][0].startswith("series/versions/imgw_hydro_daily/")
+    # no name of a version: `version` to Obserwator 3.13, `version_path` from 3.14
+    assert not [name for name in options if name.startswith("version")]
+    assert options["dataset"] == ["pl.imgw.hydro_daily"]
     assert (options["start"], options["end"]) == (["2023-11-01"], ["2024-10-31"])
     header = [series.table.horizontalHeaderItem(n).text() for n in range(3)]
-    assert header == ["Date", "H [cm]", "Q [m3/s]"]
+    assert header == ["Date", "H [cm]", "Q [m³/s]"]
     assert series.table.rowCount() == recorded["page"]["total"]
     assert ["2024-09-09", "", "5.25"] in cells(series.table)
     assert series.dataset.currentText() == "Dane hydrologiczne dobowe"
@@ -219,10 +303,24 @@ def test_a_series_is_read_by_its_version_and_shown_as_served(
 
     series.copy_button.click()
     lines = QApplication.clipboard().text().splitlines()
-    assert lines[0] == "Date\tH [cm]\tQ [m3/s]"
+    assert lines[0] == "Date\tH [cm]\tQ [m³/s]"
     assert "2024-09-09\t\t5.25" in lines
     assert "Badawczy" not in QApplication.clipboard().text()
     assert "Badawczy" in dock.strip.text.text()
+
+
+def test_the_output_of_a_model_is_told_from_observations(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    registry = json.loads((RECORDED / "datasets-list.json").read_bytes())
+    registry["result"][0]["model_output"] = True
+    replay.put(SITE, "/api/v1/datasets/list?limit=1000", json.dumps(registry))
+    series = with_series(opened(dock)).series
+
+    series.show_button.click()
+    until(series.table.rowCount)
+
+    assert "output of a model, not observations" in series.status.text()
 
 
 def test_more_of_a_long_series_follows_the_cursor(
@@ -233,14 +331,13 @@ def test_more_of_a_long_series_follows_the_cursor(
     series = with_series(module).series
     path = "/api/v1/series/read"
     given = {
-        "version": str(series._version),
+        "dataset": "pl.imgw.hydro_daily",
         "station": RABA,
         "variables": "H%2CQ",
         "start": "2023-11-01",
         "end": "2024-10-31",
         "limit": "1000",
     }
-    given["version"] = given["version"].replace("/", "%2F")
     query = "&".join(f"{name}={value}" for name, value in given.items())
     cursor = first["page"]["next_cursor"]
     replay.put(SITE, f"{path}?{query}", json.dumps(first))
@@ -352,7 +449,7 @@ def test_the_hours_of_a_station_are_offered_and_read(
 
     assert series.table.horizontalHeaderItem(0).text() == "Time (UTC)"
     assert len(rows) == 24
-    assert rows[5] == ["2026-07-14T05:00:00Z", "105", "14.05"]
+    assert rows[5] == ["2026-07-14 05:00", "105", "14.05"]
     assert "unverified" in series.status.text()
     chosen = [each.path for each in asked(replay, "/api/v1/series/select")]
     assert not [path for path in chosen if "subdaily" in path]

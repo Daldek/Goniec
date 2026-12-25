@@ -14,12 +14,13 @@ All notable changes to Goniec. The format follows
   to accept once per server and version before any data are asked for, and opens a tab for
   each service it knows, or says why it cannot. In English and Polish.
 - Obserwator's module, read-only: stations with a search and a choice on the map, their
-  description, latest values and daily and hourly series, a total of several days and a
-  doubtful value marked; the values shown to the clipboard, the server's CSV and HEC-DSS
-  files, and its tables for HEC-RAS and HEC-HMS. The stations and the
-  latest readings as QGIS's own OGC API layers from the server's one point, the latest
-  readings read again every 10 minutes. The last answers of a server that does not
-  answer stand in for it, with their date.
+  description in words, latest values and daily and hourly series, each variable with what
+  it is, a total of several days and a doubtful value marked; the values shown to the
+  clipboard, the server's CSV and HEC-DSS files, and its tables for HEC-RAS and HEC-HMS. The
+  stations and the latest readings as QGIS's own OGC API layers from the server's one point,
+  the latest readings read again every 10 minutes. The last answers of a server that does not
+  answer stand in for it, with their date. It works with Obserwator 3.13 and with the names
+  of fields and options that replace the old ones after it.
 - Hydrograf's module, read-only: its streams, by the least area they drain, its land cover,
   its terrain and, where its operator offers them, its storm sewers as QGIS's own tile
   layers from the server's one OGC API point, in the colours of Hydrograf's map, each with
