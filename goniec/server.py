@@ -93,6 +93,9 @@ class Service:
         Those of every provider it serves.
     state : str
         ``ok``, ``other_version`` or ``unreachable``; a tool's own server is ``ok``.
+    is_reading : bool
+        Whether the tool still reads its data after a start, so that `capabilities` is
+        not whole yet (Obserwator's ``pending``). A front's own address does not say it.
     """
 
     tool: str
@@ -104,6 +107,7 @@ class Service:
     terms: Terms | None = None
     lines: Lines = Lines()
     state: str = "ok"
+    is_reading: bool = False
 
     @property
     def name(self) -> str:
@@ -227,6 +231,7 @@ def _service(entry: Mapping[str, Any], address: str) -> Service:
         else None,
         lines=lines_of(entry),
         state=_text(entry.get("state", "ok")),
+        is_reading="capabilities" in _texts(entry.get("pending", [])),
     )
 
 

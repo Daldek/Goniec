@@ -25,6 +25,7 @@ from goniec.obserwator.answers import (
     read_datasets,
     read_hec,
     read_hours,
+    read_landing,
     read_selection,
     read_series,
     read_stations,
@@ -279,6 +280,7 @@ def test_hecs_table_is_the_servers_with_what_the_editor_asks_for() -> None:
     "read",
     [
         read_collections,
+        lambda given: read_landing(given, "https://example.org/ogcapi/"),
         read_stations,
         read_current,
         read_datasets,

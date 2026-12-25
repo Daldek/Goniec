@@ -12,6 +12,8 @@ import pytest
 from in_qgis import FIXTURES, Window, settle, tick, until
 from qgis.core import (
     Qgis,
+    QgsApplication,
+    QgsAuthMethodConfig,
     QgsCoordinateReferenceSystem,
     QgsNetworkAccessManager,
     QgsPointXY,
@@ -21,13 +23,15 @@ from qgis.core import (
 )
 from qgis.gui import QgsMapToolPan
 from qgis.PyQt.QtCore import QCoreApplication, Qt
-from qgis.PyQt.QtWidgets import QApplication, QFileDialog
+from qgis.PyQt.QtWidgets import QApplication, QFileDialog, QLabel
 from replay import Asked, Replay
 
+from goniec.obserwator import panel
 from goniec.obserwator.answers import Station
 from goniec.obserwator.panel import ObserwatorModule, described
 from goniec.obserwator.series import SeriesTab
 from goniec.shell import connections
+from goniec.shell import dock as shell
 from goniec.shell.connections import Connection
 from goniec.shell.dock import GoniecDock
 
@@ -56,10 +60,10 @@ def dock(replay: Replay, window: Window) -> Iterator[GoniecDock]:
     replay.put(FRONT, SERVER, front_document())
     connections.save(Connection("Front", replay.url(FRONT, SERVER)))
     connections.choose("Front")
-    panel = GoniecDock(window, [ObserwatorModule])
-    yield panel
-    panel.disconnect_server()
-    panel.deleteLater()
+    shown = GoniecDock(window, [ObserwatorModule])
+    yield shown
+    shown.disconnect_server()
+    shown.deleteLater()
     QgsProject.instance().clear()
     QApplication.clipboard().clear()
 
@@ -122,6 +126,104 @@ def test_the_stations_come_from_the_fronts_one_point(
     names = [each.name for each in module.model.stations]
     assert names == sorted(names, key=lambda name: names.index(name))
     assert "Špindlerův Mlýn" in names
+
+
+def reading(**changes: Any) -> str:
+    """The service's own document while it reads its data (Obserwator 3.13)."""
+    document = json.loads((FIXTURES / "shell" / "tool.json").read_bytes())
+    document["services"][0].update(
+        {"capabilities": ["current"], "pending": ["capabilities"], **changes}
+    )
+    return json.dumps(document)
+
+
+def ready() -> str:
+    document = json.loads(reading(capabilities=["stations", "current", "series"]))
+    del document["services"][0]["pending"]
+    return json.dumps(document)
+
+
+@pytest.mark.parametrize("host", [FRONT, SITE])
+def test_a_server_that_reads_its_data_opens_by_itself_when_it_has_them(
+    dock: GoniecDock, replay: Replay, monkeypatch: pytest.MonkeyPatch, host: str
+) -> None:
+    monkeypatch.setattr(shell, "PAUSE_MS", 50)
+    # a front's own address names what there is, not that more is to come
+    replay.put(FRONT, SERVER, front_document(capabilities=["current"]))
+    replay.put(SITE, SERVER, reading())
+    if host == SITE:
+        connections.save(Connection("Front", replay.url(SITE, SERVER)))
+        dock._list_connections("Front")
+        for each in json.loads((RECORDED / "index.json").read_bytes()):
+            if each["path"].startswith("/ogcapi"):
+                body = (RECORDED / each["file"]).read_bytes()
+                replay.put(SITE, each["path"], body)
+    dock.connect_server()
+
+    def told() -> str:
+        page = dock.tabs.widget(0)
+        return page.text() if isinstance(page, QLabel) else ""
+
+    until(lambda: "is reading its data" in told())
+    until(lambda: len(asked(replay, SERVER)) >= 4)
+    assert not dock.modules
+    assert not [each for each in replay.asked() if "/ogcapi" in each.path]
+
+    replay.put(SITE, SERVER, ready())
+    until(lambda: dock.modules)
+    module = dock.modules[0]
+    assert isinstance(module, ObserwatorModule)
+    until(lambda: module.count.text() == "13 of 13" and module._datasets)
+    assert [module.details.tabText(n) for n in range(module.details.count())] == [
+        "Station",
+        "Now",
+        "Series",
+    ]
+    before = len(asked(replay, SERVER))
+    settle()
+    assert len(asked(replay, SERVER)) == before  # nothing is asked again any more
+
+
+def test_a_connection_left_while_the_server_reads_asks_no_more(
+    dock: GoniecDock, replay: Replay, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(shell, "PAUSE_MS", 50)
+    replay.put(FRONT, SERVER, reading())
+    dock.connect_server()
+    until(lambda: dock.tabs.count())
+
+    dock.disconnect_server()
+    before = len(replay.asked())
+    settle()
+
+    assert len(replay.asked()) == before
+
+
+def test_a_server_with_current_data_alone_opens_without_the_series(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    replay.put(FRONT, SERVER, front_document(capabilities=["current"]))
+    dock.connect_server()  # the service itself does not say more: 404
+    until(lambda: dock.modules)
+
+    module = dock.modules[0]
+    assert isinstance(module, ObserwatorModule)
+    assert module.details.count() == 2
+
+
+def test_a_front_that_lists_the_stations_a_moment_later_is_asked_again(
+    dock: GoniecDock, replay: Replay, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(panel, "PAUSE_MS", 50)
+    whole = (RECORDED / "ogc-collections.json").read_bytes()
+    replay.put(FRONT, "/ogcapi/collections", '{"links": [], "collections": []}')
+    dock.connect_server()
+    until(lambda: asked(replay, "/ogcapi/collections"))
+
+    replay.put(FRONT, "/ogcapi/collections", whole)
+    module = dock.modules[0]
+    assert isinstance(module, ObserwatorModule)
+    until(lambda: module.count.text() == "13 of 13")
 
 
 def test_every_page_of_a_collection_is_read(dock: GoniecDock, replay: Replay) -> None:
@@ -455,6 +557,23 @@ def test_the_hours_of_a_station_are_offered_and_read(
     assert not [path for path in chosen if "subdaily" in path]
 
 
+def test_hours_are_told_to_be_utc_without_the_registry(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    replay.put(SITE, "/api/v1/datasets/list?limit=1000", "{}", 503)
+    dock.connect_server()
+    until(lambda: dock.modules)
+    module = dock.modules[0]
+    assert isinstance(module, ObserwatorModule)
+    until(lambda: module.count.text() == "13 of 13")
+    series = with_hours(module)
+    series.variables["T"].setChecked(False)
+
+    shown_rows(series, "2026-07-14", "2026-07-14")
+
+    assert series.table.horizontalHeaderItem(0).text() == "Time (UTC)"
+
+
 @pytest.mark.parametrize(
     ("day", "zone", "start"),
     [
@@ -576,6 +695,50 @@ def test_a_layer_is_qgiss_own_with_the_lines_of_its_data(
     assert layer.autoRefreshMode() == Qgis.AutoRefreshMode.Disabled
     data = [each for each in replay.asked() if "/ogcapi/collections" in each.path]
     assert {each.host for each in data} == {FRONT}
+
+
+def with_key(dock: GoniecDock, address: str) -> ObserwatorModule:
+    """Connect to an address with an authentication of QGIS's own."""
+    manager = QgsApplication.authManager()
+    manager.setMasterPassword("only-for-this-test", True)
+    config = QgsAuthMethodConfig("APIHeader")
+    config.setName("stations")
+    config.setConfig("X-Example-Key", "example")
+    manager.storeAuthenticationConfig(config)
+    connections.save(Connection("Front", address, config.id()))
+    dock._list_connections("Front")
+    return opened(dock)
+
+
+def test_a_private_fronts_key_goes_to_no_other_address_with_a_layer(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    module = with_key(dock, replay.url(FRONT, SERVER))
+
+    tick(module.layers, ["stations-imgw"])
+    until(module.status.text)
+    settle()
+
+    assert urlsplit(replay.url(SITE)).netloc in module.status.text()
+    assert not QgsProject.instance().mapLayers()
+    keys = {each.host for each in replay.asked() if "x-example-key" in each.headers}
+    assert keys == {FRONT}
+
+
+def test_a_private_servers_layer_is_read_with_its_key(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    landing = (RECORDED / "ogc-landing.json").read_text("utf-8")
+    for each in (SITE, "hydrograf.example.org"):
+        landing = landing.replace(each, FRONT)
+    replay.put(FRONT, "/ogcapi/", landing)
+    replay.put(FRONT, "/ogcapi/api", (RECORDED / "ogc-api.json").read_bytes())
+
+    layer = add(with_key(dock, replay.url(FRONT, SERVER)), "stations-imgw")
+
+    assert len(list(layer.getFeatures())) == 6
+    asked_for = [each for each in replay.asked() if "/ogcapi" in each.path]
+    assert {each.headers.get("x-example-key") for each in asked_for} == {"example"}
 
 
 def test_a_latest_layer_reads_its_data_again(

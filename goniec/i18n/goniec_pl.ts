@@ -268,6 +268,10 @@
             <translation>QGIS nie odczytał warstwy {name}.</translation>
         </message>
         <message>
+            <source>QGIS would send this connection's authentication to {host} too. For these layers add a connection to that address.</source>
+            <translation>QGIS wysłałby dane logowania tego połączenia także pod adres {host}. Żeby dodać te warstwy, dodaj połączenie z tamtym adresem.</translation>
+        </message>
+        <message>
             <source>Reading…</source>
             <translation>Wczytywanie…</translation>
         </message>
@@ -582,6 +586,10 @@
         <message>
             <source>yes</source>
             <translation>tak</translation>
+        </message>
+        <message>
+            <source>{name} is reading its data after a start. Its stations and series come in a while: Goniec asks again by itself.</source>
+            <translation>{name} wczytuje dane po uruchomieniu. Stacje i szeregi pojawią się za chwilę: Goniec sam sprawdza, czy są już gotowe.</translation>
         </message>
         <message>
             <source>{name} is unavailable now. Try again later.</source>

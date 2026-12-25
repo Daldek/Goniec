@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from math import cos, hypot, radians
 from typing import Any
-from urllib.parse import unquote, urlencode
+from urllib.parse import unquote, urlencode, urljoin
 
 from goniec.server import Lines, lines_of, reading
 
@@ -32,6 +32,21 @@ def _result(document: Mapping[str, Any]) -> Any:
 
 
 # --- collections and stations -------------------------------------------------
+
+_FOLLOWED = ("service-desc", "service_desc", "service", "data", "conformance")
+"""The links of a landing page that QGIS follows before it opens a layer."""
+
+
+def read_landing(body: bytes, address: str) -> list[str]:
+    """Return the addresses QGIS goes to from an OGC API's landing page."""
+
+    def read(document: Any) -> list[str]:
+        links = document["links"]
+        return [
+            urljoin(address, link["href"]) for link in links if link["rel"] in _FOLLOWED
+        ]
+
+    return reading(read, body)
 
 
 @dataclass(frozen=True)
@@ -484,6 +499,8 @@ class SeriesPage:
         none.
     remarks : tuple of tuple of Remark
         Those of each row.
+    is_hourly : bool
+        Whether the records have the time of an hour (UTC), not a day.
     unverified : bool
         Whether a value is of another tier than ``verified``.
     total : int
@@ -492,6 +509,7 @@ class SeriesPage:
 
     rows: tuple[tuple[str, ...], ...]
     remarks: tuple[tuple[Remark, ...], ...]
+    is_hourly: bool
     unverified: bool
     total: int
     cursor: str | None
@@ -513,6 +531,7 @@ def read_series(body: bytes, variables: Sequence[str]) -> SeriesPage:
         return SeriesPage(
             tuple(rows),
             tuple(remarks),
+            any(record.get("time") for record in _result(document)),
             bool(tiers - {"verified"}),
             page.get("total", len(rows)),
             page.get("next_cursor"),
