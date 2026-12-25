@@ -499,6 +499,8 @@ class SeriesPage:
         none.
     remarks : tuple of tuple of Remark
         Those of each row.
+    is_hourly : bool
+        Whether the records have the time of an hour (UTC), not a day.
     unverified : bool
         Whether a value is of another tier than ``verified``.
     total : int
@@ -507,6 +509,7 @@ class SeriesPage:
 
     rows: tuple[tuple[str, ...], ...]
     remarks: tuple[tuple[Remark, ...], ...]
+    is_hourly: bool
     unverified: bool
     total: int
     cursor: str | None
@@ -528,6 +531,7 @@ def read_series(body: bytes, variables: Sequence[str]) -> SeriesPage:
         return SeriesPage(
             tuple(rows),
             tuple(remarks),
+            any(record.get("time") for record in _result(document)),
             bool(tiers - {"verified"}),
             page.get("total", len(rows)),
             page.get("next_cursor"),

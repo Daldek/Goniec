@@ -557,6 +557,23 @@ def test_the_hours_of_a_station_are_offered_and_read(
     assert not [path for path in chosen if "subdaily" in path]
 
 
+def test_hours_are_told_to_be_utc_without_the_registry(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    replay.put(SITE, "/api/v1/datasets/list?limit=1000", "{}", 503)
+    dock.connect_server()
+    until(lambda: dock.modules)
+    module = dock.modules[0]
+    assert isinstance(module, ObserwatorModule)
+    until(lambda: module.count.text() == "13 of 13")
+    series = with_hours(module)
+    series.variables["T"].setChecked(False)
+
+    shown_rows(series, "2026-07-14", "2026-07-14")
+
+    assert series.table.horizontalHeaderItem(0).text() == "Time (UTC)"
+
+
 @pytest.mark.parametrize(
     ("day", "zone", "start"),
     [
