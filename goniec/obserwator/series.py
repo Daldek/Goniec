@@ -389,7 +389,7 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         dataset = self._dataset()
         units = dataset.variables if dataset else {}
         header = (
-            tr("Time (UTC)") if dataset and dataset.is_hourly else tr("Date"),
+            tr("Time (UTC)") if page.is_hourly else tr("Date"),
             *(
                 f"{name} [{answers.unit_text(units[name])}]" if name in units else name
                 for name in names

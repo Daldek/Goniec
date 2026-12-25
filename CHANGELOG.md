@@ -12,7 +12,8 @@ All notable changes to Goniec. The format follows
   Nogat tools, the public front's own address by default, and with QGIS's authentication
   for a private one. It reads `nogat-server/1` at the address, shows the terms of service
   to accept once per server and version before any data are asked for, and opens a tab for
-  each service it knows, or says why it cannot. In English and Polish.
+  each service it knows, or says why it cannot; a service that still reads its data after a
+  start opens by itself when they are there. In English and Polish.
 - Obserwator's module, read-only: stations with a search and a choice on the map, their
   description in words, latest values and daily and hourly series, each variable with what
   it is, a total of several days and a doubtful value marked; the values shown to the

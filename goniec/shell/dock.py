@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Sequence
+from dataclasses import replace
 from functools import partial
 from html import escape
 from typing import Any
 
 from qgis.gui import QgsDockWidget
-from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtCore import Qt, QTimer
 from qgis.PyQt.QtWidgets import (
     QComboBox,
     QDialog,
@@ -35,6 +37,9 @@ from goniec.shell.network import Answer, Network, not_answering, why
 from goniec.shell.scroll import scrolled
 from goniec.shell.strip import LinesStrip, linked
 from goniec.shell.texts import tr
+
+PAUSE_MS = 10_000
+"""How long before a service that reads its data is asked again."""
 
 
 class GoniecDock(QgsDockWidget):  # type: ignore[misc]
@@ -253,34 +258,98 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         assert self._network is not None
         self._asked = []
         self.tabs.blockSignals(True)
-        for number, (service, ogcapi) in enumerate(self._services):
-            kind = self._kinds[service.tool]
+        for number, (service, _) in enumerate(self._services):
             self._shown.append((service, service.lines))
-            base = service.base(kind.MAJORS)
-            if service.state == "unreachable":
-                name = service.name
-                self._add_notice(
-                    service,
-                    tr("{name} is unavailable now. Try again later.", name=name),
-                )
-            elif base is None:
-                self._add_notice(service, self._refusal(service, kind))
-            else:
-                context = Context(
-                    service=service,
-                    base=base,
-                    ogcapi=ogcapi,
-                    network=self._network,
-                    iface=self._iface,
-                    show_lines=partial(self._show_lines, number),
-                )
-                module = kind(context)
-                self.modules.append(module)
-                self.tabs.addTab(module, service.name)
+            self.tabs.addTab(self._page(number), service.name)
         self.tabs.blockSignals(False)
         self.tabs.tabBar().setVisible(self.tabs.count() > 1)
         self.pages.setCurrentWidget(self.tabs)
         self._tab_changed(self.tabs.currentIndex())
+
+    def _page(self, number: int) -> QWidget:
+        """Return what a service's tab shows: its module, or why there is none."""
+        service, _ = self._services[number]
+        kind = self._kinds[service.tool]
+        base = service.base(kind.MAJORS)
+        if service.state == "unreachable":
+            name = service.name
+            return _notice(tr("{name} is unavailable now. Try again later.", name=name))
+        if base is None:
+            return _notice(self._refusal(service, kind))
+        if service.is_reading:
+            self._look_later(number, base)
+            return _notice(
+                tr(
+                    "{name} is reading its data after a start. Its stations and series "
+                    "come in a while: Goniec asks again by itself.",
+                    name=service.name,
+                )
+            )
+        if kind.AFTER_READING and kind.AFTER_READING.isdisjoint(service.capabilities):
+            self._look(number, base)
+            return _notice(tr("Reading…"))
+        return self._module(number, base)
+
+    def _module(self, number: int, base: str) -> Module:
+        assert self._network is not None
+        service, ogcapi = self._services[number]
+        context = Context(
+            service=service,
+            base=base,
+            ogcapi=ogcapi,
+            network=self._network,
+            iface=self._iface,
+            show_lines=partial(self._show_lines, number),
+        )
+        module = self._kinds[service.tool](context)
+        self.modules.append(module)
+        return module
+
+    # --- a service that still reads its data ----------------------------------
+
+    def _look_later(self, number: int, base: str) -> None:
+        network = self._network
+
+        def look() -> None:
+            if self._network is network:  # still the same connection
+                self._look(number, base)
+
+        QTimer.singleShot(PAUSE_MS, look)
+
+    def _look(self, number: int, base: str) -> None:
+        """Ask the service itself what it serves: a front does not say that it reads."""
+        assert self._network is not None
+        self._network.get(f"{base}/server", partial(self._looked, number, base))
+
+    def _looked(self, number: int, base: str, answer: Answer) -> None:
+        """Open the module once the data are read; without an answer as it was."""
+        service, ogcapi = self._services[number]
+        if not answer.error:
+            with contextlib.suppress(ServerError):
+                found = read_server(answer.body, answer.url).services
+                own = next((each for each in found if each.tool == service.tool), None)
+                if own is not None:
+                    service = replace(
+                        service,
+                        capabilities=own.capabilities,
+                        lines=own.lines,
+                        is_reading=own.is_reading,
+                    )
+        self._services[number] = (service, ogcapi)
+        self._shown[number] = (service, service.lines)
+        page = self._page(number) if service.is_reading else self._module(number, base)
+        self._put(number, page)
+
+    def _put(self, number: int, page: QWidget) -> None:
+        """Show another page in a tab; the tab a person is on stays."""
+        current, former = self.tabs.currentIndex(), self.tabs.widget(number)
+        self.tabs.blockSignals(True)
+        self.tabs.removeTab(number)
+        self.tabs.insertTab(number, page, self._shown[number][0].name)
+        self.tabs.setCurrentIndex(current)
+        self.tabs.blockSignals(False)
+        former.deleteLater()
+        self._tab_changed(current)
 
     def _refusal(self, service: Service, kind: type[Module]) -> str:
         return tr(
@@ -292,13 +361,6 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
             spoken=", ".join(kind.MAJORS),
         )
 
-    def _add_notice(self, service: Service, text: str) -> None:
-        notice = QLabel(text)
-        notice.setWordWrap(True)
-        notice.setTextFormat(Qt.TextFormat.PlainText)
-        notice.setAlignment(Qt.AlignmentFlag.AlignTop)
-        self.tabs.addTab(notice, service.name)
-
     def _show_lines(self, number: int, lines: Lines) -> None:
         service, _ = self._shown[number]
         self._shown[number] = (service, lines)
@@ -309,3 +371,12 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         if 0 <= number < len(self._shown):
             service, lines = self._shown[number]
             self.strip.show_lines(lines, service.terms)
+
+
+def _notice(text: str) -> QLabel:
+    """Return a page of a tab that only says something."""
+    notice = QLabel(text)
+    notice.setWordWrap(True)
+    notice.setTextFormat(Qt.TextFormat.PlainText)
+    notice.setAlignment(Qt.AlignmentFlag.AlignTop)
+    return notice

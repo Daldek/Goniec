@@ -16,8 +16,6 @@ to the connection's own address only (its scheme, host and port), not to the add
 server names for its services. For a private service at another address, add a connection
 to that address.
 
-The public server opens later; until then use your own server or another address.
-
 ## The terms of service
 
 A server open to others names its terms of service. Goniec shows them with the sources of
@@ -28,7 +26,8 @@ server, such as one on your computer, has none.
 
 The panel has a tab for each service of the server that Goniec knows. Instead of the tab's
 content it says when a service is unavailable, or speaks a version of its API that Goniec
-does not know.
+does not know. A server that has just started reads its data first: the tab says so, and
+Goniec opens it by itself once the stations and the series are there.
 
 The strip at the bottom names the sources of what you see. „Sources and terms” shows them
 with the terms of the providers; „Terms of service” opens those of the server.
@@ -97,6 +96,10 @@ click „Add to the map”. A layer added from it is QGIS's own layer of an „O
 a project with it opens without Goniec too. Its sources and terms are in the layer's
 properties, under „Metadata”. A layer of latest readings reads its data again every
 10 minutes.
+
+QGIS sends a layer's authentication to every address the server's OGC API names. When one of
+them is not the connection's own, as on a private front whose tools have sites of their own,
+Goniec adds no such layer and names the address: add a connection to it.
 
 ## Hydrograf
 
