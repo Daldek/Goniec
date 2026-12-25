@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Any
 
@@ -29,8 +28,12 @@ from goniec.obserwator.answers import (
     read_selection,
     read_series,
     read_stations,
+    read_thresholds,
+    read_variables,
     shown,
     tab_separated,
+    time_text,
+    variable_text,
 )
 from goniec.server import AnswerError
 
@@ -164,12 +167,9 @@ def test_the_registry_gives_titles_units_and_hecs_types() -> None:
     assert cursor is None
 
 
-def test_a_selection_names_its_version_and_its_newest_year() -> None:
+def test_a_selection_names_its_variables_and_its_newest_year() -> None:
     selection = read_selection(body("series-select.json"))
 
-    assert re.fullmatch(
-        r"series/versions/imgw_hydro_daily/[^/]+/series\.json", selection.version
-    )
     assert selection.variables == ("H", "Q", "T")
     assert selection.last_year(None) == ("2023-11-01", "2024-10-31")
 
@@ -192,6 +192,33 @@ def test_a_series_is_a_row_per_record_with_an_empty_cell_for_a_gap() -> None:
     assert (page.cursor, page.unverified) == (None, False)
 
 
+def test_a_variable_has_the_first_words_of_its_definition() -> None:
+    definitions = read_variables(body("variables-list.json"))
+
+    assert variable_text("H", definitions) == "H – Stan wody"
+    assert (
+        variable_text("T_min", definitions)
+        == "T_min – Najniższa temperatura wody okresu"
+    )
+    assert variable_text("new", definitions) == "new"
+
+
+def test_a_time_keeps_its_seconds_only_where_it_has_some() -> None:
+    assert time_text("2026-07-14T05:00:00Z") == "2026-07-14 05:00"
+    assert time_text("2026-07-14T05:00:30Z") == "2026-07-14 05:00:30"
+    assert time_text("2026-07-14") == "2026-07-14"
+
+
+def test_the_thresholds_of_a_station_have_their_units() -> None:
+    text = (
+        '{"H":{"unit":"cm","spa1":120,"q50":null},"Q":{"unit":"m3/s","spa1":35.5},'
+        '"source":"cz.chmu.hydro_now"}'
+    )
+
+    found = [(t.variable, t.name, t.value, t.unit) for t in read_thresholds(text)]
+    assert found == [("H", "spa1", 120, "cm"), ("Q", "spa1", 35.5, "m3/s")]
+
+
 def test_a_part_of_a_series_names_the_rest() -> None:
     page = read_series(body("series-read-first-page.json"), ["H"])
 
@@ -209,7 +236,7 @@ def test_an_hour_has_its_time_and_a_tier_that_is_not_verified_is_told() -> None:
     page = read_series(changed("series-read.json", hourly), ["H", "Q"])
     without = read_series(changed("series-read.json", hourly), ["H"])
 
-    assert page.rows[0][0] == "2024-09-01T05:00:00Z"
+    assert page.rows[0][0] == "2024-09-01 05:00"
     assert page.unverified
     assert not without.unverified  # only the variables shown count
 
@@ -255,6 +282,7 @@ def test_hecs_table_is_the_servers_with_what_the_editor_asks_for() -> None:
         read_stations,
         read_current,
         read_datasets,
+        read_variables,
         read_selection,
         read_hec,
         lambda given: read_series(given, ["H"]),
@@ -353,6 +381,6 @@ def test_the_hours_name_their_series_and_its_newest_day() -> None:
 def test_a_closed_station_opens_on_its_own_last_year(
     day: str, year_type: str, year: tuple[str, str]
 ) -> None:
-    selection = Selection("v", ("H",), (1951, 2024), year_type)
+    selection = Selection(("H",), (1951, 2024), year_type)
 
     assert selection.last_year(day) == year

@@ -12,6 +12,17 @@
  },
  {
   "host": "obserwator.example.org",
+  "path": "/api/v1/variables/list",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"3eccc578ad824f3f5212b5b8c56051a3\"",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "variables-list.json"
+ },
+ {
+  "host": "obserwator.example.org",
   "path": "/api/v1/series/select?dataset=pl.imgw.hydro_daily&stations=149190310",
   "status": 200,
   "headers": {
@@ -23,7 +34,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/read?version=series%2Fversions%2Fimgw_hydro_daily%2F2026-12-01_10a3ae30%2Fseries.json&station=149190310&variables=H%2CQ&start=2023-11-01&end=2024-10-31&limit=1000",
+  "path": "/api/v1/series/read?dataset=pl.imgw.hydro_daily&station=149190310&variables=H%2CQ&start=2023-11-01&end=2024-10-31&limit=1000",
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
@@ -34,7 +45,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/read?version=series%2Fversions%2Fimgw_hydro_daily%2F2026-12-01_10a3ae30%2Fseries.json&station=149190310&variables=H%2CQ&start=2023-11-01&end=2024-10-31&limit=5",
+  "path": "/api/v1/series/read?dataset=pl.imgw.hydro_daily&station=149190310&variables=H%2CQ&start=2023-11-01&end=2024-10-31&limit=5",
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
@@ -45,7 +56,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/export?version=series%2Fversions%2Fimgw_hydro_daily%2F2026-12-01_10a3ae30%2Fseries.json&station=149190310&variables=H%2CQ&start=2024-09-01&end=2024-09-10&format=csv",
+  "path": "/api/v1/series/export?dataset=pl.imgw.hydro_daily&station=149190310&variables=H%2CQ&start=2024-09-01&end=2024-09-10&format=csv",
   "status": 200,
   "headers": {
    "Content-Disposition": "attachment; filename=\"obserwator_series_pl.imgw.hydro_daily_149190310.csv\"",
@@ -57,7 +68,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/hec?version=series%2Fversions%2Fimgw_hydro_daily%2F2026-12-01_10a3ae30%2Fseries.json&station=149190310&variables=H%2CQ&start=2024-09-01&end=2024-09-08&program=ras&form=table",
+  "path": "/api/v1/series/hec?dataset=pl.imgw.hydro_daily&station=149190310&variables=H%2CQ&start=2024-09-01&end=2024-09-08&program=ras&form=table",
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
@@ -68,7 +79,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/hec?version=series%2Fversions%2Fimgw_hydro_daily%2F2026-12-01_10a3ae30%2Fseries.json&station=149190310&variables=Q&start=2024-09-01&end=2024-09-13&program=ras&form=table",
+  "path": "/api/v1/series/hec?dataset=pl.imgw.hydro_daily&station=149190310&variables=Q&start=2024-09-01&end=2024-09-13&program=ras&form=table",
   "status": 422,
   "headers": {
    "Content-Type": "application/problem+json",
@@ -330,7 +341,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/read?version=series%2Fversions%2Fimgw_meteo_precip_daily%2F2026-10-17_cc3f9bf7%2Fseries.json&station=123750000&variables=P&start=2001-01-01&end=2001-12-31&limit=1000",
+  "path": "/api/v1/series/read?dataset=pl.imgw.meteo_precip_daily&station=123750000&variables=P&start=2001-01-01&end=2001-12-31&limit=1000",
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
