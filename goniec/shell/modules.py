@@ -55,12 +55,16 @@ class Module(QWidget):  # type: ignore[misc]
         The `tool` of the services it shows.
     MAJORS : tuple of str
         The majors of the tool's API it speaks.
+    AFTER_READING : frozenset of str
+        The capabilities the tool has only once it has read its data after a start.
+        While a service has none of them the shell asks whether it still reads.
     status : QLabel
         What it says to a person, hidden while there is nothing; the module lays it out.
     """
 
     TOOL: ClassVar[str]
     MAJORS: ClassVar[tuple[str, ...]]
+    AFTER_READING: ClassVar[frozenset[str]] = frozenset()
 
     def __init__(self, context: Context) -> None:
         super().__init__()

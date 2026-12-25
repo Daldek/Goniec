@@ -17,7 +17,7 @@ from qgis.core import (
     QgsRectangle,
 )
 from qgis.gui import QgsMapTool, QgsMapToolEmitPoint
-from qgis.PyQt.QtCore import QAbstractListModel, QModelIndex, Qt
+from qgis.PyQt.QtCore import QAbstractListModel, QModelIndex, Qt, QTimer
 from qgis.PyQt.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -42,6 +42,9 @@ from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, Latest, not_understood, why
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
+
+PAUSE_MS = 3_000
+"""How long before a list without the stations is asked for again."""
 
 
 def kind_text(kind: str) -> str:
@@ -197,6 +200,7 @@ class ObserwatorModule(Module):
 
     TOOL = "obserwator"
     MAJORS = ("1",)
+    AFTER_READING = frozenset({"stations", "series"})
 
     def __init__(self, context: Context) -> None:
         super().__init__(context)
@@ -204,6 +208,7 @@ class ObserwatorModule(Module):
         self._stations: dict[str, list[Station]] = {}
         self._datasets: dict[str, Dataset] = {}
         self._definitions: dict[str, str] = {}
+        self._tries = 3
         self._current = Latest(context.network)
         self._station: Station | None = None
         self._former_tool: QgsMapTool | None = None
@@ -277,7 +282,7 @@ class ObserwatorModule(Module):
         if context.ogcapi is None:
             self.say(tr("This server has no stations and no map layers."))
         else:
-            self.ask_kept(f"{context.ogcapi}collections", self._listed)
+            self._ask_collections()
         if "series" in capabilities:
             self._ask_datasets(None)
         if capabilities & {"current", "series"}:
@@ -297,9 +302,18 @@ class ObserwatorModule(Module):
 
     # --- what the server serves -----------------------------------------------
 
+    def _ask_collections(self) -> None:
+        self.ask_kept(f"{self.context.ogcapi}collections", self._listed)
+
     def _listed(self, body: bytes) -> None:
         """List the layers and ask for the stations of each provider."""
         collections = answers.read_collections(body)
+        has_stations = "stations" in self.context.service.capabilities
+        if not collections and has_stations and self._tries:
+            # a front lists them a moment after it learns that they are there
+            self._tries -= 1
+            QTimer.singleShot(PAUSE_MS, self, self._ask_collections)
+            return
         self._set_lines("stations", Lines())
         for each in collections:
             self.layers.offer(each.title, each)

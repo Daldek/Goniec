@@ -584,6 +584,10 @@
             <translation>tak</translation>
         </message>
         <message>
+            <source>{name} is reading its data after a start. Its stations and series come in a while: Goniec asks again by itself.</source>
+            <translation>{name} wczytuje dane po uruchomieniu. Stacje i szeregi pojawią się za chwilę: Goniec sam sprawdza, czy są już gotowe.</translation>
+        </message>
+        <message>
             <source>{name} is unavailable now. Try again later.</source>
             <translation>{name}: usługa jest teraz niedostępna. Spróbuj ponownie później.</translation>
         </message>

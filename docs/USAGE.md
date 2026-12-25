@@ -28,7 +28,8 @@ server, such as one on your computer, has none.
 
 The panel has a tab for each service of the server that Goniec knows. Instead of the tab's
 content it says when a service is unavailable, or speaks a version of its API that Goniec
-does not know.
+does not know. A server that has just started reads its data first: the tab says so, and
+Goniec opens it by itself once the stations and the series are there.
 
 The strip at the bottom names the sources of what you see. „Sources and terms” shows them
 with the terms of the providers; „Terms of service” opens those of the server.
