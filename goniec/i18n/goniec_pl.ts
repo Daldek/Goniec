@@ -516,8 +516,8 @@
             <translation>rzędna (m n.p.m.)</translation>
         </message>
         <message>
-            <source>groundwater</source>
-            <translation>wód podziemnych</translation>
+            <source>hydrogeological</source>
+            <translation>hydrogeologiczna</translation>
         </message>
         <message>
             <source>hydrological</source>
@@ -534,6 +534,10 @@
         <message>
             <source>observation borehole</source>
             <translation>otwór obserwacyjny</translation>
+        </message>
+        <message>
+            <source>oceanographic</source>
+            <translation>oceanograficzna</translation>
         </message>
         <message>
             <source>operational data, unverified</source>
@@ -554,10 +558,6 @@
         <message>
             <source>quality {code}</source>
             <translation>kod jakości {code}</translation>
-        </message>
-        <message>
-            <source>sea</source>
-            <translation>morska</translation>
         </message>
         <message>
             <source>spring</source>
