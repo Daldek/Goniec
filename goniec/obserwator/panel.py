@@ -53,8 +53,8 @@ def kind_text(kind: str) -> str:
     return {
         "hydro": tr("hydrological"),
         "meteo": tr("meteorological"),
-        "groundwater": tr("groundwater"),
-        "sea": tr("sea"),
+        "groundwater": tr("hydrogeological"),
+        "sea": tr("oceanographic"),
     }.get(kind, kind)
 
 
