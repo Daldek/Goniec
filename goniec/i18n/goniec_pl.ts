@@ -272,12 +272,12 @@
             <translation>Województwo</translation>
         </message>
         <message>
-            <source>QGIS could not read the layer {name}.</source>
-            <translation>QGIS nie odczytał warstwy {name}.</translation>
+            <source>QGIS could not read the layer {name}. The reason is in its log: View → Panels → Log Messages.</source>
+            <translation>QGIS nie odczytał warstwy {name}. Przyczyna jest w jego dzienniku: Widok → Panele → Komunikaty.</translation>
         </message>
         <message>
-            <source>QGIS does not trust the server's certificate. Add the authority that issued it in QGIS's options: Authentication → Manage Certificates → Authorities.</source>
-            <translation>QGIS nie ufa certyfikatowi serwera. Dodaj urząd, który go wystawił, w opcjach QGIS: Uwierzytelnianie → Zarządzanie certyfikatami → Urzędy.</translation>
+            <source>QGIS does not trust the server's certificate. Add the authority that issued it in QGIS's options: Authentication → Manage Certificates → Authorities. To ignore the error is not enough: map layers then stay without data.</source>
+            <translation>QGIS nie ufa certyfikatowi serwera. Dodaj urząd, który go wystawił, w opcjach QGIS: Uwierzytelnianie → Zarządzanie certyfikatami → Urzędy. Samo zignorowanie błędu nie wystarczy: warstwy na mapie zostają wtedy bez danych.</translation>
         </message>
         <message>
             <source>QGIS still shows its start page. Open a project, or add a layer in the tab „Layers”, to see the map.</source>

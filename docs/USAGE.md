@@ -20,7 +20,9 @@ A server at an `https` address needs a certificate QGIS trusts. QGIS takes the a
 the operating system trusts. When the server's certificate comes from an authority of your
 own that the system does not know, add that authority's certificate in QGIS: „Settings →
 Options → Authentication → Manage Certificates → Authorities”, the button with the plus.
-Do not ignore the error instead: an ignored one hides a forged server too.
+Do not ignore the error instead: an ignored one hides a forged server too, and in QGIS 4 the
+panel then works while the map layers get no data. Goniec tries each layer's connection as
+QGIS makes it before it adds the layer, and says why when it fails.
 
 ## The terms of service
 
