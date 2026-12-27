@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from qgis.core import QgsLayerTreeUtils, QgsMapLayer, QgsProject
 from qgis.PyQt.QtCore import Qt, pyqtSignal
 from qgis.PyQt.QtWidgets import (
     QListWidget,
@@ -15,6 +16,13 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from goniec.shell.texts import tr
+
+
+def add_to_map(layer: QgsMapLayer) -> None:
+    """Add a layer where its kind belongs: points over lines, areas and images."""
+    project = QgsProject.instance()
+    project.addMapLayer(layer, False)
+    QgsLayerTreeUtils.insertLayerAtOptimalPlacement(project.layerTreeRoot(), layer)
 
 
 class LayerList(QWidget):  # type: ignore[misc]

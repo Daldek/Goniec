@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from functools import partial
 
-from qgis.core import QgsProject
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QLabel, QVBoxLayout
 
@@ -12,7 +11,7 @@ from goniec.hydrograf import answers
 from goniec.hydrograf.answers import Collection
 from goniec.hydrograf.layers import land_cover_classes, tile_layer
 from goniec.server import AnswerError, Lines
-from goniec.shell.layer_list import LayerList
+from goniec.shell.layer_list import LayerList, add_to_map
 from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, not_understood, why
 from goniec.shell.scroll import scrolled
@@ -87,7 +86,7 @@ class HydrografModule(Module):
     def _add_layer(self, left: list[Collection], tiles: str, answer: Answer) -> None:
         *left, collection = left
         if answer.error:
-            self.say(why(answer))
+            self.say(f"{collection.title}: {why(answer)}")
         else:
             self._show(collection, tiles, answer.body)
         self._add_next(left)
@@ -104,6 +103,6 @@ class HydrografModule(Module):
         authcfg = self.context.network.authcfg_for(tiles)
         layer = tile_layer(collection, tiles, tile_set, authcfg)
         if layer.isValid():
-            QgsProject.instance().addMapLayer(layer)
+            add_to_map(layer)
         else:
             self.say(tr("QGIS could not read the layer {name}.", name=layer.name()))

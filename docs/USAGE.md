@@ -16,6 +16,12 @@ to the connection's own address only (its scheme, host and port), not to the add
 server names for its services. For a private service at another address, add a connection
 to that address.
 
+A server at an `https` address needs a certificate QGIS trusts. QGIS takes the authorities
+the operating system trusts. When the server's certificate comes from an authority of your
+own that the system does not know, add that authority's certificate in QGIS: „Settings →
+Options → Authentication → Manage Certificates → Authorities”, the button with the plus.
+Do not ignore the error instead: an ignored one hides a forged server too.
+
 ## The terms of service
 
 A server open to others names its terms of service. Goniec shows them with the sources of
@@ -38,7 +44,9 @@ with the terms of the providers; „Terms of service” opens those of the serve
 
 The list holds the stations of every provider the server serves. Search by name, river or
 code, without regard to case and diacritics, or click „Pick on the map” and then the map.
-„Show on the map” centres the map on the chosen station.
+„Show on the map” centres the map on the chosen station. Both need a map: on QGIS's start
+page add a layer or open a project first. The line above the tabs names the station they
+show, also when a new search leaves it out of the list.
 
 | Tab | Shows |
 |---|---|
@@ -123,7 +131,8 @@ shows the properties of a line or an area. The sources and terms are in the laye
 properties, under „Metadata”; name them where you show or publish the map.
 
 A layer covers the area the server has data of, and „Zoom to layer” leads there. QGIS does
-not keep that area in a project: opened again, „Zoom to layer” shows the whole world.
+not keep that area in a project: opened again, „Zoom to layer” shows the whole world, where
+the layer is not drawn. Its tiles begin at a scale of some 1:2 000 000: zoom in to see them.
 
 ## Requests
 
@@ -133,5 +142,5 @@ with its `ETag`. Answers come in Polish when QGIS is in Polish, else in English.
 
 ## Tested with
 
-QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested. Obserwator 3.13.0 and the
-development versions after it, whose new names of fields Goniec reads beside the old ones.
+QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested. Obserwator 3.13.0 to 3.15.0,
+whose new names of fields Goniec reads beside the old ones, and Hydrograf 0.15.0.

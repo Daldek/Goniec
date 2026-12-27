@@ -205,7 +205,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
 
     def _described(self, answer: Answer) -> None:
         if answer.error:
-            self._say(tr("The server did not answer: {why}", why=why(answer)))
+            self._say(tr("No connection: {why}", why=why(answer)))
             return
         try:
             server = read_server(answer.body, answer.url)

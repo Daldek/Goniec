@@ -18,6 +18,7 @@ from qgis.core import (
     QgsNetworkAccessManager,
     QgsProject,
     QgsRasterLayer,
+    QgsVectorLayer,
     QgsVectorTileLayer,
 )
 from qgis.PyQt.QtGui import QColor
@@ -145,6 +146,22 @@ def test_a_project_keeps_the_layer_its_line_and_its_colours(
     assert style.layerName() == "streams"
 
 
+def test_a_layer_of_a_project_opened_again_does_not_ask_for_the_whole_world(
+    module: HydrografModule, replay: Replay, tmp_path: Path
+) -> None:
+    add(module, STREAMS, "hydrograf-terrain")
+    path = str(tmp_path / "project.qgs")
+    assert QgsProject.instance().write(path)
+    again = QgsProject()
+    assert again.read(path)
+    layers = list(again.mapLayers().values())
+    before = len(tiles(replay))
+
+    drawn(layers, layers[0].extent(), 40_000)  # as „Zoom to layer” does
+
+    assert len(tiles(replay)) == before
+
+
 def test_the_streams_are_drawn_over_the_land_cover(
     module: HydrografModule, replay: Replay
 ) -> None:
@@ -168,6 +185,18 @@ def test_the_streams_are_drawn_over_the_land_cover(
     assert share("#e8ae6b") > 0.4  # the arable land in the east
     assert {each.host for each in tiles(replay)} == {FRONT}
     assert {each.method for each in tiles(replay)} == {"GET"}
+
+
+def test_a_layer_goes_under_the_points_of_the_map(module: HydrografModule) -> None:
+    points = QgsVectorLayer("Point?crs=EPSG:4326", "points", "memory")
+    project = QgsProject.instance()
+    project.addMapLayer(points)
+
+    tick(module.layers, ["hydrograf-terrain", STREAMS])
+    until(lambda: len(project.mapLayers()) == 3)
+
+    order = project.layerTreeRoot().layerOrder()
+    assert [each.name() for each in order] == ["points", "Streams from 1 ha", "Terrain"]
 
 
 def test_the_sewers_are_drawn_over_the_terrain(module: HydrografModule) -> None:
@@ -244,7 +273,7 @@ def test_a_refused_layer_does_not_take_the_others_along(
     tick(module.layers, [STREAMS, COVER])
     until(lambda: QgsProject.instance().mapLayers())
 
-    assert module.status.text() == "The database does not answer"
+    assert module.status.text() == "Land cover: The database does not answer"
     (layer,) = QgsProject.instance().mapLayers().values()
     assert layer.name() == "Streams from 1 ha"
 

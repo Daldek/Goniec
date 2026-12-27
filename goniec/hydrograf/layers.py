@@ -39,6 +39,10 @@ STREAM_WIDTH = (
 100 m² to 20 km², as on Hydrograf's map."""
 
 
+_LEVEL_0 = 559_082_264
+"""The scale of the first matrix of the web's tiles, the whole world in one."""
+
+
 def land_cover_classes() -> list[tuple[str, str, str]]:
     """Return each class of the land cover: its name in the tiles, words and colour."""
     return [
@@ -92,6 +96,10 @@ def tile_layer(
             QgsProject.instance(),
         )
         layer.setExtent(to_layer.transformBoundingBox(QgsRectangle(*tile_set.box)))
+    # At a smaller scale QGIS would ask for each tile of the first matrix in sight: in a
+    # project opened again „Zoom to layer” shows the world, thousands of them.
+    layer.setMinimumScale(_LEVEL_0 / 2**first)
+    layer.setScaleBasedVisibility(True)
     metadata = layer.metadata()
     metadata.setTitle(collection.title)
     metadata.setAbstract(collection.description)
