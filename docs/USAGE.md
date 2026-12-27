@@ -142,5 +142,5 @@ with its `ETag`. Answers come in Polish when QGIS is in Polish, else in English.
 
 ## Tested with
 
-QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested. Obserwator 3.13.0 and the
-development versions after it, whose new names of fields Goniec reads beside the old ones.
+QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested. Obserwator 3.13.0 to 3.15.0,
+whose new names of fields Goniec reads beside the old ones, and Hydrograf 0.15.0.
