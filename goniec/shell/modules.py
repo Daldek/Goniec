@@ -9,13 +9,14 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, ClassVar
 
-from qgis.PyQt.QtCore import Qt
-from qgis.PyQt.QtWidgets import QLabel, QWidget
+from qgis.PyQt.QtWidgets import QWidget
 
 from goniec.server import AnswerError, Lines, Service
 from goniec.shell.network import Answer, Network, not_answering, not_understood, why
+from goniec.shell.widgets import label
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,10 @@ class Module(QWidget):  # type: ignore[misc]
     AFTER_READING : frozenset of str
         The capabilities the tool has only once it has read its data after a start.
         While a service has none of them the shell asks whether it still reads.
+    MARK : Path
+        The tool's mark, an SVG.
+    COLOURS : tuple of str
+        The colour of the tool's name in the light and in the dark theme.
     status : QLabel
         What it says to a person, hidden while there is nothing; the module lays it out.
     """
@@ -65,13 +70,13 @@ class Module(QWidget):  # type: ignore[misc]
     TOOL: ClassVar[str]
     MAJORS: ClassVar[tuple[str, ...]]
     AFTER_READING: ClassVar[frozenset[str]] = frozenset()
+    MARK: ClassVar[Path]
+    COLOURS: ClassVar[tuple[str, str]]
 
     def __init__(self, context: Context) -> None:
         super().__init__()
         self.context = context
-        self.status = QLabel()
-        self.status.setWordWrap(True)
-        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        self.status = label("", "notice")
         self.status.hide()
 
     def say(self, text: str) -> None:
@@ -94,6 +99,9 @@ class Module(QWidget):  # type: ignore[misc]
                 self.say(not_understood())
 
         self.context.network.get_kept(url, answered)
+
+    def restyle(self) -> None:
+        """Draw what the style sheet does not reach in the theme QGIS shows now."""
 
     def leave(self) -> None:
         """Give back what the module took of QGIS; called once, before it goes."""

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -15,6 +16,10 @@ from qgis.core import (
     QgsApplication,
     QgsAuthMethodConfig,
     QgsCoordinateReferenceSystem,
+    QgsExpression,
+    QgsExpressionContext,
+    QgsExpressionContextUtils,
+    QgsLayerTree,
     QgsNetworkAccessManager,
     QgsPointXY,
     QgsProject,
@@ -22,14 +27,17 @@ from qgis.core import (
     QgsVectorLayer,
 )
 from qgis.gui import QgsMapToolPan
-from qgis.PyQt.QtCore import QCoreApplication, Qt
-from qgis.PyQt.QtWidgets import QApplication, QFileDialog, QLabel
+from qgis.PyQt.QtCore import QCoreApplication, QDateTime, Qt
+from qgis.PyQt.QtWidgets import QApplication, QFileDialog, QLabel, QScrollArea
 from replay import Asked, Replay
 
 from goniec.obserwator import panel
 from goniec.obserwator.answers import Station
-from goniec.obserwator.panel import ObserwatorModule, described
-from goniec.obserwator.series import SeriesTab
+from goniec.obserwator.current import CurrentValues
+from goniec.obserwator.panel import ObserwatorModule
+from goniec.obserwator.series import SeriesSection
+from goniec.obserwator.symbols import KINDS
+from goniec.obserwator.words import described
 from goniec.shell import connections
 from goniec.shell import dock as shell
 from goniec.shell.connections import Connection
@@ -41,6 +49,7 @@ SERVER = "/api/v1/server"
 RECORDED = FIXTURES / "obserwator"
 RABA = "149190310"
 SPINDLER = "0-203-1-900001"
+DIRECT = Qt.FindChildOption.FindDirectChildrenOnly
 LATEST = "/ogcapi/collections/latest-chmu-hydro/items"
 
 
@@ -54,13 +63,17 @@ def front_document(**changes: Any) -> str:
     return json.dumps(document)
 
 
+def use(address: str, authcfg: str = "") -> None:
+    """Take a server into use, as the settings do."""
+    connections.keep([Connection("Front", address, authcfg)], "Front")
+
+
 @pytest.fixture
 def dock(replay: Replay, window: Window) -> Iterator[GoniecDock]:
     replay.load(RECORDED)
     replay.put(FRONT, SERVER, front_document())
-    connections.save(Connection("Front", replay.url(FRONT, SERVER)))
-    connections.choose("Front")
-    shown = GoniecDock(window, [ObserwatorModule])
+    use(replay.url(FRONT, SERVER))
+    shown = GoniecDock(window, [ObserwatorModule], lambda: None)
     yield shown
     shown.disconnect_server()
     shown.deleteLater()
@@ -74,9 +87,15 @@ def opened(dock: GoniecDock) -> ObserwatorModule:
     until(lambda: dock.modules)
     module = dock.modules[0]
     assert isinstance(module, ObserwatorModule)
-    until(lambda: module.count.text() == "13 of 13" and module._datasets)
-    until(lambda: module._definitions)
+    whole(module)
+    until(lambda: module._definitions and module._providers)
+    module.stations.clear()
     return module
+
+
+def whole(module: ObserwatorModule) -> None:
+    """Wait for the stations of both providers and the registry."""
+    until(lambda: len(module._all()) == 13 and module._datasets)
 
 
 @pytest.fixture
@@ -86,16 +105,32 @@ def module(dock: GoniecDock) -> ObserwatorModule:
 
 def pick(module: ObserwatorModule, code: str) -> None:
     """Choose a station in the list, as a click does."""
-    row = [each.code for each in module.model.stations].index(code)
-    module.list.setCurrentIndex(module.model.index(row))
+    rows = module.stations.model
+    row = [each.code for each in rows.stations].index(code)
+    module.stations.list.clicked.emit(rows.index(row))
 
 
-def with_series(module: ObserwatorModule) -> ObserwatorModule:
+def series_of(module: ObserwatorModule) -> SeriesSection:
+    assert module.card.series is not None
+    return module.card.series
+
+
+def current_of(module: ObserwatorModule) -> CurrentValues:
+    assert module.card.current is not None
+    return module.card.current
+
+
+def sections(module: ObserwatorModule) -> list[str]:
+    return [card.title for card in module.card.cards if not card.isHidden()]
+
+
+def with_series(module: ObserwatorModule) -> SeriesSection:
     """Choose Raba Górna and wait for its series."""
     pick(module, RABA)
-    until(module.series.show_button.isEnabled)
-    module.series.variables["T"].setChecked(False)
-    return module
+    series = series_of(module)
+    until(series.show_button.isEnabled)
+    series.variables["T"].setChecked(False)
+    return series
 
 
 def cells(shown: Any) -> list[list[str]]:
@@ -123,9 +158,7 @@ def test_the_stations_come_from_the_fronts_one_point(
         "/ogcapi/collections/stations-imgw/items?limit=10000",
     ]
     assert {each.method for each in replay.asked()} == {"GET"}
-    names = [each.name for each in module.model.stations]
-    assert names == sorted(names, key=lambda name: names.index(name))
-    assert "Špindlerův Mlýn" in names
+    assert "Špindlerův Mlýn" in [each.name for each in module.stations.model.stations]
 
 
 def reading(**changes: Any) -> str:
@@ -152,8 +185,7 @@ def test_a_server_that_reads_its_data_opens_by_itself_when_it_has_them(
     replay.put(FRONT, SERVER, front_document(capabilities=["current"]))
     replay.put(SITE, SERVER, reading())
     if host == SITE:
-        connections.save(Connection("Front", replay.url(SITE, SERVER)))
-        dock._list_connections("Front")
+        use(replay.url(SITE, SERVER))
         for each in json.loads((RECORDED / "index.json").read_bytes()):
             if each["path"].startswith("/ogcapi"):
                 body = (RECORDED / each["file"]).read_bytes()
@@ -173,12 +205,8 @@ def test_a_server_that_reads_its_data_opens_by_itself_when_it_has_them(
     until(lambda: dock.modules)
     module = dock.modules[0]
     assert isinstance(module, ObserwatorModule)
-    until(lambda: module.count.text() == "13 of 13" and module._datasets)
-    assert [module.details.tabText(n) for n in range(module.details.count())] == [
-        "Station",
-        "Now",
-        "Series",
-    ]
+    whole(module)
+    assert len(module.card.cards) == 4
     before = len(asked(replay, SERVER))
     settle()
     assert len(asked(replay, SERVER)) == before  # nothing is asked again any more
@@ -208,7 +236,7 @@ def test_a_server_with_current_data_alone_opens_without_the_series(
 
     module = dock.modules[0]
     assert isinstance(module, ObserwatorModule)
-    assert module.details.count() == 2
+    assert len(module.card.cards) == 2
 
 
 def test_a_front_that_lists_the_stations_a_moment_later_is_asked_again(
@@ -223,7 +251,7 @@ def test_a_front_that_lists_the_stations_a_moment_later_is_asked_again(
     replay.put(FRONT, "/ogcapi/collections", whole)
     module = dock.modules[0]
     assert isinstance(module, ObserwatorModule)
-    until(lambda: module.count.text() == "13 of 13")
+    until(lambda: len(module._all()) == 13)
 
 
 def test_every_page_of_a_collection_is_read(dock: GoniecDock, replay: Replay) -> None:
@@ -243,35 +271,115 @@ def test_every_page_of_a_collection_is_read(dock: GoniecDock, replay: Replay) ->
 
     module = opened(dock)
 
-    codes = [each.code for each in module.model.stations]
+    codes = [each.code for each in module._all()]
     assert len(codes) == len(set(codes)) == 13
 
 
 def test_a_search_narrows_the_list(module: ObserwatorModule) -> None:
-    module.search.setText("spindl")
+    module.stations.search.setText("spindl")
 
-    assert [each.code for each in module.model.stations] == [SPINDLER]
-    assert module.count.text() == "1 of 13"
+    assert [each.code for each in module.stations.model.stations] == [SPINDLER]
+    assert module.stations.count.text() == "1 stations"
 
 
-def test_a_station_shows_its_description_and_its_latest_values(
+def test_the_filters_leave_a_kind_a_country_and_the_stations_in_operation(
+    module: ObserwatorModule,
+) -> None:
+    shown = module.stations
+
+    def left() -> set[tuple[str, str]]:
+        return {(each.provider, each.kind) for each in shown.model.stations}
+
+    assert left() == {(p, k) for p in ("IMGW", "CHMU") for k in ("hydro", "meteo")}
+    shown.active.setChecked(True)
+    assert len(shown.model.stations) == 12
+    shown.kinds["meteo"].setChecked(False)
+    assert left() == {("IMGW", "hydro"), ("CHMU", "hydro")}
+    assert {kind for _, kind in shown.chips} == {"hydro"}
+    shown.chips["PL", "hydro"].click()
+    assert left() == {("IMGW", "hydro")}
+    shown.none_button.click()
+    assert left() == set()
+    assert "No kind" in shown.none.text()
+    shown.clear_button.click()
+    assert len(shown.model.stations) == 13
+
+
+def test_a_station_is_shown_with_its_archive_and_no_current_value(
+    module: ObserwatorModule, dock: GoniecDock, replay: Replay
+) -> None:
+    until(lambda: module.layers.items())
+    pick(module, SPINDLER)
+    until(lambda: series_of(module).dataset.count() == 2)
+    settle()
+
+    assert module.pages.currentWidget() is module.card
+    assert module.card.title.text() == "Špindlerův Mlýn"
+    about = dict(module.card.about)
+    assert "Code" not in about  # it is in the heading
+    assert "Catchment area [km²]" not in about  # no value, no row
+    assert sections(module) == [
+        "Information on the station",
+        "Measurement data",
+        "Download",
+    ]
+    offered = [item.text(0) for item in module.layers.items()]
+    assert not [name for name in offered if "live" in name]
+    asked_for = [each.path for each in replay.asked()]
+    assert not [path for path in asked_for if "current" in path or "latest" in path]
+
+
+def test_live_shows_the_latest_values_with_their_times(
     module: ObserwatorModule, dock: GoniecDock, replay: Replay
 ) -> None:
     pick(module, SPINDLER)
-    until(lambda: module.now_table.rowCount())
+    module.live.setChecked(True)
+    current = current_of(module)
+    until(lambda: current.values)
 
-    about = dict(cells(module.about))
-    assert about["Name"] == "Špindlerův Mlýn"
-    assert about["Kind"] == "hydrological"
-    assert "Catchment area [km²]" not in about  # no value, no row
-    assert cells(module.now_table) == [
-        ["H – Stan wody", "101 cm", "2026-11-23 12:30"],
-        ["Q – Przepływ", "1.72961 m³/s", "2026-11-23 12:30"],
+    assert "Current measurements" in sections(module)
+    assert current.values == [
+        ("Water level", "101 cm", "2026-11-23 12:30 UTC"),
+        ("Discharge", "1.72961 m³/s", "2026-11-23 12:30 UTC"),
     ]
-    assert module.now_text.text() == "operational data, unverified"
-    (current,) = asked(replay, "/api/v1/current/read")
-    assert current.host == SITE
+    old = [each.text() for each in current.findChildren(QLabel)]
+    assert len([text for text in old if "not current" in text]) == 2
+    assert current.text.text() == "operational data, unverified"
+    (read,) = asked(replay, "/api/v1/current/read")
+    assert read.host == SITE
     assert "ČHMÚ" in dock.strip.text.text()
+
+    module.live.setChecked(False)
+    before = len(replay.asked())
+    pick_again = module.card.station
+    module.card.left.emit()
+    assert pick_again is not None
+    module.choose(pick_again)
+    settle()
+    assert "Current measurements" not in sections(module)
+    assert not [p for p in replay.asked()[before:] if "/current/" in p.path]
+
+
+def test_the_water_state_of_a_polish_gauge_is_shown_as_on_the_page(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    path = "/api/v1/current/hydro-states?limit=1000"  # the most it gives at once
+    for query, code, cursor in (("", "1", "next"), ("&cursor=next", RABA, None)):
+        document = {
+            "schema": "obserwator-result/1",
+            "result": [{"station_code": code, "water_state": "lowOutdated"}],
+            "page": {"next_cursor": cursor},
+        }
+        replay.put(SITE, path + query, json.dumps(document))
+    recorded = json.loads((RECORDED / "current-chmu-hydro.json").read_bytes())
+    replay.put(SITE, "/api/v1/current/read", json.dumps(recorded))
+    module.live.setChecked(True)
+    pick(module, RABA)
+
+    until(current_of(module).state.text)
+
+    assert "Zone of low levels" in current_of(module).state.text()
+    assert "26 hours" in current_of(module).state.text()
 
 
 @pytest.mark.parametrize(
@@ -316,7 +424,6 @@ def test_a_station_is_described_in_words_and_not_in_keys(
     }
 
     assert described(Station("1", "CHMU", None, properties), module._datasets) == [
-        ("Kind", "hydrological"),
         ("Why there is no location", "outside the provider's country"),
         ("Flood degree 1: H [cm]", "120"),
         ("Series", "Dane hydrologiczne dobowe, new.key"),
@@ -326,7 +433,7 @@ def test_a_station_is_described_in_words_and_not_in_keys(
 def test_a_station_with_many_variables_shows_some_and_scrolls_the_rest(
     module: ObserwatorModule,
 ) -> None:
-    series = with_series(module).series
+    series = with_series(module)
     line = series.variables["H"].sizeHint().height()
     assert series._variables_area.height() >= 3 * line
     series._offer([f"V{n}" for n in range(60)], None)
@@ -336,7 +443,7 @@ def test_a_station_with_many_variables_shows_some_and_scrolls_the_rest(
 
 
 def test_a_long_choice_does_not_widen_the_panel(module: ObserwatorModule) -> None:
-    series = with_series(module).series
+    series = with_series(module)
     assert not series.hec.isHidden()
     width = series.minimumSizeHint().width()
     for box in (series.dataset, series.program, series.stage, series.zone):
@@ -346,12 +453,13 @@ def test_a_long_choice_does_not_widen_the_panel(module: ObserwatorModule) -> Non
 
 
 def test_a_line_chosen_without_a_tick_is_added(module: ObserwatorModule) -> None:
-    module.layers.list.setCurrentRow(0)
+    item = next(item for item in module.layers.items() if "Hydro" in item.text(0))
+    module.layers.tree.setCurrentItem(item)
     module.layers.add_button.click()
 
     until(lambda: QgsProject.instance().mapLayers())
     (layer,) = QgsProject.instance().mapLayers().values()
-    assert layer.name() == "Stacje: IMGW-PIB"
+    assert layer.name() == "Hydrological"
 
 
 def test_a_provider_without_current_data_is_told_from_a_refusal(
@@ -359,7 +467,7 @@ def test_a_provider_without_current_data_is_told_from_a_refusal(
 ) -> None:
     station = next(
         each
-        for each in module.model.stations
+        for each in module._all()
         if (each.kind, each.provider) == ("meteo", "CHMU")
     )
     refused = json.loads((RECORDED / "current-refused.json").read_bytes())
@@ -367,52 +475,57 @@ def test_a_provider_without_current_data_is_told_from_a_refusal(
     for query in ("", f"?provider=CHMU&kind=hydro&station={SPINDLER}"):
         replay.put(SITE, path + query, json.dumps(refused), 403)
 
+    module.live.setChecked(True)
+    shown = current_of(module)
     pick(module, station.code)
-    until(lambda: "no current data of this provider" in module.now_text.text())
-    pick(module, SPINDLER)  # the list of layers has the latest readings of its kind
-    until(lambda: module.now_text.text() == refused["detail"])
+    until(lambda: "no current data of this provider" in shown.text.text())
+    pick(module, SPINDLER)  # the collections have the latest readings of its kind
+    until(lambda: shown.text.text() == refused["detail"])
 
-    assert not module.now_table.rowCount()
+    assert not shown.values
 
 
-def test_a_long_name_of_a_variable_leaves_its_value_in_sight(
-    module: ObserwatorModule, window: Window, dock: GoniecDock
+@pytest.mark.parametrize("width", [340, 393])
+def test_a_narrow_panel_hides_nothing_beyond_its_edge(
+    module: ObserwatorModule, window: Window, dock: GoniecDock, width: int
 ) -> None:
-    module._definitions["H"] = "Stan wody rzeki, jeziora, zbiornika albo morza " * 2
-    window.window.setCentralWidget(window.canvas)
-    window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
-    window.window.resize(1000, 900)
-    window.window.show()
-    dock.show()
-    pick(module, SPINDLER)
-    module.details.setCurrentWidget(module.now)
-    until(lambda: module.now_table.rowCount())
-    settle()
-
-    shown = module.now_table
-    last = shown.columnCount() - 1
-    assert shown.columnViewportPosition(last) + shown.columnWidth(last) <= (
-        shown.viewport().width()
+    module.card.set_definitions(
+        {"V": "Stan wody rzeki, jeziora, zbiornika albo morza " * 2}
     )
-    assert shown.rowHeight(0) > shown.rowHeight(1)
-    assert module.details.height() > module.list.height()
+    module.live.setChecked(True)
+    pick(module, SPINDLER)
+    until(lambda: current_of(module).values)
+    until(lambda: series_of(module).dataset.count() == 2)
+
+    series_of(module)._offer(["V"], None)
+
+    for page in (module.stations, module.card, module.layers):
+        assert page.minimumSizeHint().width() <= width - 26
+        assert page.minimumSizeHint().height() <= 400
+    for page in (module.stations, module.card):
+        (area,) = page.findChildren(QScrollArea, options=DIRECT)
+        bar = area.verticalScrollBar().sizeHint().width()
+        assert area.widget().minimumSizeHint().width() <= width - 26 - bar
 
 
 def test_the_answer_for_a_station_left_behind_is_not_shown(
-    module: ObserwatorModule,
+    module: ObserwatorModule, replay: Replay
 ) -> None:
+    path = f"/api/v1/current/read?provider=IMGW&kind=hydro&station={RABA}"
+    replay.put(SITE, path, "{}", 404)
+    module.live.setChecked(True)
     pick(module, SPINDLER)
     pick(module, RABA)
-    until(lambda: module.series.show_button.isEnabled())
+    until(series_of(module).show_button.isEnabled)
     settle()
 
-    assert not module.now_table.rowCount()
+    assert not current_of(module).values
 
 
 def test_a_series_is_read_by_its_dataset_and_shown_as_served(
     module: ObserwatorModule, dock: GoniecDock, replay: Replay
 ) -> None:
-    series = with_series(module).series
+    series = with_series(module)
     series.show_button.click()
     until(series.table.rowCount)
 
@@ -444,7 +557,7 @@ def test_the_output_of_a_model_is_told_from_observations(
     registry = json.loads((RECORDED / "datasets-list.json").read_bytes())
     registry["result"][0]["model_output"] = True
     replay.put(SITE, "/api/v1/datasets/list?limit=1000", json.dumps(registry))
-    series = with_series(opened(dock)).series
+    series = with_series(opened(dock))
 
     series.show_button.click()
     until(series.table.rowCount)
@@ -457,7 +570,7 @@ def test_more_of_a_long_series_follows_the_cursor(
 ) -> None:
     whole = json.loads((RECORDED / "series-read.json").read_bytes())
     first = json.loads((RECORDED / "series-read-first-page.json").read_bytes())
-    series = with_series(module).series
+    series = with_series(module)
     path = "/api/v1/series/read"
     given = {
         "dataset": "pl.imgw.hydro_daily",
@@ -495,7 +608,7 @@ def test_a_saved_csv_is_the_servers_bytes_under_its_name(
 
     monkeypatch.setattr(QFileDialog, "getSaveFileName", ask)
     # the recorded range
-    series = with_series(module).series
+    series = with_series(module)
     for edit, day in ((series.start, 1), (series.end, 10)):
         edit.setDate(edit.date().fromString(f"2024-09-{day:02d}", "yyyy-MM-dd"))
     series.csv_button.click()
@@ -509,7 +622,7 @@ def test_a_saved_csv_is_the_servers_bytes_under_its_name(
 def test_a_table_for_hec_is_copied_as_the_server_wrote_it(
     module: ObserwatorModule, replay: Replay
 ) -> None:
-    series = with_series(module).series
+    series = with_series(module)
     assert not series.hec.isHidden()
     assert not series.zone.isEnabled()  # a day is the source's in every zone
     for edit, day in ((series.start, 1), (series.end, 8)):
@@ -526,7 +639,7 @@ def test_a_table_for_hec_is_copied_as_the_server_wrote_it(
     assert "tz=" not in hec.path
 
 
-def shown_rows(series: SeriesTab, start: str, end: str) -> list[list[str]]:
+def shown_rows(series: SeriesSection, start: str, end: str) -> list[list[str]]:
     """Show some days of the chosen series."""
     for edit, day in ((series.start, start), (series.end, end)):
         edit.setDate(edit.date().fromString(day, "yyyy-MM-dd"))
@@ -539,7 +652,7 @@ def test_a_total_of_several_days_is_marked_in_the_table_and_the_clipboard(
     module: ObserwatorModule,
 ) -> None:
     pick(module, "123750000")
-    series = module.series
+    series = series_of(module)
     until(series.show_button.isEnabled)
     for name, box in series.variables.items():
         box.setChecked(name == "P")
@@ -555,10 +668,10 @@ def test_a_total_of_several_days_is_marked_in_the_table_and_the_clipboard(
     assert lines[2] == "2001-01-02\t9.2\tP: sum of several days"
 
 
-def with_hours(module: ObserwatorModule) -> SeriesTab:
+def with_hours(module: ObserwatorModule) -> SeriesSection:
     """Choose Špindlerův Mlýn and its hourly values."""
     pick(module, SPINDLER)
-    series = module.series
+    series = series_of(module)
     until(lambda: series.dataset.count() == 2)
     assert series.dataset.itemText(1) == "Hourly values"
     series.dataset.setCurrentIndex(1)
@@ -592,7 +705,7 @@ def test_hours_are_told_to_be_utc_without_the_registry(
     until(lambda: dock.modules)
     module = dock.modules[0]
     assert isinstance(module, ObserwatorModule)
-    until(lambda: module.count.text() == "13 of 13")
+    until(lambda: len(module._all()) == 13)
     series = with_hours(module)
     series.variables["T"].setChecked(False)
 
@@ -641,12 +754,13 @@ def test_a_server_that_has_no_hours_of_a_station_says_so(
     none["result"]["stored"]["last"] = None
     replay.put(SITE, "/api/v1/series/subdaily", json.dumps(none))
     pick(module, SPINDLER)
-    until(lambda: module.series.dataset.count() == 2)
+    series = series_of(module)
+    until(lambda: series.dataset.count() == 2)
 
-    module.series.dataset.setCurrentIndex(1)
-    until(lambda: "no stored hours" in module.series.status.text())
+    series.dataset.setCurrentIndex(1)
+    until(lambda: "no stored hours" in series.status.text())
 
-    assert not module.series.show_button.isEnabled()
+    assert not series.show_button.isEnabled()
 
 
 def test_a_closed_station_opens_on_the_year_of_its_last_value(
@@ -657,7 +771,7 @@ def test_a_closed_station_opens_on_the_year_of_its_last_value(
         held["last"] = "1995-06-30"
     replay.put(SITE, f"/api/v1/stations/read?station={RABA}", json.dumps(card))
 
-    series = with_series(module).series
+    series = with_series(module)
 
     days = [edit.date().toString("yyyy-MM-dd") for edit in (series.start, series.end)]
     assert days == ["1994-11-01", "1995-10-31"]
@@ -666,7 +780,7 @@ def test_a_closed_station_opens_on_the_year_of_its_last_value(
 def test_hec_hms_is_asked_for_one_variable_only(
     module: ObserwatorModule, replay: Replay
 ) -> None:
-    series = with_series(module).series
+    series = with_series(module)
     series.program.setCurrentText("HEC-HMS")
     series.hec_button.click()
 
@@ -679,7 +793,7 @@ def test_a_refused_table_leaves_the_clipboard_alone(
     module: ObserwatorModule,
 ) -> None:
     QApplication.clipboard().setText("before")
-    series = with_series(module).series
+    series = with_series(module)
     series.variables["H"].setChecked(False)
     for edit, day in ((series.start, 1), (series.end, 13)):
         edit.setDate(edit.date().fromString(f"2024-09-{day:02d}", "yyyy-MM-dd"))
@@ -698,19 +812,21 @@ def test_what_the_server_does_not_serve_has_no_place(
     until(lambda: dock.modules)
     module = dock.modules[0]
     assert isinstance(module, ObserwatorModule)
-    until(lambda: module.count.text() == "13 of 13" and module._datasets)
+    whole(module)
 
-    titles = [module.details.tabText(n) for n in range(module.details.count())]
-    assert titles == ["Station", "Series"]
-    with_series(module)
+    module.stations.clear()
+    assert module.live.isHidden()
+    series = with_series(module)
     settle()
-    assert module.series.hec.isHidden()
+    assert len(module.card.cards) == 3
+    assert series.hec.isHidden()
     assert not asked(replay, "/api/v1/current/read")
 
 
-def add(module: ObserwatorModule, collection: str) -> QgsVectorLayer:
+def add(module: ObserwatorModule, key: str) -> QgsVectorLayer:
     """Check a layer in the list and add it to the map."""
-    tick(module.layers, [collection])
+    until(lambda: module.layers.items())
+    tick(module.layers, [key])
     until(lambda: QgsProject.instance().mapLayers() or module.status.text())
     assert module.status.text() == ""
     (layer,) = QgsProject.instance().mapLayers().values()
@@ -721,13 +837,12 @@ def add(module: ObserwatorModule, collection: str) -> QgsVectorLayer:
 def test_a_layer_is_qgiss_own_with_the_lines_of_its_data(
     module: ObserwatorModule, replay: Replay
 ) -> None:
-    layer = add(module, "stations-imgw")
+    layer = add(module, "stations-imgw/hydro")
 
     assert layer.providerType() == "OAPIF"
-    assert layer.name() == "Stacje: IMGW-PIB"
-    codes = {feature["station_code"] for feature in layer.getFeatures()}
-    assert RABA in codes
-    assert len(codes) == 6
+    found = {each["station_code"]: each["kind"] for each in layer.getFeatures()}
+    assert RABA in found
+    assert set(found.values()) == {"hydro"}
     assert "Badawczy" in layer.serverProperties().attribution()
     assert any("Badawczy" in line for line in layer.metadata().rights())
     assert layer.metadata().licenses()  # from the collection's own link
@@ -744,8 +859,7 @@ def with_key(dock: GoniecDock, address: str) -> ObserwatorModule:
     config.setName("stations")
     config.setConfig("X-Example-Key", "example")
     manager.storeAuthenticationConfig(config)
-    connections.save(Connection("Front", address, config.id()))
-    dock._list_connections("Front")
+    use(address, config.id())
     return opened(dock)
 
 
@@ -754,7 +868,7 @@ def test_a_private_fronts_key_goes_to_no_other_address_with_a_layer(
 ) -> None:
     module = with_key(dock, replay.url(FRONT, SERVER))
 
-    tick(module.layers, ["stations-imgw"])
+    tick(module.layers, ["stations-imgw/hydro"])
     until(module.status.text)
     settle()
 
@@ -773,17 +887,69 @@ def test_a_private_servers_layer_is_read_with_its_key(
     replay.put(FRONT, "/ogcapi/", landing)
     replay.put(FRONT, "/ogcapi/api", (RECORDED / "ogc-api.json").read_bytes())
 
-    layer = add(with_key(dock, replay.url(FRONT, SERVER)), "stations-imgw")
+    layer = add(with_key(dock, replay.url(FRONT, SERVER)), "stations-imgw/hydro")
 
-    assert len(list(layer.getFeatures())) == 6
+    assert list(layer.getFeatures())
     asked_for = [each for each in replay.asked() if "/ogcapi" in each.path]
     assert {each.headers.get("x-example-key") for each in asked_for} == {"example"}
 
 
-def test_a_latest_layer_reads_its_data_again(
-    module: ObserwatorModule, replay: Replay
+def names(group: Any) -> list[Any]:
+    """Return what a group of the layer tree holds, a group with what is in it."""
+    return [
+        each.name() if QgsLayerTree.isLayer(each) else (each.name(), names(each))
+        for each in group.children()
+    ]
+
+
+def in_project() -> list[Any]:
+    return names(QgsProject.instance().layerTreeRoot())
+
+
+def test_the_layers_go_into_groups_by_country_each_once(
+    module: ObserwatorModule,
 ) -> None:
-    layer = add(module, "latest-chmu-hydro")
+    keys = [f"stations-{of}/{kind}" for of in ("imgw", "chmu") for kind in KINDS[:2]]
+    until(lambda: len(module.layers.items()) == 4)
+    for key in (keys[1], keys[3], keys[0], keys[2]):
+        tick(module.layers, [key])
+        until(lambda: not module._coming)
+    both = ["Hydrological", "Meteorological"]
+    groups = [("Obserwator", [("Czechia", both), ("Poland", both)])]
+    assert in_project() == groups
+
+    tick(module.layers, keys)
+    until(module.status.text)
+    settle()
+    assert "already" in module.status.text()
+    assert in_project() == groups
+
+    # the person's own order and names stay, also as another layer comes
+    root = QgsProject.instance().layerTreeRoot()
+    poland = root.children()[0].children()[1]
+    poland.setName("Mine")
+    root.insertChildNode(0, poland.clone())
+    poland.parent().removeChildNode(poland)
+    module.live.setChecked(True)
+    until(lambda: "Hydrological, live" in str(in_project()))
+    assert in_project() == [
+        ("Mine", both),
+        ("Obserwator", [("Czechia", ["Hydrological, live", *both])]),
+    ]
+
+
+def with_live_layer(module: ObserwatorModule) -> QgsVectorLayer:
+    module.live.setChecked(True)
+    until(lambda: QgsProject.instance().mapLayers())
+    (layer,) = QgsProject.instance().mapLayers().values()
+    assert isinstance(layer, QgsVectorLayer)
+    return layer
+
+
+def test_a_live_layer_reads_its_data_again_only_where_it_is_drawn(
+    module: ObserwatorModule, window: Window, replay: Replay
+) -> None:
+    layer = with_live_layer(module)
 
     def level() -> float:
         found = [f["H"] for f in layer.getFeatures() if f["station_code"] == SPINDLER]
@@ -791,19 +957,161 @@ def test_a_latest_layer_reads_its_data_again(
 
     assert level() == 101
     assert layer.autoRefreshMode() == Qgis.AutoRefreshMode.ReloadData
-    assert layer.autoRefreshInterval() == 600_000
+    assert 600_000 <= layer.autoRefreshInterval() < 660_000
     assert "operacyjne" in layer.metadata().abstract()
 
     changed = json.loads((RECORDED / "items-latest-chmu-hydro.json").read_bytes())
     changed["features"][0]["properties"]["H"] = 140.0
     replay.put(FRONT, LATEST, json.dumps(changed), headers={"ETag": '"new"'})
-    layer.setAutoRefreshInterval(200)
+    layer.setAutoRefreshInterval(100)
+    before = len(asked(replay, LATEST))
+    settle(1)
+    assert len(asked(replay, LATEST)) == before  # nothing shows the layer
 
     until(lambda: level() == 140)
 
 
+def test_live_off_takes_its_layers_away_but_not_a_persons_own(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    with_live_layer(module)
+    module.live.setChecked(False)
+    assert in_project() == []
+    assert not QgsProject.instance().mapLayers()
+
+    layer = with_live_layer(module)
+    layer.renderer().updateCategoryLabel(0, "mine")
+    module.live.setChecked(False)
+    assert list(QgsProject.instance().mapLayers().values()) == [layer]
+    assert layer.autoRefreshMode() == Qgis.AutoRefreshMode.Disabled
+    assert layer.name() in module.status.text()
+
+    module.live.setChecked(True)
+    settle()
+    assert list(QgsProject.instance().mapLayers().values()) == [layer]
+    assert layer.autoRefreshMode() == Qgis.AutoRefreshMode.ReloadData
+
+
+def test_live_is_kept_with_the_project_and_a_new_one_starts_without(
+    module: ObserwatorModule, tmp_path: Path, replay: Replay
+) -> None:
+    project = QgsProject.instance()
+    with_live_layer(module)
+    assert project.write(str(tmp_path / "live.qgs"))
+
+    project.clear()
+    assert not module.live.isChecked()
+
+    assert project.read(str(tmp_path / "live.qgs"))
+    assert module.live.isChecked()
+    settle()
+    (layer,) = project.mapLayers().values()
+    module.live.setChecked(False)  # a reopened layer with Goniec's style is still its
+    assert not project.mapLayers()
+
+
+def context_of(layer: QgsVectorLayer, feature: Any) -> QgsExpressionContext:
+    scopes = QgsExpressionContextUtils.globalProjectLayerScopes(layer)
+    context = QgsExpressionContext(scopes)
+    context.setFeature(feature)
+    context.setFields(layer.fields())
+    return context
+
+
+def class_of(layer: QgsVectorLayer, feature: Any) -> str:
+    """Return the text of the legend a feature is drawn under."""
+    renderer = layer.renderer()
+    expression = QgsExpression(renderer.classAttribute())
+    value = expression.evaluate(context_of(layer, feature))
+    assert not expression.hasEvalError(), expression.evalErrorString()
+    return str(renderer.categories()[renderer.categoryIndexForValue(value)].label())
+
+
+def evaluated(layer: QgsVectorLayer, template: str, feature: Any) -> str:
+    context = context_of(layer, feature)
+    return str(QgsExpression.replaceExpressionText(template, context))
+
+
+def test_a_station_has_the_symbol_the_names_and_the_tip_of_the_page(
+    module: ObserwatorModule,
+) -> None:
+    layer = add(module, "stations-imgw/hydro")
+    found = {feature["station_code"]: feature for feature in layer.getFeatures()}
+    raba = found[RABA]
+
+    assert class_of(layer, raba) == "with measurements"
+    raba.setAttribute("active", False)
+    raba.setAttribute("datasets", "")
+    assert class_of(layer, raba) == "closed, in the catalog only"
+    tip = evaluated(layer, layer.mapTipTemplate(), raba)
+    assert "Raba" in tip
+    assert "hydrological" in tip
+    assert "[%" not in tip
+    aliases = [layer.attributeAlias(n) for n in range(len(layer.fields()))]
+    assert "River or lake" in aliases
+    assert not [alias for alias in aliases if alias in layer.fields().names()]
+
+
+def moments_ago(**ago: float) -> str:
+    moment = datetime.now(timezone.utc) - timedelta(**ago)
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def test_a_live_layer_tells_how_old_a_value_is(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    served = json.loads((RECORDED / "items-latest-chmu-hydro.json").read_bytes())
+    fresh, older = (each["properties"] for each in served["features"])
+    fresh.update(H=101.0, H_unit="cm", H_time=moments_ago(minutes=20.2), Q=None)
+    older.update(H=52.5, H_unit="cm", H_time=moments_ago(hours=5.5), Q=None)
+    replay.put(FRONT, LATEST, json.dumps(served))
+    layer = with_live_layer(module)
+    first, second = sorted(layer.getFeatures(), key=lambda each: -each["H"])
+
+    assert class_of(layer, first) == "measured in the last 2 hours"
+    assert class_of(layer, second) == "measured in the last 26 hours"
+    assert "20 min ago" in evaluated(layer, layer.mapTipTemplate(), first)
+    assert "5 h ago" in evaluated(layer, layer.mapTipTemplate(), second)
+    first.setAttribute("H_time", QDateTime.currentDateTime().addDays(-3))
+    assert class_of(layer, first) == "no current measurement"
+    assert "not current: 3 d ago" in evaluated(layer, layer.mapTipTemplate(), first)
+
+    def label() -> str:
+        expression = layer.labeling().settings().fieldName
+        return evaluated(layer, f"[%{expression}%]", second)
+
+    assert "\n52.5 cm · " in label()
+    module.live.setChecked(False)
+    add(module, "stations-chmu/hydro")
+    module.live.setChecked(True)
+    until(lambda: len(QgsProject.instance().mapLayers()) == 2)
+    (layer,) = (
+        each
+        for each in QgsProject.instance().mapLayers().values()
+        if "live" in each.name()
+    )
+    assert label().startswith("52.5 cm · ")  # the other layer has the names
+
+
+def test_a_live_layer_has_the_water_states_where_the_server_gives_them(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    served = json.loads((RECORDED / "items-latest-chmu-hydro.json").read_bytes())
+    for each in served["features"]:
+        each["properties"]["water_state"] = "lowOutdated"
+    replay.put(FRONT, LATEST, json.dumps(served))
+    layer = with_live_layer(module)
+    feature = next(layer.getFeatures())
+
+    assert class_of(layer, feature) == "Zone of low levels (of the last 26 hours)"
+    feature.setAttribute("water_state", "something new")
+    assert class_of(layer, feature) == "No characteristic levels"
+    feature.setAttribute("water_state", None)
+    assert class_of(layer, feature) == "No data of the water state"
+
+
 def test_a_click_on_the_map_chooses_the_nearest_station(
-    module: ObserwatorModule, window: Window
+    dock: GoniecDock, module: ObserwatorModule, window: Window
 ) -> None:
     canvas = window.canvas
     window.window.setCentralWidget(canvas)
@@ -812,7 +1120,7 @@ def test_a_click_on_the_map_chooses_the_nearest_station(
     settle()
     canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:2180"))
     pick(module, RABA)
-    module.center_button.click()
+    module.card.center_button.click()
     center = canvas.center()
     half = 20_000
     canvas.setExtent(
@@ -822,30 +1130,31 @@ def test_a_click_on_the_map_chooses_the_nearest_station(
     )
     pick(module, SPINDLER)
 
-    module.search.setText("spindl")  # a search without the station clicked
+    module.stations.search.setText("spindl")  # a search without the station clicked
     former = QgsMapToolPan(canvas)
     canvas.setMapTool(former)
-    module.pick_button.setChecked(True)
+    module.stations.pick_button.setChecked(True)
     assert canvas.mapTool() is module._tool
     module._tool.canvasClicked.emit(
         QgsPointXY(center.x() + 100, center.y() - 100), Qt.MouseButton.LeftButton
     )
-    assert module._station is not None
-    assert module._station.code == RABA
-    assert module.model.stations[module.list.currentIndex().row()].code == RABA
-    assert module.title.text().endswith("Raba · IMGW · hydrological")
+    assert module.card.station is not None
+    assert module.card.station.code == RABA
+    row = module.stations.list.currentIndex().row()
+    assert module.stations.model.stations[row].code == RABA
+    assert module.card.river.text() == "Raba"
 
     module._tool.canvasClicked.emit(QgsPointXY(1e12, 1e12), Qt.MouseButton.LeftButton)
-    assert module._station.code == RABA  # no place on Earth, and no failure
+    assert module.card.station.code == RABA  # no place on Earth, and no failure
 
-    module.pick_button.setChecked(False)
+    module.stations.pick_button.setChecked(False)
     assert canvas.mapTool() is former
-    module.pick_button.setChecked(True)
+    module.stations.pick_button.setChecked(True)
     canvas.setMapTool(former)  # another tool of QGIS
-    assert not module.pick_button.isChecked()
+    assert not module.stations.pick_button.isChecked()
     assert canvas.mapTool() is former
-    module.pick_button.setChecked(True)
-    module.leave()
+    module.stations.pick_button.setChecked(True)
+    dock.disconnect_server()
     assert canvas.mapTool() is former
 
 
@@ -856,21 +1165,21 @@ def test_the_map_is_not_asked_for_on_qgiss_start_page(
     window.window.show()
     window.canvas.hide()  # as QGIS 3 has it, a page in place of the map
     pick(module, RABA)
-    module.pick_button.setChecked(True)
+    module.stations.pick_button.setChecked(True)
     assert "start page" in module.status.text()
-    assert not module.pick_button.isChecked()
+    assert not module.stations.pick_button.isChecked()
 
     window.canvas.show()
-    module.center_button.click()
+    module.card.center_button.click()
     assert module.status.text() == ""
     page = QLabel("start page", window.window)  # as QGIS 4 has it, over the map
     page.setGeometry(window.window.rect())
     page.show()
-    module.center_button.click()
+    module.card.center_button.click()
     assert "start page" in module.status.text()
 
     page.hide()
-    module.center_button.click()
+    module.card.center_button.click()
     assert module.status.text() == ""
 
 
@@ -885,7 +1194,7 @@ def test_the_last_known_stations_stand_in_for_a_server_that_is_down(
     until(lambda: dock.modules)
     again = dock.modules[0]
     assert isinstance(again, ObserwatorModule)
-    until(lambda: again.count.text() == "13 of 13")
+    until(lambda: len(again._all()) == 13)
 
     assert "does not answer" in dock.notice.text()
     assert "does not answer" in again.status.text()
@@ -906,4 +1215,4 @@ def test_the_point_down_does_not_take_the_series_along(
     until(lambda: module.status.text() == "Usługa chwilowo nie działa")
     until(lambda: module._datasets)
     QCoreApplication.processEvents()
-    assert module.layers.list.count() == 0
+    assert not module.layers.items()

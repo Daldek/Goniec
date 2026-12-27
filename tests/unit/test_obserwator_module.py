@@ -34,7 +34,7 @@ from goniec.obserwator.answers import (
     shown,
     tab_separated,
     time_text,
-    variable_text,
+    variable_words,
 )
 from goniec.server import AnswerError
 
@@ -196,12 +196,9 @@ def test_a_series_is_a_row_per_record_with_an_empty_cell_for_a_gap() -> None:
 def test_a_variable_has_the_first_words_of_its_definition() -> None:
     definitions = read_variables(body("variables-list.json"))
 
-    assert variable_text("H", definitions) == "H – Stan wody"
-    assert (
-        variable_text("T_min", definitions)
-        == "T_min – Najniższa temperatura wody okresu"
-    )
-    assert variable_text("new", definitions) == "new"
+    assert variable_words("H", definitions) == "Stan wody"
+    assert variable_words("T_min", definitions) == "Najniższa temperatura wody okresu"
+    assert variable_words("new", definitions) == "new"
 
 
 def test_a_time_keeps_its_seconds_only_where_it_has_some() -> None:

@@ -17,8 +17,9 @@ from qgis.core import (
     QgsNetworkAccessManager,
     QgsNetworkContentFetcherTask,
     QgsTask,
+    QgsVectorLayer,
 )
-from qgis.PyQt.QtCore import QObject, QStandardPaths, QUrl
+from qgis.PyQt.QtCore import QCoreApplication, QObject, QStandardPaths, QUrl
 from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 
 from goniec.kept import Kept
@@ -145,6 +146,32 @@ class _LayerRequest(QgsNetworkContentFetcherTask):  # type: ignore[misc]
         self._done(self)
 
 
+class _LayerTask(QgsTask):  # type: ignore[misc]
+    """Makes a layer in a background thread.
+
+    QGIS asks a server seven times before it has a layer of an OGC API. In the main
+    thread each time takes a connection of its own, some five seconds in all, in which
+    its window stands still.
+    """
+
+    def __init__(
+        self, uri: str, provider: str, done: Callable[[_LayerTask], None]
+    ) -> None:
+        super().__init__("Goniec", QgsTask.Flag.CanCancel | QgsTask.Flag.Silent)
+        self._uri, self._provider, self._done = uri, provider, done
+        self.layer: QgsVectorLayer | None = None
+
+    def run(self) -> bool:
+        """Make the layer and hand it over to the main thread."""
+        self.layer = QgsVectorLayer(self._uri, "", self._provider)
+        self.layer.moveToThread(QCoreApplication.instance().thread())
+        return True
+
+    def finished(self, result: bool) -> None:
+        """Tell the main thread; QGIS calls it there."""
+        self._done(self)
+
+
 class Network(QObject):  # type: ignore[misc]
     """The requests of one connection; closing it drops those still under way.
 
@@ -165,6 +192,7 @@ class Network(QObject):  # type: ignore[misc]
         self._authcfg = authcfg
         self._pending: dict[QNetworkReply, Callable[[Answer], None]] = {}
         self._tasks: dict[_LayerRequest, Callable[[Answer], None]] = {}
+        self._layers: dict[_LayerTask, Callable[[QgsVectorLayer], None]] = {}
         place = QStandardPaths.StandardLocation.CacheLocation
         self._kept = Kept(Path(QStandardPaths.writableLocation(place)) / "goniec")
 
@@ -206,6 +234,27 @@ class Network(QObject):  # type: ignore[misc]
         if then := self._tasks.pop(task, None):
             then(_answer(task.reply()))
 
+    def make_layer(
+        self, uri: str, provider: str, then: Callable[[QgsVectorLayer], None]
+    ) -> None:
+        """Have QGIS make a layer without its window waiting, and give it to `then`.
+
+        One at a time: two that begin together break the place where QGIS caches their
+        features (its `QgsCacheDirectoryManager::singleton` has a lock it never takes),
+        and the map then waits for them for ever.
+        """
+        task = _LayerTask(uri, provider, self._layer_made)
+        self._layers[task] = then
+        if len(self._layers) == 1:
+            QgsApplication.taskManager().addTask(task)
+
+    def _layer_made(self, task: _LayerTask) -> None:
+        then = self._layers.pop(task, None)
+        if self._layers:
+            QgsApplication.taskManager().addTask(next(iter(self._layers)))
+        if then is not None and task.layer is not None:
+            then(task.layer)
+
     def get_kept(self, url: str, then: Callable[[Answer], None]) -> None:
         """Ask for an address and keep the answer for when the server cannot give one.
 
@@ -224,9 +273,11 @@ class Network(QObject):  # type: ignore[misc]
 
     def close(self) -> None:
         """Drop every request under way; none of them is answered any more."""
-        pending, tasks = list(self._pending), list(self._tasks)
+        pending = list(self._pending)
+        tasks: list[QgsTask] = [*self._tasks, *self._layers]
         self._pending.clear()
         self._tasks.clear()
+        self._layers.clear()
         for task in tasks:
             task.cancel()
         for reply in pending:

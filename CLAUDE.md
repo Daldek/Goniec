@@ -24,7 +24,10 @@ them applies to it (DEV §1). User documentation: [README.md](README.md). Nogat 
   server's. A missing number is a change of the tool, never a formula here.
 - Every request of the panel goes through `goniec/shell/network.py`: never `urllib`,
   `requests` or a request that waits.
-- No data are asked for before the server's terms of service are accepted.
+- No data are asked for before the server's terms of service are accepted, and no current
+  measurement before „Live” is on in the project.
+- A layer gets its style once, as it is added; what is in a person's project is never
+  changed or removed after that, except a live layer still as Goniec made it.
 - A connection's authentication goes to its own origin only; a secret is in QGIS's
   authentication manager, never in the settings, a log or an error.
 - The layers and the stations come from the one OGC API point of the server the person
@@ -58,16 +61,23 @@ goniec/metadata.txt         # what QGIS and plugins.qgis.org read; the version
 goniec/server.py            # nogat-server/1, addresses, error documents; no QGIS
 goniec/kept.py              # the last answers, for a server that does not answer
 goniec/obserwator/answers.py  # Obserwator's answers as plain data; no QGIS
-goniec/obserwator/panel.py  # its part of the panel: stations, latest values, layers
-goniec/obserwator/series.py # the series of a station, its files and HEC's tables
-goniec/obserwator/layers.py # a collection as QGIS's own OAPIF layer
-goniec/hydrograf/answers.py # Hydrograf's collections and tile sets; no QGIS
-goniec/hydrograf/panel.py   # its part of the panel: the list of its layers
-goniec/hydrograf/layers.py  # a collection as QGIS's own tile layer, its colours
-goniec/shell/plugin.py      # what QGIS loads: button, menu, translation, panel
-goniec/shell/dock.py        # the panel: connection, terms of service, a tab per service
+goniec/obserwator/catalog.py  # countries, kinds, filters, the layers on offer; no QGIS
+goniec/obserwator/symbols.py  # the symbols, colours and classes of its page; no QGIS
+goniec/obserwator/panel.py  # its part of the panel: what is asked for, „Live”, the map
+goniec/obserwator/station_list.py  # the list of stations with its filters
+goniec/obserwator/station_card.py  # a station: its heading and its sections
+goniec/obserwator/current.py  # the section of the current measurements
+goniec/obserwator/series.py # the sections of the series, its files and HEC's tables
+goniec/obserwator/layer_list.py  # the map layers by country, to tick
+goniec/obserwator/layers.py # a kind of stations as QGIS's own OAPIF layer, its style
+goniec/obserwator/words.py  # the server's keys in words
+goniec/shell/plugin.py      # what QGIS loads: button, menu, options, translation, panel
+goniec/shell/dock.py        # the panel: connecting, terms of service, a tab per service
+goniec/shell/options.py     # the page „Goniec” of QGIS's options: the connections
 goniec/shell/modules.py     # the framework of the modules; plugin.py lists them
-goniec/shell/layer_list.py  # the list of a module's map layers
+goniec/shell/look.py        # the tokens of Nogat's pages as a style sheet, light and dark
+goniec/shell/widgets.py     # the parts of the pages made of Qt's widgets
+goniec/shell/layer_tree.py  # the groups of the project a layer goes into
 goniec/shell/network.py     # GET through QGIS's network manager
 goniec/shell/connections.py # connections and accepted terms in QGIS's settings
 goniec/shell/strip.py       # the lines of what is shown

@@ -3,22 +3,23 @@
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from functools import partial
 from html import escape
+from pathlib import Path
 from typing import Any
 
 from qgis.gui import QgsDockWidget
-from qgis.PyQt.QtCore import Qt, QTimer
+from qgis.PyQt.QtCore import QEvent, Qt, QTimer
+from qgis.PyQt.QtGui import QShowEvent
 from qgis.PyQt.QtWidgets import (
-    QComboBox,
-    QDialog,
+    QApplication,
     QHBoxLayout,
     QLabel,
-    QPushButton,
     QStackedWidget,
     QTabWidget,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -30,20 +31,20 @@ from goniec.server import (
     Terms,
     read_server,
 )
-from goniec.shell import connections
-from goniec.shell.connection_dialog import ConnectionDialog
+from goniec.shell import connections, look
 from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, Network, not_answering, why
 from goniec.shell.scroll import scrolled
 from goniec.shell.strip import LinesStrip, linked
 from goniec.shell.texts import tr
+from goniec.shell.widgets import button, frame, label
 
 PAUSE_MS = 10_000
 """How long before a service that reads its data is asked again."""
 
 
 class GoniecDock(QgsDockWidget):  # type: ignore[misc]
-    """The panel of the plugin.
+    """The panel of the plugin: it connects by itself once a person sees it.
 
     Parameters
     ----------
@@ -51,129 +52,171 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         QGIS's window.
     kinds : sequence of Module subclasses
         The modules it knows.
+    open_settings : callable
+        Opens the page of the connections.
     """
 
-    def __init__(self, iface: Any, kinds: Sequence[type[Module]]) -> None:
+    def __init__(
+        self,
+        iface: Any,
+        kinds: Sequence[type[Module]],
+        open_settings: Callable[[], None],
+    ) -> None:
         super().__init__("Goniec")
         self.setObjectName("GoniecDock")
         self._iface = iface
         self._kinds = {kind.TOOL: kind for kind in kinds}
+        self._connection: connections.Connection | None = None
         self._network: Network | None = None
         self._asked: list[Terms] = []
         self._services: list[tuple[Service, str | None]] = []
         self._shown: list[tuple[Service, Lines]] = []
         self.modules: list[Module] = []
 
-        self.choice = QComboBox()
-        self.choice.currentIndexChanged.connect(self._chosen)
-        self.connect_button = QPushButton(tr("Connect"))
-        self.connect_button.clicked.connect(self.connect_server)
-        self.add_button = QPushButton(tr("Add…"))
-        self.add_button.clicked.connect(self._add)
-        self.edit_button = QPushButton(tr("Edit…"))
-        self.edit_button.clicked.connect(self._edit)
-        self.remove_button = QPushButton(tr("Remove"))
-        self.remove_button.clicked.connect(self._remove)
-        buttons = QHBoxLayout()
-        for button in (
-            self.connect_button,
-            self.add_button,
-            self.edit_button,
-            self.remove_button,
-        ):
-            buttons.addWidget(button)
+        self._mark = QLabel()
+        self.name = label("Goniec", "tool")
+        self.name.setWordWrap(False)
+        self.settings_button = QToolButton()
+        self.settings_button.setToolTip(tr("Settings of Goniec"))
+        self.settings_button.clicked.connect(lambda: open_settings())
+        head = QHBoxLayout()
+        head.addWidget(self._mark)
+        head.addWidget(self.name)
+        head.addStretch()
+        head.addWidget(self.settings_button)
 
-        self.notice = QLabel()
-        self.notice.setWordWrap(True)
-        self.notice.setTextFormat(Qt.TextFormat.PlainText)
+        self.notice = label("", "notice")
         self.notice.hide()
-        self.message = QLabel()
-        self.message.setWordWrap(True)
-        self.message.setTextFormat(Qt.TextFormat.PlainText)
-        self.message.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.message = label()
+        self.ways = QWidget()
+        self.again_button = button(tr("Try again"), "primary", self.connect_server)
+        self.way_button = button(tr("Settings…"), "", open_settings)
+        ways = QHBoxLayout(self.ways)
+        ways.setContentsMargins(0, 0, 0, 0)
+        ways.addWidget(self.again_button)
+        ways.addWidget(self.way_button)
+        ways.addStretch()
+        self.message_page = QWidget()
+        message = QVBoxLayout(self.message_page)
+        message.setContentsMargins(0, 0, 0, 0)
+        message.addWidget(self.message)
+        message.addWidget(self.ways)
+        message.addStretch()
         self.terms_page = QWidget()
         self.terms_text = QLabel()
         self.terms_text.setWordWrap(True)
         self.terms_text.setTextFormat(Qt.TextFormat.RichText)
         self.terms_text.setOpenExternalLinks(True)
-        self.confirm_button = QPushButton(tr("I accept the terms of service"))
-        self.confirm_button.clicked.connect(self._confirm)
-        self.decline_button = QPushButton(tr("Disconnect"))
-        self.decline_button.clicked.connect(self.disconnect_server)
+        self.terms_text.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.confirm_button = button(
+            tr("I accept the terms of service"), "primary", self._confirm
+        )
+        self.decline_button = button(tr("I do not accept"), "", self._decline)
         answers = QHBoxLayout()
         answers.addWidget(self.confirm_button)
         answers.addWidget(self.decline_button)
-        self.terms_text.setAlignment(Qt.AlignmentFlag.AlignTop)
+        answers.addStretch()
         terms = QVBoxLayout(self.terms_page)
+        terms.setContentsMargins(0, 0, 0, 0)
         terms.addWidget(scrolled(self.terms_text), 1)
         terms.addLayout(answers)
         self.tabs = QTabWidget()
+        self.tabs.setDocumentMode(True)
         self.tabs.currentChanged.connect(self._tab_changed)
         self.pages = QStackedWidget()
-        for page in (self.message, self.terms_page, self.tabs):
+        for page in (self.message_page, self.terms_page, self.tabs):
             self.pages.addWidget(page)
         self.strip = LinesStrip()
 
-        body = QWidget()
-        layout = QVBoxLayout(body)
-        layout.addWidget(self.choice)
-        layout.addLayout(buttons)
+        self._body = QWidget()
+        self._body.setObjectName("goniec")
+        self._body.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        layout = QVBoxLayout(self._body)
+        layout.setContentsMargins(12, 8, 12, 8)
+        layout.addLayout(head)
+        layout.addWidget(frame("rule"))
         layout.addWidget(self.notice)
         layout.addWidget(self.pages, 1)
+        layout.addWidget(frame("rule"))
         layout.addWidget(self.strip)
-        self.setWidget(body)
-        self._list_connections(connections.chosen())
+        self.setWidget(self._body)
+        self._style = ""
+        self._restyle()
         self.disconnect_server()
 
-    # --- connections ----------------------------------------------------------
+    # --- how it looks ---------------------------------------------------------
 
-    def _connection(self) -> connections.Connection:
-        found: connections.Connection = self.choice.currentData()
-        return found
+    def changeEvent(self, event: QEvent) -> None:  # noqa: N802
+        """Follow QGIS's theme and font."""
+        super().changeEvent(event)
+        kinds = QEvent.Type
+        if event.type() in (
+            kinds.PaletteChange,
+            kinds.ApplicationPaletteChange,
+            kinds.StyleChange,
+            kinds.FontChange,
+            kinds.ApplicationFontChange,
+        ):
+            self._restyle()
 
-    def _list_connections(self, chosen: str) -> None:
-        self.choice.blockSignals(True)
-        self.choice.clear()
-        for connection in connections.connections():
-            self.choice.addItem(connection.name, connection)
-        self.choice.setCurrentIndex(max(0, self.choice.findText(chosen)))
-        self.choice.blockSignals(False)
-        self._chosen()
+    def _restyle(self) -> None:
+        style = look.sheet(QApplication.font())
+        if style == self._style:
+            return  # its own change comes back as an event
+        self._style = style
+        self._body.setStyleSheet(style)
+        self.settings_button.setIcon(look.line_icon("settings"))
+        look.colour_links(self.terms_text, self.strip.text)
+        for module in self.modules:
+            module.restyle()
+        self._show_name()
 
-    def _chosen(self) -> None:
-        """Leave the server of the former choice."""
-        own = self._connection() != connections.DEFAULT
-        self.edit_button.setEnabled(own)
-        self.remove_button.setEnabled(own)
-        self.disconnect_server()
+    def _show_name(self) -> None:
+        """Show the mark and the name of the tool of the service shown, as its page."""
+        number = self.tabs.currentIndex()
+        height = self.fontMetrics().height() * 1.4
+        if not 0 <= number < len(self._shown):
+            self.name.setText("Goniec")
+            self.name.setStyleSheet("")
+            svg = (Path(__file__).parents[1] / "icon.svg").read_text("utf-8")
+            self._mark.setPixmap(look.pixmap(svg, height))
+            return
+        service, _ = self._shown[number]
+        kind = self._kinds[service.tool]
+        self.name.setText(service.name)
+        self.name.setStyleSheet(f"color: {kind.COLOURS[look.is_dark()]}")
+        self._mark.setPixmap(look.pixmap(kind.MARK.read_text("utf-8"), height))
 
-    def _add(self) -> None:
-        self._change(None)
+    # --- when it connects -----------------------------------------------------
 
-    def _edit(self) -> None:
-        self._change(self._connection())
+    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802
+        """Connect as the panel comes into sight for the first time."""
+        super().showEvent(event)
+        if self._connection is None:
+            QTimer.singleShot(0, self._connect_shown)
 
-    def _change(self, connection: connections.Connection | None) -> None:
-        former = connection.name if connection else ""
-        names = [each.name for each in connections.connections()]
-        taken = [name for name in names if name != former]
-        dialog = ConnectionDialog(taken, connection, self)
-        accepted = dialog.exec() == QDialog.DialogCode.Accepted
-        if accepted and dialog.connection is not None:
-            connections.save(dialog.connection, former)
-            self._list_connections(dialog.connection.name)
-        dialog.deleteLater()
+    def _connect_shown(self) -> None:
+        if self._connection is None and self.isVisible():
+            self.connect_server()
 
-    def _remove(self) -> None:
-        connections.remove(self._connection().name)
-        self._list_connections(connections.DEFAULT.name)
+    def settings_changed(self) -> None:
+        """Take the connection in use now; the one shown stays when it is the same."""
+        if self._connection not in (None, connections.current()):
+            self.disconnect_server()
+        if self.isVisible() and (self._network is None or self.has_failed()):
+            self.connect_server()
+
+    def has_failed(self) -> bool:
+        """Tell whether the panel says what is wrong in place of the server's data."""
+        return self.pages.currentWidget() is self.message_page
 
     # --- a server -------------------------------------------------------------
 
     def disconnect_server(self) -> None:
         """Close the modules and drop every request under way."""
         self._leave()
-        self._say(tr("Choose a server and connect."))
+        self._connection = None
+        self._say(tr("Not connected."), has_ways=True)
 
     def _leave(self) -> None:
         if self._network is not None:
@@ -190,27 +233,35 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self.strip.show_lines(Lines(), None)
         self.notice.hide()
 
-    def _say(self, text: str) -> None:
+    def _say(self, text: str, has_ways: bool = False) -> None:
+        """Say something in place of the data, with the ways out of it."""
         self.message.setText(text)
-        self.pages.setCurrentWidget(self.message)
+        self.message.setProperty("role", "notice" if has_ways else "")
+        self.message.style().unpolish(self.message)
+        self.message.style().polish(self.message)
+        self.ways.setVisible(has_ways)
+        self.pages.setCurrentWidget(self.message_page)
+        self._show_name()
 
     def connect_server(self) -> None:
-        """Ask the chosen server what it serves; nothing else before its regulamin."""
+        """Ask the server in use what it serves; nothing else before its regulamin."""
         self._leave()
-        connection = self._connection()
-        connections.choose(connection.name)
+        connection = self._connection = connections.current()
         self._say(tr("Connecting to {name}…", name=connection.name))
         self._network = Network(connection.address, connection.authcfg)
         self._network.get_kept(connection.address, self._described)
 
     def _described(self, answer: Answer) -> None:
         if answer.error:
-            self._say(tr("No connection: {why}", why=why(answer)))
+            assert self._connection is not None
+            name = self._connection.name
+            text = tr("No connection to {name}: {why}", name=name, why=why(answer))
+            self._say(text, has_ways=True)
             return
         try:
             server = read_server(answer.body, answer.url)
         except ServerError:
-            self._say(tr("This address is no server of a Nogat tool."))
+            self._say(tr("This address is no server of a Nogat tool."), has_ways=True)
             return
         if answer.kept_since is not None:
             self.notice.setText(not_answering(answer.kept_since))
@@ -221,7 +272,9 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
             if service.tool in self._kinds
         ]
         if not self._services:
-            self._say(tr("This server has no service that Goniec knows."))
+            self._say(
+                tr("This server has no service that Goniec knows."), has_ways=True
+            )
             return
         found = dict.fromkeys(each.terms for each, _ in self._services if each.terms)
         self._asked = [each for each in found if not connections.is_confirmed(each)]
@@ -241,10 +294,10 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
             link = tr("Terms of service, version {version}", version=version)
             parts.append(
                 f"<h3>{escape(service.name)}</h3>"
+                f'<p><a href="{escape(service.terms.url)}">{escape(link)}</a></p>'
                 + "".join(
                     f"<p>{linked(each)}</p>" for each in service.lines.attribution
                 )
-                + f'<p><a href="{escape(service.terms.url)}">{escape(link)}</a></p>'
             )
         return "".join(parts)
 
@@ -252,6 +305,13 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         for terms in self._asked:
             connections.confirm(terms)
         self._open()
+
+    def _decline(self) -> None:
+        self._leave()
+        self._say(
+            tr("The terms of service are not accepted, so Goniec shows no data."),
+            has_ways=True,
+        )
 
     def _open(self) -> None:
         """Open a tab for each service: its module, or why there is none."""
@@ -371,12 +431,11 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         if 0 <= number < len(self._shown):
             service, lines = self._shown[number]
             self.strip.show_lines(lines, service.terms)
+            self._show_name()
 
 
 def _notice(text: str) -> QLabel:
     """Return a page of a tab that only says something."""
-    notice = QLabel(text)
-    notice.setWordWrap(True)
-    notice.setTextFormat(Qt.TextFormat.PlainText)
+    notice = label(text)
     notice.setAlignment(Qt.AlignmentFlag.AlignTop)
     return notice

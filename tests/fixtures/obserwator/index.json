@@ -12,6 +12,16 @@
  },
  {
   "host": "obserwator.example.org",
+  "path": "/api/v1/datasets/providers?limit=1000",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "Cache-Control": "public, max-age=86400"
+  },
+  "file": "datasets-providers.json"
+ },
+ {
+  "host": "obserwator.example.org",
   "path": "/api/v1/variables/list",
   "status": 200,
   "headers": {

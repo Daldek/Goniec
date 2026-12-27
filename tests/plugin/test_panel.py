@@ -16,18 +16,20 @@ from qgis.core import (
     QgsAuthMethodConfig,
     QgsSettings,
 )
-from qgis.PyQt.QtCore import QCoreApplication, QTranslator
+from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator
 from qgis.PyQt.QtNetwork import QNetworkReply
+from qgis.PyQt.QtWidgets import QDialog
 from replay import Replay
 
 import goniec
+from goniec.obserwator.panel import ObserwatorModule
 from goniec.server import Lines, Terms
 from goniec.shell import connections
-from goniec.shell.connection_dialog import ConnectionDialog
 from goniec.shell.connections import DEFAULT, Connection
 from goniec.shell.dock import GoniecDock
 from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, Network
+from goniec.shell.options import PAGE, ConnectionDialog, OptionsPage
 from goniec.shell.strip import linked
 from goniec.shell.texts import CONTEXT
 
@@ -41,6 +43,8 @@ class Stub(Module):
 
     TOOL = "obserwator"
     MAJORS = ("1",)
+    MARK = ObserwatorModule.MARK
+    COLOURS = ObserwatorModule.COLOURS
     left = 0
 
     def __init__(self, context: Context) -> None:
@@ -60,9 +64,8 @@ def document(name: str = "front.json") -> dict[str, Any]:
 def dock(replay: Replay, window: Window) -> Iterator[GoniecDock]:
     """A panel that knows Obserwator, with a connection to the recorded front."""
     replay.put(FRONT, SERVER, json.dumps(document()), headers={"ETag": '"a"'})
-    connections.save(Connection("Front", replay.url(FRONT, SERVER)))
-    connections.choose("Front")
-    panel = GoniecDock(window, [Stub])
+    connections.keep([Connection("Front", replay.url(FRONT, SERVER))], "Front")
+    panel = GoniecDock(window, [Stub], lambda: window.showOptionsDialog(None, PAGE))
     yield panel
     panel.disconnect_server()
     panel.deleteLater()
@@ -78,7 +81,8 @@ def shows(panel: GoniecDock, page: Any) -> Callable[[], bool]:
 
 def says(panel: GoniecDock, text: str) -> Callable[[], bool]:
     return lambda: (
-        panel.pages.currentWidget() is panel.message and text in (panel.message.text())
+        panel.pages.currentWidget() is panel.message_page
+        and text in panel.message.text()
     )
 
 
@@ -88,16 +92,23 @@ def test_the_plugin_adds_its_panel_and_takes_all_of_it_back(window: Window) -> N
     plugin.initGui()
     (panel,) = window.docks
     assert panel.isHidden()  # it opens when a person asks, and asks no server
-    assert panel.choice.currentData() == DEFAULT
-    assert window.icons == window.menu == [plugin.action]
+    assert window.icons == [plugin.action]
+    assert window.menu == [plugin.action, plugin.settings_action]
     assert not plugin.action.icon().isNull()
+    (factory,) = window.options
+    assert isinstance(factory.createWidget(), OptionsPage)
+    plugin.settings_action.trigger()
+    panel.settings_button.click()
+    assert window.opened == [PAGE, PAGE]
     plugin.unload()
 
     assert (window.docks, window.icons, window.menu) == ([], [], [])
+    assert not window.options
 
 
 def test_the_default_connection_is_the_public_fronts_own_address() -> None:
     assert connections.connections() == [DEFAULT]
+    assert connections.current() == DEFAULT
     assert DEFAULT.address == "https://latarnik.example.org/api/v1/server"
 
 
@@ -139,7 +150,7 @@ def test_a_version_is_confirmed_once_and_a_new_one_again(
 
     dock.decline_button.click()
     settle()
-    assert shows(dock, dock.message)()
+    assert says(dock, "terms of service are not accepted")()
     assert not dock.modules
     assert not connections.is_confirmed(Terms(replay.url(SITE, "/terms.html"), "1.3"))
 
@@ -219,14 +230,16 @@ def test_a_service_goniec_does_not_know_gets_no_module(
     until(says(dock, "no service that Goniec knows"))
 
 
-def test_a_failure_is_told_in_the_servers_words(
-    dock: GoniecDock, replay: Replay
+def test_a_failure_is_told_in_the_servers_words_with_the_way_to_the_settings(
+    dock: GoniecDock, replay: Replay, window: Window
 ) -> None:
     problem = json.dumps({"status": 503, "detail": "Przerwa techniczna"})
     kind = {"Content-Type": "application/problem+json"}
     replay.put(FRONT, SERVER, problem, 503, kind)
     dock.connect_server()
     until(says(dock, "Przerwa techniczna"))
+    dock.way_button.click()
+    assert window.opened == [PAGE]
 
     replay.put(FRONT, SERVER, problem, 429, {**kind, "Retry-After": "17"})
     dock.connect_server()
@@ -245,11 +258,11 @@ def test_a_front_that_answers_502_is_down_also_when_qgis_has_its_answer(
     dock: GoniecDock, replay: Replay
 ) -> None:
     dock.connect_server()
-    until(lambda: not shows(dock, dock.message)())
+    until(lambda: not shows(dock, dock.message_page)())
     # Qt then gives the cached status, 200, with the error of the new one
     replay.put(FRONT, SERVER, "", 502)
     dock.connect_server()
-    until(lambda: not shows(dock, dock.message)())
+    until(lambda: not shows(dock, dock.message_page)())
 
     assert "does not answer" in dock.notice.text()
 
@@ -259,7 +272,7 @@ def test_the_panel_speaks_the_language_qgis_shows(window: Window) -> None:
     plugin = goniec.classFactory(window)
     try:
         plugin.initGui()
-        assert plugin.dock.connect_button.text() == "Połącz"
+        assert plugin.dock.confirm_button.text() == "Akceptuję regulamin"
         plugin.unload()
     finally:
         QgsApplication.setTranslation("")
@@ -319,6 +332,23 @@ def test_a_layers_own_request_tells_of_an_ignored_certificate_error(
     assert "Authorities" in layer.error
 
 
+def test_layers_are_made_one_at_a_time_beside_the_window(replay: Replay) -> None:
+    network = Network(replay.url(SITE))
+    made: list[Any] = []
+    for _ in range(3):
+        network.make_layer("Point?field=a:int", "memory", made.append)
+    assert not made
+    assert len(QgsApplication.taskManager().activeTasks()) == 1
+    until(lambda: len(made) == 3)
+    assert all(layer.isValid() for layer in made)
+    assert {layer.thread() for layer in made} == {network.thread()}
+
+    network.make_layer("Point?field=a:int", "memory", made.append)
+    network.close()
+    settle()
+    assert len(made) == 3
+
+
 def test_a_closed_connection_answers_no_request_of_a_layer(replay: Replay) -> None:
     replay.put(SITE, "/a", "{}")
     network = Network(replay.url(SITE))
@@ -347,7 +377,7 @@ def test_no_answer_of_a_server_left_behind_opens_anything(
     dock.disconnect_server()
     settle()
 
-    assert shows(dock, dock.message)()
+    assert shows(dock, dock.message_page)()
     assert not dock.modules
 
 
@@ -359,11 +389,31 @@ def test_the_module_leaves_with_its_connection(
     until(shows(dock, dock.tabs))
     left = Stub.left
 
-    dock.choice.setCurrentIndex(0)
+    page = OptionsPage(None, dock.settings_changed)
+    page.list.topLevelItem(0).setCheckState(0, Qt.CheckState.Checked)
+    page.apply()
 
+    assert connections.current() == DEFAULT
     assert Stub.left == left + 1
     assert not dock.tabs.count()
-    assert not dock.edit_button.isEnabled()  # the default connection stays as it is
+
+
+def test_the_panel_connects_by_itself_once_a_person_sees_it(
+    dock: GoniecDock, replay: Replay, window: Window
+) -> None:
+    window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+    dock.hide()
+    window.window.show()
+    settle()
+    assert not replay.asked()
+
+    dock.show()
+    until(shows(dock, dock.terms_page))
+    dock.hide()
+    dock.show()
+    settle()
+
+    assert paths(replay) == [(FRONT, SERVER)]
 
 
 def ask(network: Network, url: str) -> Answer:
@@ -441,20 +491,48 @@ def test_a_redirect_elsewhere_takes_no_authentication_along(replay: Replay) -> N
 
 
 def test_connections_are_kept_by_name_without_a_secret() -> None:
-    connections.save(Connection("b", "http://127.0.0.1:8001/api/v1/server"))
-    connections.save(Connection("A", "https://example.org/api/v1/server", "abc1234"))
-    connections.save(Connection("c", "https://example.org/api/v1/server"), "b")
+    own = [
+        Connection("b", "https://example.org/api/v1/server"),
+        Connection("A", "https://example.org/api/v1/server", "abc1234"),
+    ]
+    connections.keep(own, "b")
 
-    assert [each.name for each in connections.connections()] == ["Latarnik", "A", "c"]
+    assert [each.name for each in connections.connections()] == ["Latarnik", "A", "b"]
+    assert connections.current() == own[0]
     kept = QgsSettings().value("goniec/connections", type=str)
     assert json.loads(kept)[0] == {
         "name": "A",
         "address": "https://example.org/api/v1/server",
         "authcfg": "abc1234",
     }
-    connections.remove("A")
-    connections.remove("c")
+
+
+def test_the_settings_change_nothing_before_they_are_accepted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mine = Connection("Mine", "http://127.0.0.1:8001/api/v1/server")
+
+    def filled(form: ConnectionDialog) -> QDialog.DialogCode:
+        form.connection = mine
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(ConnectionDialog, "exec", filled)
+    changes: list[int] = []
+    page = OptionsPage(None, lambda: changes.append(1))
+    assert not page.edit_button.isEnabled()  # the public one stays as it is
+    assert not page.remove_button.isEnabled()
+
+    page.add_button.click()
     assert connections.connections() == [DEFAULT]
+    page.apply()
+    assert connections.current() == mine  # a new one is for use
+    assert changes == [1]
+
+    page = OptionsPage(None, lambda: None)
+    page.remove_button.click()
+    page.apply()
+    assert connections.connections() == [DEFAULT]
+    assert connections.current() == DEFAULT
 
 
 def test_the_form_takes_only_an_address_that_can_be_used(

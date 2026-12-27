@@ -17,7 +17,6 @@ from qgis.PyQt.QtWidgets import (
     QDateEdit,
     QFileDialog,
     QFormLayout,
-    QGroupBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -36,11 +35,13 @@ from goniec.obserwator.answers import (
     Station,
 )
 from goniec.obserwator.tables import fill, table
+from goniec.obserwator.words import variable_text
 from goniec.server import AnswerError, Lines
 from goniec.shell.modules import Context
 from goniec.shell.network import Answer, Latest, not_understood, why
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
+from goniec.shell.widgets import ElidedCheckBox, emptied, label
 
 PAGE = 1000
 _DIRECTORY = "goniec/directory"
@@ -72,8 +73,13 @@ def remark_text(remark: Remark) -> str:
     return f"{remark.variable}: {', '.join(words)}"
 
 
-class SeriesTab(QWidget):  # type: ignore[misc]
+class SeriesSection(QWidget):  # type: ignore[misc]
     """The series of the chosen station.
+
+    Attributes
+    ----------
+    files : QWidget
+        Its CSV and HEC's forms, which the module lays out in a section of their own.
 
     Parameters
     ----------
@@ -104,12 +110,10 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self.dataset.currentIndexChanged.connect(self._dataset_chosen)
         self.variables: dict[str, QCheckBox] = {}
         boxes = QWidget()
+        boxes.setProperty("role", "page")
         self._boxes = QVBoxLayout(boxes)
         self._boxes.setContentsMargins(0, 0, 0, 0)
         self._variables_area = scrolled(boxes)
-        self._variables_area.setHorizontalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAsNeeded
-        )
         self.start = QDateEdit()
         self.end = QDateEdit()
         for day in (self.start, self.end):
@@ -125,11 +129,10 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self.csv_button = QPushButton(tr("Save CSV…"))
         self.csv_button.clicked.connect(self._save_csv)
         buttons = QHBoxLayout()
-        for button in (self.show_button, self.copy_button, self.csv_button):
+        for button in (self.show_button, self.copy_button):
             buttons.addWidget(button)
-        self.status = QLabel()
-        self.status.setWordWrap(True)
-        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        buttons.addStretch()
+        self.status = label("", "muted")
         self.table: QTableWidget = table()
         self.table.setMinimumHeight(180)
         self.more_button = QPushButton(tr("Show more"))
@@ -156,20 +159,20 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self.dss_button = QPushButton(tr("Save HEC-DSS…"))
         self.dss_button.clicked.connect(self._save_dss)
         self.dss_button.setVisible("hec-dss" in capabilities)
-        self.hec_text = QLabel()
-        self.hec_text.setWordWrap(True)
-        self.hec_text.setTextFormat(Qt.TextFormat.PlainText)
+        self.hec_text = label("", "muted")
         self.hec_text.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
         )
         taking = QHBoxLayout()
         taking.addWidget(self.hec_button)
         taking.addWidget(self.dss_button)
-        self.hec = QGroupBox(tr("Water level and discharge for HEC"))
+        self.hec = QWidget()
         self._has_hec = "hec-table" in capabilities
         grows = QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
         form = QFormLayout(self.hec)
+        form.setContentsMargins(0, 0, 0, 0)
         form.setFieldGrowthPolicy(grows)
+        form.addRow(label(tr("Water level and discharge for HEC"), "strong"))
         form.addRow(tr("Program"), self.program)
         form.addRow(tr("Stage"), self.stage)
         form.addRow(tr("Time zone"), self.zone)
@@ -179,15 +182,28 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         choice = QFormLayout()
         choice.setFieldGrowthPolicy(grows)
         choice.addRow(tr("Data"), self.dataset)
-        choice.addRow(tr("Variables"), self._variables_area)
-        choice.addRow(tr("Days"), days)
+        choice.addRow(label(tr("Variables")))
+        choice.addRow(self._variables_area)
+        choice.addRow(label(tr("Days")))
+        choice.addRow(days)
+        self.files = QWidget()
+        self.chosen = label("", "muted")
+        self.csv_text = label("", "muted")
+        files = QVBoxLayout(self.files)
+        files.setContentsMargins(0, 0, 0, 0)
+        files.addWidget(self.chosen)
+        files.addWidget(self.csv_button, 0, Qt.AlignmentFlag.AlignLeft)
+        files.addWidget(self.csv_text)
+        files.addWidget(self.hec)
+        for edit in (self.start, self.end):
+            edit.dateChanged.connect(self._show_choice)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(choice)
         layout.addLayout(buttons)
         layout.addWidget(self.status)
         layout.addWidget(self.table, 1)
         layout.addWidget(self.more_button)
-        layout.addWidget(self.hec)
         self._clear()
 
     # --- the choice -----------------------------------------------------------
@@ -197,6 +213,7 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self._datasets = datasets
         for row in range(self.dataset.count()):
             self.dataset.setItemText(row, self._title(self.dataset.itemData(row)))
+        self._show_choice()
         self._show_hec()
 
     def set_definitions(self, definitions: Mapping[str, str]) -> None:
@@ -206,8 +223,8 @@ class SeriesTab(QWidget):  # type: ignore[misc]
             self._name_box(name, box)
 
     def _name_box(self, name: str, box: QCheckBox) -> None:
-        box.setText(answers.variable_text(name, self._definitions))
-        box.setToolTip(self._definitions.get(name, ""))
+        box.setText(variable_text(name, self._definitions))
+        box.setToolTip(self._definitions.get(name, name))
 
     def _title(self, key: str) -> str:
         if key == _HOURS:
@@ -249,9 +266,10 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         self._show_rows((), [], None)
         self.status.clear()
         self.hec_text.clear()
+        self.csv_text.clear()
+        self._show_choice()
         self._show_lines(Lines())
-        while self._boxes.count():
-            self._boxes.takeAt(0).widget().deleteLater()
+        emptied(self._boxes)
         self.variables = {}
         self._fit_variables()
         for button in (self.show_button, self.csv_button):
@@ -313,7 +331,7 @@ class SeriesTab(QWidget):  # type: ignore[misc]
     def _offer(self, variables: Sequence[str], days: tuple[str, str] | None) -> None:
         """Offer the variables and the days of the chosen series."""
         for name in variables:
-            box = QCheckBox()
+            box = ElidedCheckBox()
             self._name_box(name, box)
             box.setChecked(True)
             self.variables[name] = box
@@ -324,15 +342,23 @@ class SeriesTab(QWidget):  # type: ignore[misc]
                 edit.setDate(QDate.fromString(day, _DAY))
         for button in (self.show_button, self.csv_button):
             button.setEnabled(True)
+        self._show_choice()
         self._show_hec()
+
+    def _show_choice(self) -> None:
+        """Say in the section of the files what they are to hold."""
+        if not self.variables:
+            self.chosen.setText(tr("Choose the data above."))
+            return
+        days = [edit.date().toString(_DAY) for edit in (self.start, self.end)]
+        self.chosen.setText(" · ".join((self.dataset.currentText(), " – ".join(days))))
 
     def _fit_variables(self) -> None:
         """Show up to `_VARIABLES` lines; a synoptic station has some forty."""
         lines = [box.sizeHint().height() for box in self.variables.values()]
         shown = lines[:_VARIABLES]
         spaces = self._boxes.spacing() * len(shown)
-        bar = self._variables_area.horizontalScrollBar().sizeHint().height()
-        self._variables_area.setFixedHeight(sum(shown) + spaces + bar)
+        self._variables_area.setFixedHeight(sum(shown) + spaces)
 
     def _options(self) -> dict[str, object] | None:
         """Return the options of the commands; None, and why, without a variable."""
@@ -411,6 +437,7 @@ class SeriesTab(QWidget):  # type: ignore[misc]
     ) -> None:
         """Show rows, the last cell of each its remarks."""
         self._header, self._rows, self._cursor = header, rows, cursor
+        self.table.setVisible(bool(rows))
         fill(self.table, *self._table())
         self.copy_button.setEnabled(bool(rows))
         self.more_button.setVisible(cursor is not None)
@@ -432,7 +459,7 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         if options is None:
             return
         url = answers.query(self._base, "series export", **options, format="csv")
-        self._taking.get(url, lambda answer: self._save(answer, self.status))
+        self._taking.get(url, lambda answer: self._save(answer, self.csv_text))
 
     def _hec_url(self, form: str) -> str | None:
         options = self._options()

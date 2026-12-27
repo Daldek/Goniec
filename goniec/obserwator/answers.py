@@ -11,6 +11,7 @@ import re
 import unicodedata
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from functools import cached_property
 from math import cos, hypot, radians
 from typing import Any
@@ -123,11 +124,31 @@ class Station:
         """The river or lake; empty without one."""
         return self.properties.get("river") or ""
 
-    @property
+    @cached_property
     def datasets(self) -> tuple[str, ...]:
         """The keys of the series that hold it."""
         held = self.properties.get("datasets") or ""
         return tuple(key for key in held.split(";") if key)
+
+    @property
+    def is_active(self) -> bool:
+        """Whether it is in operation, as its provider says; True where it does not."""
+        return self.properties.get("active") is not False
+
+    @property
+    def years(self) -> str:
+        """The years of its data, ``1950–2025``; empty without any."""
+        first = self.properties.get("first_year")
+        last = self.properties.get("last_year")
+        if first is None:
+            return ""
+        return f"{first}–{last}" if last not in (None, first) else str(first)
+
+    @property
+    def has_data(self) -> bool:
+        """Whether the server holds data of it, or only its entry in the catalog."""
+        names = ("first_year", "datasets", "profiles")
+        return any(self.properties.get(name) for name in names)
 
     @cached_property
     def words(self) -> str:
@@ -238,12 +259,13 @@ def nearest(
 
 # --- the commands -------------------------------------------------------------
 
-_UNITS = {"m3/s": "m³/s", "degC": "°C", "J/cm2": "J/cm²", "deg": "°"}
+UNITS = {"m3/s": "m³/s", "degC": "°C", "J/cm2": "J/cm²", "deg": "°"}
+"""Units of the server that a person writes in another way."""
 
 
 def unit_text(unit: str) -> str:
     """Return a unit of the server as a person writes it: ``m³/s`` for ``m3/s``."""
-    return _UNITS.get(unit, unit)
+    return UNITS.get(unit, unit)
 
 
 def time_text(time: str) -> str:
@@ -251,10 +273,10 @@ def time_text(time: str) -> str:
     return re.sub(r"(?<=\d)T(\d\d:\d\d)(?::00)?(:\d\d)?Z$", r" \1\2", time)
 
 
-def variable_text(name: str, definitions: Mapping[str, str]) -> str:
-    """Return a variable with the first words of its definition, if it has one."""
+def variable_words(name: str, definitions: Mapping[str, str]) -> str:
+    """Return the first words of a variable's definition; its name without one."""
     words = re.split(r"[:(]", definitions.get(name, ""), maxsplit=1)[0].strip()
-    return f"{name} – {words}" if words else name
+    return words or name
 
 
 def query(base: str, command: str, **options: object) -> str:
@@ -271,6 +293,10 @@ def query(base: str, command: str, **options: object) -> str:
     return f"{address}?{urlencode(given)}" if given else address
 
 
+CURRENT = timedelta(hours=26)
+"""The age up to which a reading is a current one, as Obserwator's page has it."""
+
+
 @dataclass(frozen=True)
 class Reading:
     """The latest value of a variable at a station."""
@@ -280,6 +306,17 @@ class Reading:
     unit: str
     time: str
     tier: str
+    period: str | None = None
+
+    def days_old(self, now: datetime) -> int | None:
+        """Return for how many days it is no current value any more; None while it is.
+
+        Obserwator's page strikes an operational value of more than 26 hours through.
+        """
+        if self.tier != "operational" or "T" not in self.time:
+            return None
+        age = now - datetime.fromisoformat(self.time.replace("Z", "+00:00"))
+        return max(1, age.days) if age > CURRENT else None
 
 
 @dataclass(frozen=True)
@@ -301,10 +338,63 @@ def read_current(body: bytes) -> Current:
                 row["unit"] or "",
                 row["time"],
                 row["tier"],
+                row.get("period"),
             )
             for row in _result(document)["rows"]
         )
         return Current(rows, lines_of(document))
+
+    return reading(read, body)
+
+
+def read_water_states(body: bytes) -> tuple[dict[str, str], str | None]:
+    """Read a page of ``current hydro-states``: the state by station, the next cursor.
+
+    The command gives the states of IMGW-PIB's stations.
+    """
+
+    def read(document: Any) -> tuple[dict[str, str], str | None]:
+        states = {
+            each["station_code"]: each["water_state"]
+            for each in _result(document)
+            if each["water_state"]
+        }
+        return states, (document.get("page") or {}).get("next_cursor")
+
+    return reading(read, body)
+
+
+@dataclass(frozen=True)
+class Provider:
+    """A provider of the registry.
+
+    Attributes
+    ----------
+    name : str
+        Its short name, as it writes it.
+    country : str
+        Its country (ISO 3166-1 alpha-2); empty for one of no single country.
+    """
+
+    name: str
+    country: str
+
+
+_NO_COUNTRY = ("EU", "XX")
+"""What stands for a country at a provider of no single one."""
+
+
+def read_providers(body: bytes) -> dict[str, Provider]:
+    """Read ``datasets providers``: the providers by their identifiers."""
+
+    def read(document: Any) -> dict[str, Provider]:
+        return {
+            each["id"]: Provider(
+                each["short_name"],
+                "" if each["country"] in _NO_COUNTRY else each["country"],
+            )
+            for each in _result(document)
+        }
 
     return reading(read, body)
 

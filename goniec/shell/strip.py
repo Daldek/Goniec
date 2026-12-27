@@ -12,7 +12,6 @@ from qgis.PyQt.QtWidgets import (
     QDialogButtonBox,
     QHBoxLayout,
     QLabel,
-    QPushButton,
     QTextBrowser,
     QVBoxLayout,
     QWidget,
@@ -21,6 +20,7 @@ from qgis.PyQt.QtWidgets import (
 from goniec.server import Lines, Terms
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
+from goniec.shell.widgets import button
 
 _LINES = 3
 """The height of the strip; more of its text scrolls."""
@@ -49,10 +49,9 @@ class LinesStrip(QWidget):  # type: ignore[misc]
         self.text.setWordWrap(True)
         self.text.setTextFormat(Qt.TextFormat.RichText)
         self.text.setOpenExternalLinks(True)
-        self.sources = QPushButton(tr("Sources and terms"))
-        self.sources.clicked.connect(self._show_sources)
-        self.regulamin = QPushButton(tr("Terms of service"))
-        self.regulamin.clicked.connect(self._open_terms)
+        self.text.setProperty("role", "small")
+        self.sources = button(tr("Sources and terms"), "link", self._show_sources)
+        self.regulamin = button(tr("Terms of service"), "link", self._open_terms)
         buttons = QHBoxLayout()
         buttons.addWidget(self.sources)
         buttons.addWidget(self.regulamin)
@@ -70,6 +69,7 @@ class LinesStrip(QWidget):  # type: ignore[misc]
         """Show the lines of what the panel shows and the regulamin of its server."""
         self._lines = lines
         self._terms = terms
+        self.setVisible(terms is not None or bool(lines.attribution))
         self.text.setText("<br>".join(linked(line) for line in lines.attribution))
         self.sources.setEnabled(bool(lines.attribution or lines.terms_notice))
         self.regulamin.setEnabled(terms is not None)

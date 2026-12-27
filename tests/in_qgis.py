@@ -24,7 +24,7 @@ from qgis.PyQt.QtGui import QColor, QImage
 from qgis.PyQt.QtWidgets import QMainWindow
 from replay import Replay
 
-from goniec.shell.layer_list import LayerList
+from goniec.obserwator.layer_list import LayerList
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -64,12 +64,11 @@ def settle(seconds: float = 0.3) -> None:
     until(lambda: time.monotonic() > end)
 
 
-def tick(layers: LayerList, collections: Collection[str]) -> None:
-    """Tick the collections with these ids and add them to the map, as clicks do."""
-    for row in range(layers.list.count()):
-        item = layers.list.item(row)
-        if item.data(Qt.ItemDataRole.UserRole).id in collections:
-            item.setCheckState(Qt.CheckState.Checked)
+def tick(layers: LayerList, keys: Collection[str]) -> None:
+    """Tick the layers with these keys and add them to the map, as clicks do."""
+    for item in layers.items():
+        if item.data(0, Qt.ItemDataRole.UserRole).key in keys:
+            item.setCheckState(0, Qt.CheckState.Checked)
     layers.add_button.click()
 
 
@@ -109,6 +108,8 @@ class Window:
         self.icons: list[Any] = []
         self.menu: list[Any] = []
         self.docks: list[Any] = []
+        self.options: list[Any] = []
+        self.opened: list[str] = []
 
     def mainWindow(self) -> QMainWindow:  # noqa: N802
         return self.window
@@ -136,6 +137,15 @@ class Window:
     def removePluginWebMenu(self, name: str, action: Any) -> None:  # noqa: N802
         self.menu.remove(action)
 
+    def registerOptionsWidgetFactory(self, factory: Any) -> None:  # noqa: N802
+        self.options.append(factory)
+
+    def unregisterOptionsWidgetFactory(self, factory: Any) -> None:  # noqa: N802
+        self.options.remove(factory)
+
+    def showOptionsDialog(self, parent: Any, page: str) -> None:  # noqa: N802
+        self.opened.append(page)
+
 
 @pytest.fixture
 def window() -> Window:
@@ -145,6 +155,7 @@ def window() -> Window:
 @pytest.fixture
 def replay(tmp_path: Path) -> Iterator[Replay]:
     """A front's own address and two tools' sites, each answering what is put."""
+    # the recorded landing page names the other tool behind the front too
     hosts = ["latarnik.example.org", "obserwator.example.org", "hydrograf.example.org"]
     servers = Replay(tmp_path, hosts)
     yield servers

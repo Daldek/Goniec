@@ -2,8 +2,10 @@
 
 ## Connections
 
-The panel lists „Latarnik”, the public server of the Nogat tools, and the connections you
-add. Choose one and click „Connect”. „Add…” takes:
+The panel connects to „Latarnik”, the public server of the Nogat tools, as soon as you open
+it: there is nothing to set. For a server of your own open „Settings → Options → Goniec”,
+also by the cogwheel in the panel or „Web → Goniec → Settings…”. The connection you mark
+there is the one in use, a new one at once. „Add…” takes:
 
 | Field | Value |
 |---|---|
@@ -27,45 +29,51 @@ QGIS makes it before it adds the layer, and says why when it fails.
 ## The terms of service
 
 A server open to others names its terms of service. Goniec shows them with the sources of
-the data before it asks for any data, and again when their version changes. A tool's own
+the data before it asks for any data, and again when their version changes. Without your
+consent it shows none. A tool's own
 server, such as one on your computer, has none.
 
 ## What the panel shows
 
-The panel has a tab for each service of the server that Goniec knows. Instead of the tab's
-content it says when a service is unavailable, or speaks a version of its API that Goniec
-does not know. A server that has just started reads its data first: the tab says so, and
-Goniec opens it by itself once the stations and the series are there.
+The panel shows the service Obserwator of the server, with the look of its page in the
+browser and in QGIS's light or dark theme. Instead of its content it says when the service
+is unavailable, or speaks a version of its API that Goniec does not know. When there is no
+connection it says why, with a button to the settings. A server that has just started reads
+its data first: the panel says so, and Goniec opens it by itself once the stations and the
+series are there.
 
 The strip at the bottom names the sources of what you see. „Sources and terms” shows them
 with the terms of the providers; „Terms of service” opens those of the server.
 
-## Obserwator
+## Stations
 
-### Stations
+The list holds the stations of every provider the server serves, those with measurements
+first. Search by name, river or code, without regard to case and diacritics. The filters
+leave the kinds you tick, the countries' kinds you press (the number is that of stations
+with series) and, unless you untick it, only the stations in operation. „Pick on the map”
+chooses the station nearest to your next click on the map; it needs a map: on QGIS's start
+page add a layer or open a project first.
 
-The list holds the stations of every provider the server serves. Search by name, river or
-code, without regard to case and diacritics, or click „Pick on the map” and then the map.
-„Show on the map” centres the map on the chosen station. Both need a map: on QGIS's start
-page add a layer or open a project first. The line above the tabs names the station they
-show, also when a new search leaves it out of the list.
+A station opens as a card; „Stations” leads back to the list and „Show on the map” centres
+the map on it. Its sections fold:
 
-| Tab | Shows |
+| Section | Shows |
 |---|---|
-| Station | what the provider's catalog says of the station, in words; the datum of the gauge zero in the provider's name of it or with its EPSG code |
-| Now | the latest values with their units and times in UTC; „operational data, unverified” unless the provider verified them |
-| Series | the station's series: choose the data, the variables and the days, then „Show” |
+| Information on the station | what the provider's catalog says of the station, in words; the datum of the gauge zero in the provider's name of it or with its EPSG code |
+| Current measurements | with „Live” on: the latest values with their units and times in UTC; „operational data, unverified” unless the provider verified them |
+| Measurement data | the station's series: choose the data, the variables and the days, then „Show” |
+| Download | the chosen series as files and for HEC-RAS and HEC-HMS |
 
-A tab is absent when the server does not serve its data. Properties that are keys of the
-server or a provider's own groups of data are not in „Station”: the station's map layer has
+A section is absent when the server does not serve its data. Properties that are keys of the
+server or a provider's own groups of data are not in the card: the station's map layer has
 all of them, in its attribute table. ČHMÚ's flood degrees are its own for the gauge:
 1 vigilance, 2 readiness, 3 danger.
 
 A variable stands with its first words of explanation, such as „H – Water level”; point at
-one in „Series” to read the whole. With many variables the list scrolls: untick those you
+one in „Measurement data” to read the whole. With many variables the list scrolls: untick those you
 do not need.
 
-„Series” opens on the year of the station's newest value. The line above the table says when
+„Measurement data” opens on the year of the station's newest value. The line above the table says when
 the values are unverified, or the output of a model and not observations. The column
 „Remarks” is there when a value shown needs one:
 
@@ -78,13 +86,14 @@ the values are unverified, or the output of a model and not observations. The co
 „Copy” takes the column along. The CSV has every flag and code of the server.
 
 „Hourly values” stands among the data of a hydrological station whose hours the server
-serves, and opens on the last week of those it has stored; the hours after them are in „Now”.
+serves, and opens on the last week of those it has stored; the hours after them are in
+„Current measurements”.
 Their times and the days you choose are in UTC: an hour behind the clock in Poland and
 Czechia in winter, two in summer.
 
 When the server does not answer, the panel shows what it served last and says when.
 
-### Taking values with you
+## Taking values with you
 
 - „Copy” puts the rows shown on the clipboard, separated by tabs, with a decimal point.
 - „Save CSV…” saves the server's own file of the chosen days, sources and terms included.
@@ -99,42 +108,47 @@ When the server does not answer, the panel shows what it served last and says wh
 The clipboard holds the values only: name their sources, which the strip shows, where you
 use them.
 
-### Map layers
+## Map layers
 
-„Layers” lists the stations and the latest readings of each provider. Tick what you want and
-click „Add to the map”. A layer added from it is QGIS's own layer of an „OGC API – Features”:
-a project with it opens without Goniec too. Its sources and terms are in the layer's
-properties, under „Metadata”. A layer of latest readings reads its data again every
-10 minutes.
+„Layers” lists the stations by country and kind. Tick what you want and click „Add to the
+map”. The layers go into the group „Obserwator” of your project, in a group of their country.
+Move, rename and order them as you like: Goniec finds its groups again and adds no layer
+twice.
+
+A layer has the symbols of Obserwator's map: a triangle is a hydrological station, a circle a
+meteorological, a diamond a hydrogeological and a square an oceanographic one; a hollow
+symbol is a station the server has no measurements of, a pale one is closed. From afar the
+stations are dots, from about 1:1 500 000 symbols, and from 1:200 000 they have their names.
+„Show Map Tips” of QGIS tells the station's name, river, provider and years at the pointer.
+
+The layer is QGIS's own layer of an „OGC API – Features”, with its style in the project: a
+project with it opens without Goniec too, looks the same, and asks the server for the
+stations. Change the style as you like; Goniec never sets it again. Its sources and terms are
+in the layer's properties, under „Metadata”: name them where you show or publish the map.
 
 QGIS sends a layer's authentication to every address the server's OGC API names. When one of
 them is not the connection's own, as on a private front whose tools have sites of their own,
 Goniec adds no such layer and names the address: add a connection to it.
 
-## Hydrograf
+## Live
 
-The tab lists the map layers the server serves. Click one to read what it shows and its
-sources; tick those you want and click „Add to the map”.
+„Live” is off in a new project: Goniec then asks for no current measurement. Tick it and the
+card of a station has its latest values, and the project gets layers of the current
+measurements: in the countries that have layers of Goniec, or in all where there are none.
+The project remembers the choice.
 
-| Layer | Shows |
-|---|---|
-| Storm sewers | the pipes and nodes of a network the server's operator loaded, where he offers it: ask him for the terms of its owner |
-| Streams from 1 ha, 10 ha, 1 km², 10 km² | the flow lines computed from the terrain model, from the place where they drain at least that area; the more a line drains, the wider it is |
-| Land cover | the classes of BDOT10k, half transparent; the tab lists their colours, since QGIS has no legend of such a layer |
-| Terrain | the heights of the terrain model in colours with hill shading, half transparent: an image, without the heights as numbers |
+- A symbol is full for a value of the last 2 hours, hollow for one of the last 26 hours and
+  pale violet without a current one. Meteorological stations have the colours of the
+  precipitation of the last 10 minutes.
+- The time of a value stands beside it, on the map and in the map tip, and an old one is
+  marked as not current.
+- QGIS reads a layer again every 10 minutes while it is drawn; a hidden one costs nothing.
+  „Refresh” in the card reads the station's values again.
+- Turn „Live” off and these layers leave the project. One whose style you changed stays, and
+  is not read again.
 
-The streams are computed, not surveyed: a line may be dry, or a ditch. For a wide view take
-those from 1 km² or 10 km²: the finer ones run together there.
-
-Layers added together come in the list's order, the first on top. A layer is QGIS's own, of
-vector tiles or, for the terrain, of images, in the colours of Hydrograf's map: change its
-style as you like, and a project with it opens without Goniec too. „Identify features”
-shows the properties of a line or an area. The sources and terms are in the layer's
-properties, under „Metadata”; name them where you show or publish the map.
-
-A layer covers the area the server has data of, and „Zoom to layer” leads there. QGIS does
-not keep that area in a project: opened again, „Zoom to layer” shows the whole world, where
-the layer is not drawn. Its tiles begin at a scale of some 1:2 000 000: zoom in to see them.
+A project saved with live layers keeps no values: opened without the network, those layers
+are empty.
 
 ## Requests
 
@@ -145,4 +159,4 @@ with its `ETag`. Answers come in Polish when QGIS is in Polish, else in English.
 ## Tested with
 
 QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested. Obserwator 3.13.0 to 3.15.0,
-whose new names of fields Goniec reads beside the old ones, and Hydrograf 0.15.0.
+whose new names of fields Goniec reads beside the old ones.
