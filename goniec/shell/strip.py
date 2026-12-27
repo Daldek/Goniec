@@ -21,6 +21,7 @@ from goniec.server import Lines, Terms
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
 from goniec.shell.widgets import button
+from goniec.sources import Shared, grouped
 
 _LINES = 3
 """The height of the strip; more of its text scrolls."""
@@ -38,8 +39,24 @@ def linked(line: str) -> str:
     return html + escape(line[end:])
 
 
+def _short(line: str | Shared) -> str:
+    """Return a line of the strip as HTML: a licence and its sources, else as it is."""
+    if isinstance(line, str):
+        return linked(line)
+
+    def link(text: str, address: str | None) -> str:
+        shown = escape(text)
+        return f'<a href="{escape(address)}">{shown}</a>' if address else shown
+
+    licence = link(line.licence, line.address)
+    names = ", ".join(link(name, address) for name, address in line.sources)
+    if len(line.sources) == 1:
+        return tr("Source: {name}, {licence}", name=names, licence=licence)
+    return tr("Sources under {licence}: {names}", licence=licence, names=names)
+
+
 class LinesStrip(QWidget):  # type: ignore[misc]
-    """The attribution lines, with buttons to the full lines and to the regulamin."""
+    """The attribution, with buttons to the full lines and to the regulamin."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -70,7 +87,7 @@ class LinesStrip(QWidget):  # type: ignore[misc]
         self._lines = lines
         self._terms = terms
         self.setVisible(terms is not None or bool(lines.attribution))
-        self.text.setText("<br>".join(linked(line) for line in lines.attribution))
+        self.text.setText("<br>".join(map(_short, grouped(lines.attribution))))
         self.sources.setEnabled(bool(lines.attribution or lines.terms_notice))
         self.regulamin.setEnabled(terms is not None)
 

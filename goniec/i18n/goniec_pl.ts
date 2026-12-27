@@ -708,12 +708,20 @@
             <translation>Źródło położenia</translation>
         </message>
         <message>
+            <source>Source: {name}, {licence}</source>
+            <translation>Źródło: {name}, {licence}</translation>
+        </message>
+        <message>
             <source>Sources</source>
             <translation>Źródła</translation>
         </message>
         <message>
             <source>Sources and terms</source>
             <translation>Źródła i warunki</translation>
+        </message>
+        <message>
+            <source>Sources under {licence}: {names}</source>
+            <translation>Źródła na licencji {licence}: {names}</translation>
         </message>
         <message>
             <source>Stage</source>

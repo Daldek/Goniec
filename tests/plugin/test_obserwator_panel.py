@@ -352,7 +352,10 @@ def test_live_shows_the_latest_values_with_their_times(
     assert current.text.text() == "operational data, unverified"
     (read,) = asked(replay, "/api/v1/current/read")
     assert read.host == SITE
-    assert "ČHMÚ" in dock.strip.text.text()
+    strip = dock.strip.text.text()
+    assert strip.count("creativecommons.org") == 1  # the licence once, linked
+    assert ">ČHMÚ</a>" in strip
+    assert "Český hydrometeorologický ústav" in dock.strip.sources_html()
 
     module.live.setChecked(False)
     before = len(replay.asked())
