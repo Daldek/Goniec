@@ -29,19 +29,22 @@ from goniec.obserwator import answers
 from goniec.obserwator.answers import (
     Card,
     Dataset,
+    Hec,
     Hours,
     Remark,
     Selection,
     Station,
 )
+from goniec.obserwator.fields import FieldsDialog
 from goniec.obserwator.tables import fill, table
-from goniec.obserwator.words import variable_text
+from goniec.obserwator.words import datum_text, variable_text
 from goniec.server import AnswerError, Lines
+from goniec.shell import look
 from goniec.shell.modules import Context
 from goniec.shell.network import Answer, Latest, not_understood, why
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
-from goniec.shell.widgets import ElidedCheckBox, emptied, label
+from goniec.shell.widgets import ElidedCheckBox, button, emptied, label
 
 PAGE = 1000
 _DIRECTORY = "goniec/directory"
@@ -51,12 +54,70 @@ _HEC = ("H", "Q")
 _VARIABLES = 6
 """The most variables shown at once; the others scroll."""
 _HOURS = "hours"
+_COLUMNS = "series columns"
 """The choice of a station's hours in place of a dataset, which the server names."""
 
 
 def unverified_text() -> str:
     """Return the words of values that are not verified (Nogat DEV-20.8)."""
     return tr("operational data, unverified")
+
+
+def program_texts(program: str) -> tuple[str, tuple[str, ...]]:
+    """Return what the form of a program is in a sentence, and the rest of it."""
+    if program == "ras":
+        return (
+            tr("A table of water level, discharge or both side by side."),
+            (
+                tr(
+                    "Gaps: none are allowed, choose days without them. Only the water "
+                    "level may end before the discharge."
+                ),
+                tr("A day's value has the hour 2400 of the same day."),
+                tr(
+                    "Where: Unsteady Flow Data → Stage/Flow Hydrograph (one of them "
+                    "alone: Stage Hydrograph or Flow Hydrograph) → Enter Table. Set "
+                    "the interval and the start (Fixed Start Time) given after "
+                    "copying, click the first cell and paste."
+                ),
+            ),
+        )
+    return (
+        tr("A table of one column: water level or discharge."),
+        (
+            tr("Gaps: an empty line for each."),
+            tr("A day's value has the hour 00:00 of the next day."),
+            tr(
+                "Where: Time-Series Data Manager → Discharge Gages or Stage Gages, "
+                "Manual Entry. Set the unit, the interval and the time window given "
+                "after copying, then click the first cell in the tab Table and paste."
+            ),
+        ),
+    )
+
+
+def hec_columns(hec: Hec) -> list[str]:
+    """Return the columns of a table with their units and the stage's height system."""
+    if hec.stage == "elevation":
+        datum = datum_text({"gauge_zero_datum": hec.datum})
+        stage = tr("STAGE [m a.s.l., {datum}]", datum=datum)
+    else:
+        stage = tr("STAGE [m above the gauge zero]")
+    return [stage if each == "STAGE [m]" else each for each in hec.columns]
+
+
+def stage_text(hec: Hec) -> str:
+    """Return what to know of the stage of a copied table."""
+    if hec.stage != "elevation":
+        return tr(
+            "The programs take a water level as an elevation: these metres above the "
+            "gauge zero are none."
+        )
+    return tr(
+        "The elevation has the gauge zero {zero} m a.s.l. If the zero was changed in "
+        "the past, older values are off by the difference.",
+        zero=answers.shown(hec.zero),
+    )
 
 
 def remark_text(remark: Remark) -> str:
@@ -132,8 +193,8 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         self.csv_button = QPushButton(tr("Save CSV…"))
         self.csv_button.clicked.connect(self._save_csv)
         buttons = QHBoxLayout()
-        for button in (self.show_button, self.copy_button):
-            buttons.addWidget(button)
+        for each in (self.show_button, self.copy_button):
+            buttons.addWidget(each)
         buttons.addStretch()
         self.status = label("", "muted")
         self.table: QTableWidget = table()
@@ -144,10 +205,15 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         self.program = QComboBox()
         self.program.addItem("HEC-RAS", "ras")
         self.program.addItem("HEC-HMS", "hms")
+        self.program.currentIndexChanged.connect(self._show_program)
+        self.program_text = label("", "small")
+        self.info_button = button("", "link", self._turn_info)
+        self.info_button.setCheckable(True)
+        self.info_button.setToolTip(tr("More on this form"))
+        self.info_text = label("", "small")
+        self.info_text.hide()
         self.stage = QComboBox()
-        self.stage.addItem(tr("as the server chooses"), None)
-        self.stage.addItem(tr("elevation"), "elevation")
-        self.stage.addItem(tr("above the gauge zero"), "gauge")
+        self.zero_text = label("", "small")
         self.zone = QComboBox()
         self.zone.addItem("UTC", "UTC")
         self.zone.addItem(tr("UTC+01:00, no summer time"), "UTC+01:00")
@@ -161,7 +227,13 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         self.hec_button.clicked.connect(self._copy_hec)
         self.dss_button = QPushButton(tr("Save HEC-DSS…"))
         self.dss_button.clicked.connect(self._save_dss)
-        self.dss_button.setVisible("hec-dss" in capabilities)
+        self._has_dss = "hec-dss" in capabilities
+        self.dss_button.setVisible(self._has_dss)
+        self.csv_fields = button(tr("What the fields are"), "link", self._describe_csv)
+        self.dss_fields = button(tr("What the fields are"), "link", self._describe_dss)
+        for each in (self.csv_fields, self.dss_fields):
+            each.hide()
+        context.network.get(answers.query(self._base, "commands list"), self._listed)
         self.hec_text = label("", "muted")
         self.hec_text.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
@@ -176,10 +248,17 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         form.setContentsMargins(0, 0, 0, 0)
         form.setFieldGrowthPolicy(grows)
         form.addRow(label(tr("Water level and discharge for HEC"), "strong"))
-        form.addRow(tr("Program"), self.program)
+        program = QHBoxLayout()
+        program.addWidget(self.program, 1)
+        program.addWidget(self.info_button)
+        form.addRow(tr("Program"), program)
+        form.addRow(self.program_text)
+        form.addRow(self.info_text)
         form.addRow(tr("Stage"), self.stage)
+        form.addRow(self.zero_text)
         form.addRow(tr("Time zone"), self.zone)
         form.addRow(taking)
+        form.addRow(self.dss_fields)
         form.addRow(self.hec_text)
 
         choice = QFormLayout()
@@ -195,7 +274,11 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         files = QVBoxLayout(self.files)
         files.setContentsMargins(0, 0, 0, 0)
         files.addWidget(self.chosen)
-        files.addWidget(self.csv_button, 0, Qt.AlignmentFlag.AlignLeft)
+        saving = QHBoxLayout()
+        saving.addWidget(self.csv_button)
+        saving.addWidget(self.csv_fields)
+        saving.addStretch()
+        files.addLayout(saving)
         files.addWidget(self.csv_text)
         files.addWidget(self.hec)
         for edit in (self.start, self.end):
@@ -207,7 +290,21 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         layout.addWidget(self.status)
         layout.addWidget(self.table, 1)
         layout.addWidget(self.more_button)
+        self._show_program()
+        self.restyle()
         self._clear()
+
+    def restyle(self) -> None:
+        """Draw the icon in the colour of the theme."""
+        self.info_button.setIcon(look.line_icon("info"))
+
+    def _show_program(self) -> None:
+        short, more = program_texts(self.program.currentData())
+        self.program_text.setText(short)
+        self.info_text.setText("\n".join(more))
+
+    def _turn_info(self) -> None:
+        self.info_text.setVisible(self.info_button.isChecked())
 
     # --- the choice -----------------------------------------------------------
 
@@ -237,11 +334,31 @@ class SeriesSection(QWidget):  # type: ignore[misc]
     def set_station(self, station: Station) -> None:
         """Ask what series there are of a station; its first one is then chosen."""
         self._station = station
+        self._offer_stages(station)
         self._offer_datasets(())
         self._clear()
         self.status.setText(tr("Reading…"))
         url = answers.query(self._base, "stations read", station=station.code)
         self._asking.get(url, self._carded)
+
+    def _offer_stages(self, station: Station) -> None:
+        """Offer an elevation where the gauge has a zero, and choose it there."""
+        zero = station.properties.get("gauge_zero_m")
+        datum = datum_text(station.properties)
+        self.stage.clear()
+        if zero is None:
+            self.stage.addItem(tr("elevation"), "elevation")
+            self.stage.model().item(0).setEnabled(False)
+            text = tr("No elevation: the source gives no gauge zero.")
+        else:
+            self.stage.addItem(
+                tr("elevation [m a.s.l., {datum}]", datum=datum), "elevation"
+            )
+            shown = answers.shown(zero)
+            text = tr("Gauge zero: {zero} m a.s.l., {datum}", zero=shown, datum=datum)
+        self.stage.addItem(tr("above the gauge zero [m]"), "gauge")
+        self.stage.setCurrentIndex(1 if zero is None else 0)
+        self.zero_text.setText(text)
 
     def _offer_datasets(self, keys: Sequence[str]) -> None:
         self.dataset.blockSignals(True)
@@ -275,8 +392,8 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         emptied(self._boxes)
         self.variables = {}
         self._fit_variables()
-        for button in (self.show_button, self.csv_button):
-            button.setEnabled(False)
+        for each in (self.show_button, self.csv_button):
+            each.setEnabled(False)
         self._show_hec()
 
     def _show_hec(self) -> None:
@@ -295,7 +412,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
             return
         key = self.dataset.currentData()
         if key is None:
-            self.status.setText(tr("The server has no series of this station."))
+            self.status.setText(tr("No series of this station."))
             return
         if key == _HOURS:
             today = QDate.currentDate().toString(_DAY)
@@ -325,7 +442,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         if hours is None:
             return
         if hours.last_day is None:
-            self.status.setText(tr("The server has no stored hours of this station."))
+            self.status.setText(tr("No hourly values of this station."))
             return
         self._key = hours.dataset
         week = QDate.fromString(hours.last_day, _DAY).addDays(-6).toString(_DAY)
@@ -343,8 +460,8 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         if days:
             for edit, day in zip((self.start, self.end), days):
                 edit.setDate(QDate.fromString(day, _DAY))
-        for button in (self.show_button, self.csv_button):
-            button.setEnabled(True)
+        for each in (self.show_button, self.csv_button):
+            each.setEnabled(True)
         self._show_choice()
         self._show_hec()
 
@@ -457,23 +574,60 @@ class SeriesSection(QWidget):  # type: ignore[misc]
 
     # --- files and HEC --------------------------------------------------------
 
-    def _save_csv(self) -> None:
+    def _csv_url(self, command: str) -> str | None:
         options = self._options()
         if options is None:
-            return
+            return None
         dataset = self._dataset()
         # other tools read a file of half-years by its `year`
         is_plain = not self._has_year_type or dataset is None or dataset.is_half_yearly
-        url = answers.query(
+        return answers.query(
             self._base,
-            "series export",
+            command,
             **options,
             format="csv",
             year_type=None if is_plain else "both",
         )
-        self._taking.get(url, lambda answer: self._save(answer, self.csv_text))
 
-    def _hec_url(self, form: str) -> str | None:
+    def _save_csv(self) -> None:
+        if url := self._csv_url("series export"):
+            self._taking.get(url, lambda answer: self._save(answer, self.csv_text))
+
+    def _describe_csv(self) -> None:
+        self._describe(self._csv_url(_COLUMNS), self.csv_text)
+
+    def _describe_dss(self) -> None:
+        self._describe(self._hec_url("dss", _COLUMNS), self.hec_text)
+
+    def _describe(self, url: str | None, status: QLabel) -> None:
+        """Ask what the file is that the same choice would save, and show it."""
+
+        def answered(answer: Answer) -> None:
+            if answer.error:
+                status.setText(why(answer))
+                return
+            try:
+                found = answers.read_columns(answer.body)
+            except AnswerError:
+                status.setText(not_understood())
+                return
+            dialog = FieldsDialog(self, found)
+            dialog.exec()
+            dialog.deleteLater()
+
+        if url:
+            self._taking.get(url, answered)
+
+    def _listed(self, answer: Answer) -> None:
+        """Offer the descriptions of the files where the server has them."""
+        if answer.error:
+            return
+        with contextlib.suppress(AnswerError):
+            has = _COLUMNS in answers.read_commands(answer.body)
+            self.csv_fields.setVisible(has)
+            self.dss_fields.setVisible(has and self._has_dss)
+
+    def _hec_url(self, form: str, command: str = "series hec") -> str | None:
         options = self._options()
         if options is None:
             return None
@@ -490,7 +644,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
             return None
         return answers.query(
             self._base,
-            "series hec",
+            command,
             **{**options, "variables": variables},
             program=self.program.currentData(),
             form=form,
@@ -515,18 +669,20 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         QApplication.clipboard().setText(hec.table)
         parts = [
             tr("Copied for {program}.", program=self.program.currentText()),
-            tr("Columns: {columns}", columns=", ".join(hec.columns)),
+            tr("Columns: {columns}", columns=", ".join(hec_columns(hec))),
+            tr("Rows: {count}", count=hec.count),
             tr("Start: {start} ({zone})", start=hec.start, zone=hec.time_zone),
             tr("End: {end}", end=hec.end),
             tr(
-                "Interval: {interval}, values: {count}, type: {type}",
+                "Interval: {interval}, type: {type}",
                 interval=hec.interval,
-                count=hec.count,
                 type=hec.hec_type,
             ),
             tr("The numbers have a decimal point: set the program to it."),
             *hec.notices,
         ]
+        if hec.stage is not None:
+            parts.append(stage_text(hec))
         if hec.unverified:
             parts.insert(1, unverified_text())
         self.hec_text.setText("\n".join(parts))

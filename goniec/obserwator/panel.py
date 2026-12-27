@@ -87,7 +87,7 @@ class ObserwatorModule(Module):
         self.live.setToolTip(
             tr(
                 "Shows the current measurements and their layers in this project, read "
-                "again every 10 minutes. Off, Goniec asks for none."
+                "again every 10 minutes."
             )
         )
         self.live.setVisible("current" in capabilities)
@@ -483,8 +483,8 @@ class ObserwatorModule(Module):
 
     def _still_reading(self, offer: Offer) -> str:
         return tr(
-            "{layer}: the server is still reading these data. The layer comes when it "
-            "has them.",
+            "{layer}: the current measurements are not ready yet. The layer appears by "
+            "itself when they are, within some minutes.",
             layer=self._named(offer),
         )
 

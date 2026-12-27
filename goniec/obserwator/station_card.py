@@ -110,6 +110,8 @@ class StationCard(QWidget):  # type: ignore[misc]
         self.center_button.setIcon(look.line_icon("pin"))
         for card in self.cards:
             card.paint_arrow()
+        if self.series is not None:
+            self.series.restyle()
 
     def set_station(
         self, station: Station, provider: Provider | None, has_current: bool

@@ -38,6 +38,7 @@ from goniec.obserwator import panel
 from goniec.obserwator.answers import Station
 from goniec.obserwator.attributes import set_fields
 from goniec.obserwator.current import CurrentValues
+from goniec.obserwator.fields import FieldsDialog
 from goniec.obserwator.layers import _rain_class
 from goniec.obserwator.panel import ObserwatorModule
 from goniec.obserwator.series import SeriesSection
@@ -201,7 +202,7 @@ def test_a_server_that_reads_its_data_opens_by_itself_when_it_has_them(
         page = dock.tabs.widget(0)
         return page.text() if isinstance(page, QLabel) else ""
 
-    until(lambda: "is reading its data" in told())
+    until(lambda: "is starting" in told())
     until(lambda: len(asked(replay, SERVER)) >= 4)
     assert not dock.modules
     assert not [each for each in replay.asked() if "/ogcapi" in each.path]
@@ -490,7 +491,7 @@ def test_a_provider_without_current_data_is_told_from_a_refusal(
     module.live.setChecked(True)
     shown = current_of(module)
     pick(module, station.code)
-    until(lambda: "no current data of this provider" in shown.text.text())
+    until(lambda: "No current measurements of this provider" in shown.text.text())
     pick(module, SPINDLER)  # the collections have the latest readings of its kind
     until(lambda: shown.text.text() == refused["detail"])
 
@@ -657,6 +658,62 @@ def test_a_csv_is_asked_for_without_the_repeated_year_where_the_server_can(
     assert parse_qs(urlsplit(export.path).query).get("year_type") == asked_for
 
 
+def result(**held: Any) -> str:
+    return json.dumps({"schema": "obserwator-result/1", "result": held})
+
+
+def test_the_fields_of_a_file_are_told_in_the_servers_words(
+    dock: GoniecDock, replay: Replay, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    commands = [{"name": "series export"}, {"name": "series columns"}]
+    replay.put(SITE, "/api/v1/commands/list", result(commands=commands))
+    flag = {"value": "missing", "meaning": "brak wartości"}
+    column = {"name": "H [cm]", "meaning": "Stan wody", "unit": "cm", "values": None}
+    code = {"name": "H_flag", "meaning": "Flaga", "unit": None, "values": [flag]}
+    part = {"name": "A", "meaning": "Rzeka"}
+    replay.put(
+        SITE,
+        "/api/v1/series/columns",
+        result(columns=[column, code], parts=[part]),
+    )
+    shown: list[FieldsDialog] = []
+    monkeypatch.setattr(FieldsDialog, "exec", lambda each: shown.append(each))
+    monkeypatch.setattr(FieldsDialog, "deleteLater", lambda _: None)
+    series = with_series(opened(dock))
+    until(lambda: not series.csv_fields.isHidden())
+
+    series.csv_fields.click()
+    until(lambda: shown)
+
+    assert shown[0].rows == [
+        ("H [cm]", "Stan wody", "cm"),
+        ("H_flag", "Flaga\nmissing: brak wartości", ""),
+        ("Pathname, part A", "Rzeka", ""),
+    ]
+    shown[0].copy_button.click()
+    lines = QApplication.clipboard().text().splitlines()
+    assert lines[2] == "H_flag\tFlaga; missing: brak wartości\t"
+    # of exactly the file the same choice saves
+    series.csv_button.click()
+    until(lambda: asked(replay, "/api/v1/series/export"))
+    (described,) = asked(replay, "/api/v1/series/columns")
+    (saved,) = asked(replay, "/api/v1/series/export")
+    assert urlsplit(described.path).query == urlsplit(saved.path).query
+
+    series.dss_fields.click()
+    until(lambda: len(shown) == 2)
+    told = parse_qs(urlsplit(asked(replay, "/api/v1/series/columns")[1].path).query)
+    assert (told["form"], told["program"]) == (["dss"], ["ras"])
+    assert told["stage"] == ["elevation"]
+
+
+def test_a_server_without_descriptions_offers_none(module: ObserwatorModule) -> None:
+    series = with_series(module)
+
+    assert series.csv_fields.isHidden()
+    assert series.dss_fields.isHidden()
+
+
 def test_a_table_for_hec_is_copied_as_the_server_wrote_it(
     module: ObserwatorModule, replay: Replay
 ) -> None:
@@ -671,10 +728,72 @@ def test_a_table_for_hec_is_copied_as_the_server_wrote_it(
     recorded = json.loads((RECORDED / "hec-ras.json").read_bytes())["result"]
     copied = QApplication.clipboard().text().splitlines()
     assert copied == recorded["table"].splitlines()
-    for told in ("HEC-RAS", "STAGE [m], FLOW [m3/s]", "01Sep2024 2400", "PER-AVER"):
-        assert told in series.hec_text.text()
+    text = series.hec_text.text()
+    columns = "STAGE [m a.s.l., EVRF2007], FLOW [m3/s]"
+    for told in ("HEC-RAS", columns, "Rows: 8", "01Sep2024 2400", "PER-AVER"):
+        assert told in text
     (hec,) = asked(replay, "/api/v1/series/hec")
     assert "tz=" not in hec.path
+    assert "stage=elevation" in hec.path  # what the panel shows, not what is left out
+    assert "281.617 m a.s.l." in text
+
+
+def test_a_program_says_what_its_form_is(module: ObserwatorModule) -> None:
+    series = with_series(module)
+    assert "side by side" in series.program_text.text()
+    assert series.info_text.isHidden()
+    series.info_button.click()
+    assert not series.info_text.isHidden()
+    assert "2400 of the same day" in series.info_text.text()
+
+    series.program.setCurrentIndex(series.program.findData("hms"))
+
+    assert "one column" in series.program_text.text()
+    assert "00:00 of the next day" in series.info_text.text()
+
+
+@pytest.mark.parametrize(
+    ("zero", "chosen", "offered", "told"),
+    [
+        (
+            {"gauge_zero_m": 297.158, "gauge_zero_datum": "EVRF2007"},
+            "elevation",
+            "elevation [m a.s.l., EVRF2007]",
+            "Gauge zero: 297.158 m a.s.l., EVRF2007",
+        ),
+        (
+            {"gauge_zero_m": 0},
+            "elevation",
+            "elevation [m a.s.l., unknown height system]",
+            "Gauge zero: 0 m a.s.l., unknown height system",
+        ),
+        (
+            {"gauge_zero_m": None},
+            "gauge",
+            "above the gauge zero [m]",
+            "No elevation: the source gives no gauge zero.",
+        ),
+    ],
+)
+def test_the_stage_for_hec_follows_the_gauge_zero(
+    module: ObserwatorModule,
+    zero: dict[str, Any],
+    chosen: str,
+    offered: str,
+    told: str,
+) -> None:
+    series = series_of(module)
+    series.stage.addItem("of another station", "other")
+    station = Station(RABA, "IMGW", None, {"kind": "hydro", "datasets": "", **zero})
+
+    series.set_station(station)
+
+    assert series.stage.currentData() == chosen
+    assert series.stage.currentText() == offered
+    assert series.zero_text.text() == told
+    assert series.stage.count() == 2
+    elevation = series.stage.model().item(series.stage.findData("elevation"))
+    assert elevation.isEnabled() is (zero["gauge_zero_m"] is not None)
 
 
 def shown_rows(series: SeriesSection, start: str, end: str) -> list[list[str]]:
@@ -796,7 +915,7 @@ def test_a_server_that_has_no_hours_of_a_station_says_so(
     until(lambda: series.dataset.count() == 2)
 
     series.dataset.setCurrentIndex(1)
-    until(lambda: "no stored hours" in series.status.text())
+    until(lambda: "No hourly values" in series.status.text())
 
     assert not series.show_button.isEnabled()
 
@@ -1021,7 +1140,7 @@ def test_a_live_layer_waits_for_a_server_that_still_reads_its_data(
     served = (RECORDED / "items-latest-chmu-hydro.json").read_bytes()
     replay.put(FRONT, LATEST, "{}", 503, {"Retry-After": "1"})
     module.live.setChecked(True)
-    until(lambda: "still reading" in module.status.text())
+    until(lambda: "not ready yet" in module.status.text())
     assert not QgsProject.instance().mapLayers()
 
     replay.put(FRONT, LATEST, served)
@@ -1171,7 +1290,7 @@ def test_the_thresholds_of_a_gauge_are_columns_with_a_unit(
         found = {each["station_code"]: each for each in layer.getFeatures()}
         gauge = found[SPINDLER]
         assert gauge["threshold_h_spa1_cm"] == 120
-        assert gauge["threshold_q_drought_m3s"] == 0.215
+        assert gauge["threshold_q_drought_m3_per_s"] == 0.215
         assert displayed(layer, gauge, "threshold_quantity") == "water level"
         assert displayed(layer, gauge, "active") == "yes"
         assert displayed(layer, gauge, "kind") == "hydrological"
@@ -1249,12 +1368,12 @@ def test_the_thresholds_of_a_gauge_are_columns_with_a_unit(
             {"networks": {"121": "Automaattinen sääasema", "124": "Sadeasema"}},
             "networks",
             "Networks, as the provider names them",
-            "Automaattinen sääasema, Sadeasema",
+            "Automaattinen sääasema; Sadeasema",
         ),
         (
             "syke",
             {"height_systems": {"N2000": 13146}},
-            "zero_n2000_cm",
+            "gauge_zero_n2000_cm",
             "Gauge zero in N2000 [cm]",
             "13146",
         ),
@@ -1265,7 +1384,13 @@ def test_the_thresholds_of_a_gauge_are_columns_with_a_unit(
             "Quantities measured",
             "water level, discharge",
         ),
-        ("smhi", {"first": "1945-01-01"}, "first_day", "First day", "1945-01-01"),
+        (
+            "smhi",
+            {"first": "1945-01-01"},
+            "provider_first_day",
+            "First day, as the provider has it",
+            "1945-01-01",
+        ),
     ],
 )
 def test_a_fact_of_a_providers_own_group_is_a_column_in_words(
@@ -1296,6 +1421,46 @@ def test_a_fact_of_a_providers_own_group_is_a_column_in_words(
     shown = displayed(layer, first, name)
     assert shown.replace("\u00a0", "").replace(",", "") == text.replace(",", "")
     assert displayed(layer, second, name) in ("", "NULL")
+
+
+def test_the_facts_a_server_gives_flat_are_not_there_twice(
+    qgis_app: QgsApplication,
+) -> None:
+    properties = {
+        "station_code": "1",
+        "platform": json.dumps({"types": "MO", "levels": {"T": "0 5"}}),
+        "platform_types": "MO",
+        "depths_m": "T: 0 5; salinity: 0",
+        "sea_level_datum": "NAP",
+        "sea_level_vertical_crs": "EPSG:5709",
+        "absolute_max_level_dates": "2024-09-15, 2024-09-16",
+        "absolute_max_level_first_day": "2024-09-15",
+    }
+    fields = "&".join(f"field={name}:string" for name in properties)
+    layer = QgsVectorLayer(f"Point?{fields}", "", "memory")
+    feature = QgsFeature(layer.fields())
+    feature.setAttributes(list(properties.values()))
+    layer.dataProvider().addFeature(feature)
+    station = Station("1", "X", None, properties)
+
+    set_fields(layer, [station], Registry(), is_latest=False)
+
+    assert columns(layer) == [
+        "Code",
+        "Type of platform",
+        "Depths of the measurements [m]",
+        "Datum of the sea level",
+        "Highest level, first day",
+    ]
+    (found,) = layer.getFeatures()
+    words = "Water temperature: 0 5; salinity: 0"
+    assert displayed(layer, found, "depths_in_words") == words
+    assert described(station, Registry()) == [
+        ("Type of platform", "buoy or moored station"),
+        ("Depths of the measurements [m]", "Water temperature: 0, 5; salinity: 0"),
+        ("Datum of the sea level", "NAP"),
+        ("Highest level, date", "2024-09-15, 2024-09-16"),
+    ]
 
 
 def test_the_unit_of_a_reading_is_in_the_name_of_its_column(

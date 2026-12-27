@@ -8,8 +8,24 @@
             <translation>Woda 50-letnia</translation>
         </message>
         <message>
+            <source>A day's value has the hour 00:00 of the next day.</source>
+            <translation>Wartość dobowa ma godzinę 00:00 następnego dnia.</translation>
+        </message>
+        <message>
+            <source>A day's value has the hour 2400 of the same day.</source>
+            <translation>Wartość dobowa ma godzinę 2400 tego samego dnia.</translation>
+        </message>
+        <message>
             <source>A server with a certificate of its own authority: add the authority in Authentication → Manage Certificates → Authorities.</source>
             <translation>Serwer z certyfikatem własnego urzędu: dodaj ten urząd w Uwierzytelnianie → Zarządzaj certyfikatami → Urzędy certyfikacji.</translation>
+        </message>
+        <message>
+            <source>A table of one column: water level or discharge.</source>
+            <translation>Tabela z jedną kolumną: stan wody albo przepływ.</translation>
+        </message>
+        <message>
+            <source>A table of water level, discharge or both side by side.</source>
+            <translation>Tabela stanu wody, przepływu albo obu obok siebie.</translation>
         </message>
         <message>
             <source>ADCP current profiler</source>
@@ -124,6 +140,10 @@
             <translation>Kod</translation>
         </message>
         <message>
+            <source>Column</source>
+            <translation>Kolumna</translation>
+        </message>
+        <message>
             <source>Columns: {columns}</source>
             <translation>Kolumny: {columns}</translation>
         </message>
@@ -232,10 +252,6 @@
             <translation>Estonia</translation>
         </message>
         <message>
-            <source>Fetched by the server</source>
-            <translation>Pobrane przez serwer</translation>
-        </message>
-        <message>
             <source>Final depth [m below ground]</source>
             <translation>Głębokość ostateczna [m p.p.t.]</translation>
         </message>
@@ -244,8 +260,8 @@
             <translation>Finlandia</translation>
         </message>
         <message>
-            <source>First day</source>
-            <translation>Pierwszy dzień</translation>
+            <source>First day, as the provider has it</source>
+            <translation>Pierwszy dzień według dostawcy</translation>
         </message>
         <message>
             <source>First year of the series</source>
@@ -260,6 +276,14 @@
             <translation>Francja</translation>
         </message>
         <message>
+            <source>Gaps: an empty line for each.</source>
+            <translation>Luki: pusta linia za każdą.</translation>
+        </message>
+        <message>
+            <source>Gaps: none are allowed, choose days without them. Only the water level may end before the discharge.</source>
+            <translation>Luki: niedozwolone, wybierz dni bez luk. Tylko stan wody może skończyć się przed przepływem.</translation>
+        </message>
+        <message>
             <source>Gauge zero [m]</source>
             <translation>Zero wodowskazu [m n.p.m.]</translation>
         </message>
@@ -268,16 +292,16 @@
             <translation>Zero wodowskazu w układzie {datum} [cm]</translation>
         </message>
         <message>
+            <source>Gauge zero: {zero} m a.s.l., {datum}</source>
+            <translation>Zero wodowskazu: {zero} m n.p.m., układ {datum}</translation>
+        </message>
+        <message>
             <source>Germany</source>
             <translation>Niemcy</translation>
         </message>
         <message>
             <source>Give a name that no other connection has.</source>
             <translation>Podaj nazwę, której nie ma żadne inne połączenie.</translation>
-        </message>
-        <message>
-            <source>Goniec does not understand the server's answer.</source>
-            <translation>Goniec nie rozumie odpowiedzi serwera.</translation>
         </message>
         <message>
             <source>Goniec reads the public server Latarnik and needs no settings. Add a connection for a server of your own. The one marked is in use.</source>
@@ -302,6 +326,14 @@
         <message>
             <source>Highest level, date</source>
             <translation>Najwyższy stan, data</translation>
+        </message>
+        <message>
+            <source>Highest level, first day</source>
+            <translation>Najwyższy stan, pierwszy dzień</translation>
+        </message>
+        <message>
+            <source>Highest level, last day</source>
+            <translation>Najwyższy stan, ostatni dzień</translation>
         </message>
         <message>
             <source>Hourly values</source>
@@ -368,8 +400,8 @@
             <translation>Międzynarodowe</translation>
         </message>
         <message>
-            <source>Interval: {interval}, values: {count}, type: {type}</source>
-            <translation>Krok: {interval}, liczba wartości: {count}, typ: {type}</translation>
+            <source>Interval: {interval}, type: {type}</source>
+            <translation>Krok: {interval}, typ: {type}</translation>
         </message>
         <message>
             <source>Ireland</source>
@@ -388,8 +420,8 @@
             <translation>Jezioro</translation>
         </message>
         <message>
-            <source>Last day</source>
-            <translation>Ostatni dzień</translation>
+            <source>Last day, as the provider has it</source>
+            <translation>Ostatni dzień według dostawcy</translation>
         </message>
         <message>
             <source>Last observation [UTC]</source>
@@ -436,8 +468,20 @@
             <translation>Najniższy stan, data</translation>
         </message>
         <message>
+            <source>Lowest level, first day</source>
+            <translation>Najniższy stan, pierwszy dzień</translation>
+        </message>
+        <message>
+            <source>Lowest level, last day</source>
+            <translation>Najniższy stan, ostatni dzień</translation>
+        </message>
+        <message>
             <source>Main river basin</source>
             <translation>Dorzecze</translation>
+        </message>
+        <message>
+            <source>Meaning</source>
+            <translation>Znaczenie</translation>
         </message>
         <message>
             <source>Measurement data</source>
@@ -454,6 +498,10 @@
         <message>
             <source>Mode of the data</source>
             <translation>Tryb danych</translation>
+        </message>
+        <message>
+            <source>More on this form</source>
+            <translation>Więcej o tym formacie</translation>
         </message>
         <message>
             <source>Name</source>
@@ -480,6 +528,14 @@
             <translation>Brak połączenia z serwerem {name}: {why}</translation>
         </message>
         <message>
+            <source>No current measurements of this provider's stations.</source>
+            <translation>Brak bieżących pomiarów ze stacji tego dostawcy.</translation>
+        </message>
+        <message>
+            <source>No current measurements of this station.</source>
+            <translation>Brak bieżących pomiarów tej stacji.</translation>
+        </message>
+        <message>
             <source>No data of precipitation</source>
             <translation>Brak danych opadowych</translation>
         </message>
@@ -488,12 +544,24 @@
             <translation>Brak danych stanu wody</translation>
         </message>
         <message>
+            <source>No elevation: the source gives no gauge zero.</source>
+            <translation>Bez rzędnej: źródło nie podaje zera wodowskazu.</translation>
+        </message>
+        <message>
+            <source>No hourly values of this station.</source>
+            <translation>Brak wartości godzinowych tej stacji.</translation>
+        </message>
+        <message>
             <source>No kind of stations is checked.</source>
             <translation>Nie zaznaczono żadnego rodzaju stacji.</translation>
         </message>
         <message>
             <source>No precipitation</source>
             <translation>Brak opadu</translation>
+        </message>
+        <message>
+            <source>No series of this station.</source>
+            <translation>Brak szeregów tej stacji.</translation>
         </message>
         <message>
             <source>No station fits.</source>
@@ -556,6 +624,10 @@
             <translation>Numer PSH</translation>
         </message>
         <message>
+            <source>Pathname, part {name}</source>
+            <translation>Ścieżka, część {name}</translation>
+        </message>
+        <message>
             <source>Pick on the map</source>
             <translation>Wskaż na mapie</translation>
         </message>
@@ -612,6 +684,10 @@
             <translation>Wielkości mierzone teraz</translation>
         </message>
         <message>
+            <source>Read from the provider</source>
+            <translation>Odczytano od dostawcy</translation>
+        </message>
+        <message>
             <source>Reading the layers…</source>
             <translation>Wczytywanie warstw…</translation>
         </message>
@@ -650,6 +726,18 @@
         <message>
             <source>River or lake</source>
             <translation>Rzeka lub jezioro</translation>
+        </message>
+        <message>
+            <source>Rows: {count}</source>
+            <translation>Wiersze: {count}</translation>
+        </message>
+        <message>
+            <source>STAGE [m a.s.l., {datum}]</source>
+            <translation>STAGE [m n.p.m., układ {datum}]</translation>
+        </message>
+        <message>
+            <source>STAGE [m above the gauge zero]</source>
+            <translation>STAGE [m nad zerem wodowskazu]</translation>
         </message>
         <message>
             <source>Save CSV…</source>
@@ -692,8 +780,8 @@
             <translation>Pokaż na mapie</translation>
         </message>
         <message>
-            <source>Shows the current measurements and their layers in this project, read again every 10 minutes. Off, Goniec asks for none.</source>
-            <translation>Pokazuje w tym projekcie pomiary bieżące i ich warstwy, odświeżane co 10 minut. Gdy wyłączone, Goniec o nie nie pyta.</translation>
+            <source>Shows the current measurements and their layers in this project, read again every 10 minutes.</source>
+            <translation>Pokazuje w tym projekcie pomiary bieżące i ich warstwy, odświeżane co 10 minut.</translation>
         </message>
         <message>
             <source>Slovakia</source>
@@ -784,6 +872,14 @@
             <translation>Adres musi zaczynać się od http:// albo https://.</translation>
         </message>
         <message>
+            <source>The data could not be read: they came in an unknown form.</source>
+            <translation>Nie udało się odczytać danych: mają nieznaną postać.</translation>
+        </message>
+        <message>
+            <source>The elevation has the gauge zero {zero} m a.s.l. If the zero was changed in the past, older values are off by the difference.</source>
+            <translation>Rzędna zawiera zero wodowskazu {zero} m n.p.m. Jeśli zero kiedyś zmieniono, starsze wartości są przesunięte o tę różnicę.</translation>
+        </message>
+        <message>
             <source>The file was not saved: {why}</source>
             <translation>Pliku nie zapisano: {why}</translation>
         </message>
@@ -794,6 +890,10 @@
         <message>
             <source>The numbers have a decimal point: set the program to it.</source>
             <translation>Liczby mają kropkę dziesiętną: taki separator ustaw w programie.</translation>
+        </message>
+        <message>
+            <source>The programs take a water level as an elevation: these metres above the gauge zero are none.</source>
+            <translation>Programy HEC traktują stan wody jako rzędną, a te metry nad zerem wodowskazu nią nie są.</translation>
         </message>
         <message>
             <source>The project already has these layers: they stay as they are.</source>
@@ -812,28 +912,8 @@
             <translation>Serwer nie odpowiada. Pokazane dane pochodzą z {date}.</translation>
         </message>
         <message>
-            <source>The server has no current data of this provider's stations.</source>
-            <translation>Serwer nie ma bieżących danych ze stacji tego dostawcy.</translation>
-        </message>
-        <message>
-            <source>The server has no current data of this station.</source>
-            <translation>Serwer nie ma danych bieżących tej stacji.</translation>
-        </message>
-        <message>
-            <source>The server has no series of this station.</source>
-            <translation>Serwer nie ma szeregów tej stacji.</translation>
-        </message>
-        <message>
-            <source>The server has no stored hours of this station.</source>
-            <translation>Serwer nie ma wartości godzinowych tej stacji.</translation>
-        </message>
-        <message>
             <source>The server has nothing at this address.</source>
             <translation>Pod tym adresem serwer nic nie ma.</translation>
-        </message>
-        <message>
-            <source>The server's limit of requests is used up. Try again in {seconds} s.</source>
-            <translation>Limit zapytań serwera jest wyczerpany. Spróbuj ponownie za {seconds} s.</translation>
         </message>
         <message>
             <source>The terms of service are not accepted, so Goniec shows no data.</source>
@@ -880,6 +960,10 @@
             <translation>Strefa czasowa</translation>
         </message>
         <message>
+            <source>Too many requests at once. Try again in {seconds} s.</source>
+            <translation>Za dużo zapytań naraz. Spróbuj ponownie za {seconds} s.</translation>
+        </message>
+        <message>
             <source>Top of the aquifer [m below ground]</source>
             <translation>Strop warstwy wodonośnej [m p.p.t.]</translation>
         </message>
@@ -920,6 +1004,10 @@
             <translation>Niepewność położenia [m]</translation>
         </message>
         <message>
+            <source>Unit</source>
+            <translation>Jednostka</translation>
+        </message>
+        <message>
             <source>United Kingdom</source>
             <translation>Wielka Brytania</translation>
         </message>
@@ -948,8 +1036,8 @@
             <translation>Stan wody: strefa</translation>
         </message>
         <message>
-            <source>Water state: fetched by the server</source>
-            <translation>Strefa stanu wody: pobrana przez serwer</translation>
+            <source>Water state: read from the provider</source>
+            <translation>Strefa stanu wody: odczytano od dostawcy</translation>
         </message>
         <message>
             <source>Water table at rest [m below ground]</source>
@@ -962,6 +1050,18 @@
         <message>
             <source>Water temperature</source>
             <translation>Temperatura wody</translation>
+        </message>
+        <message>
+            <source>What the fields are</source>
+            <translation>Opis pól</translation>
+        </message>
+        <message>
+            <source>Where: Time-Series Data Manager → Discharge Gages or Stage Gages, Manual Entry. Set the unit, the interval and the time window given after copying, then click the first cell in the tab Table and paste.</source>
+            <translation>Gdzie wkleić: Time-Series Data Manager → Discharge Gages albo Stage Gages, Manual Entry. Ustaw jednostkę, krok i okno czasu podane po skopiowaniu, potem w karcie Table kliknij pierwszą komórkę i wklej.</translation>
+        </message>
+        <message>
+            <source>Where: Unsteady Flow Data → Stage/Flow Hydrograph (one of them alone: Stage Hydrograph or Flow Hydrograph) → Enter Table. Set the interval and the start (Fixed Start Time) given after copying, click the first cell and paste.</source>
+            <translation>Gdzie wkleić: Unsteady Flow Data → Stage/Flow Hydrograph (tylko jedno z nich: Stage Hydrograph albo Flow Hydrograph) → Enter Table. Ustaw krok i początek (Fixed Start Time) podane po skopiowaniu, kliknij pierwszą komórkę i wklej.</translation>
         </message>
         <message>
             <source>Why there is no location</source>
@@ -984,12 +1084,8 @@
             <translation>Strefa stanów średnich</translation>
         </message>
         <message>
-            <source>above the gauge zero</source>
-            <translation>nad zerem wodowskazu</translation>
-        </message>
-        <message>
-            <source>as the server chooses</source>
-            <translation>dobiera serwer</translation>
+            <source>above the gauge zero [m]</source>
+            <translation>nad zerem wodowskazu [m]</translation>
         </message>
         <message>
             <source>buoy or moored station</source>
@@ -1026,6 +1122,10 @@
         <message>
             <source>elevation</source>
             <translation>rzędna (m n.p.m.)</translation>
+        </message>
+        <message>
+            <source>elevation [m a.s.l., {datum}]</source>
+            <translation>rzędna [m n.p.m., układ {datum}]</translation>
         </message>
         <message>
             <source>filters</source>
@@ -1176,6 +1276,10 @@
             <translation>odznacz wszystkie</translation>
         </message>
         <message>
+            <source>unknown height system</source>
+            <translation>nieznany</translation>
+        </message>
+        <message>
             <source>verified</source>
             <translation>zweryfikowane</translation>
         </message>
@@ -1212,12 +1316,12 @@
             <translation>{kind} na żywo</translation>
         </message>
         <message>
-            <source>{layer}: the server is still reading these data. The layer comes when it has them.</source>
-            <translation>{layer}: serwer jeszcze wczytuje te dane. Warstwa pojawi się, gdy będą gotowe.</translation>
+            <source>{layer}: the current measurements are not ready yet. The layer appears by itself when they are, within some minutes.</source>
+            <translation>{layer}: bieżące pomiary nie są jeszcze gotowe. Warstwa pojawi się sama, najdalej za kilka minut.</translation>
         </message>
         <message>
-            <source>{name} is reading its data after a start. Its stations and series come in a while: Goniec asks again by itself.</source>
-            <translation>{name} wczytuje dane po uruchomieniu. Stacje i szeregi pojawią się za chwilę: Goniec sam sprawdza, czy są już gotowe.</translation>
+            <source>{name} is starting. Its stations and series appear here by themselves in a while.</source>
+            <translation>{name} się uruchamia. Stacje i szeregi pojawią się tu same za chwilę.</translation>
         </message>
         <message>
             <source>{name} is unavailable now. Try again later.</source>

@@ -117,7 +117,7 @@ class CurrentValues(QWidget):  # type: ignore[misc]
             self.text.setText(not_understood())
             return
         if not current.readings:
-            self.text.setText(tr("The server has no current data of this station."))
+            self.text.setText(tr("No current measurements of this station."))
             return
         self._show(current)
         self._show_lines(current.lines)
@@ -132,7 +132,7 @@ class CurrentValues(QWidget):  # type: ignore[misc]
         of its collections says for whose stations it has them.
         """
         if answer.status in (400, 403) and not self._is_served:
-            return tr("The server has no current data of this provider's stations.")
+            return tr("No current measurements of this provider's stations.")
         return why(answer)
 
     # --- the values -----------------------------------------------------------

@@ -86,6 +86,12 @@ def set_fields(
         hidden |= known - values.keys()
     if "gauge_zero_datum" in values:
         hidden |= {"gauge_zero_vertical_crs"}  # the same datum by its number
+    if "sea_level_datum" in values:
+        hidden |= {"sea_level_vertical_crs"}
+    for level in ("absolute_min_level", "absolute_max_level"):
+        if f"{level}_first_day" in values:
+            # QGIS loses each text that is no plain day; the station's card has them
+            hidden |= {f"{level}_dates"}
     units = {}
     for name in served:
         found = values.get(f"{name}_unit", set())
@@ -108,7 +114,18 @@ def set_fields(
             hidden |= {name}
             expression = f"nullif({QgsExpression.quotedColumnRef(name)}, 0)"
             layer.addExpressionField(expression, QgsField(whole, field.type()))
-    in_words = set()
+    if "depths_m" in served and "depths_m" in values:
+        # as the server has it flat, by the codes of the variables
+        mended["depths_in_words"] = "depths_m"
+        added["depths_m"] = ["depths_in_words"]
+        hidden |= {"depths_m"}
+        variables = {
+            key for each in flat for key in words.depths_of(each.get("depths_m") or "")
+        }
+        expression = f'replace("depths_m", map({_named(variables, registry, ": ")}))'
+        text = QMetaType.Type.QString
+        layer.addExpressionField(expression, QgsField("depths_in_words", text))
+    in_words = {"depths_in_words"}
     for fact in FACTS:
         if fact.group in served and fact.name in values and fact.name not in served:
             kind = _TYPES.get(fact.form, QMetaType.Type.QString)
@@ -168,6 +185,15 @@ def _in_words(
     return [{text: key} for text, key in sorted(pairs)] + nothing
 
 
+def _named(variables: Iterable[str], registry: Registry, after: str = "") -> str:
+    """Return the arguments of an expression's map: each variable and its words."""
+    return ", ".join(
+        QgsExpression.quotedString(text + after)
+        for key in sorted(variables)
+        for text in (key, words.variable_words(key, registry.definitions))
+    )
+
+
 def _expression(
     fact: Fact, flat: Iterable[Mapping[str, Any]], registry: Registry
 ) -> str:
@@ -182,14 +208,10 @@ def _expression(
     if fact.form == "time":
         return f"format_date(to_datetime({held}), 'yyyy-MM-dd HH:mm')"
     if fact.form == "names":
-        return f"array_to_string(map_avals({held}), ', ')"
+        return f"array_to_string(map_avals({held}), '; ')"
     if fact.form == "depths":
-        variables = sorted({key for each in flat for key in each.get(fact.name) or ()})
-        named = ", ".join(
-            QgsExpression.quotedString(text)
-            for key in variables
-            for text in (key, words.variable_words(key, registry.definitions))
-        )
+        variables = {key for each in flat for key in each.get(fact.name) or ()}
+        named = _named(variables, registry)
         return (
             f"array_to_string(array_foreach(map_akeys({held}), "
             f"coalesce(map_get(map({named}), @element), @element) || ': ' || "

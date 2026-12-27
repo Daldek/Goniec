@@ -78,7 +78,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/hec?dataset=pl.imgw.hydro_daily&station=149190310&variables=H%2CQ&start=2024-09-01&end=2024-09-08&program=ras&form=table",
+  "path": "/api/v1/series/hec?dataset=pl.imgw.hydro_daily&station=149190310&variables=H%2CQ&start=2024-09-01&end=2024-09-08&program=ras&form=table&stage=elevation",
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
@@ -285,7 +285,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-01-14&end=2026-01-14&program=ras&form=table&tz=UTC",
+  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-01-14&end=2026-01-14&program=ras&form=table&stage=gauge&tz=UTC",
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
@@ -296,7 +296,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-01-14&end=2026-01-14&program=ras&form=table&tz=UTC%2B01%3A00",
+  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-01-14&end=2026-01-14&program=ras&form=table&stage=gauge&tz=UTC%2B01%3A00",
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
@@ -307,7 +307,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-07-14&end=2026-07-14&program=ras&form=table&tz=UTC",
+  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-07-14&end=2026-07-14&program=ras&form=table&stage=gauge&tz=UTC",
   "status": 200,
   "headers": {
    "Content-Type": "application/json",
@@ -318,7 +318,7 @@
  },
  {
   "host": "obserwator.example.org",
-  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-07-14&end=2026-07-14&program=ras&form=table&tz=UTC%2B01%3A00",
+  "path": "/api/v1/series/hec?dataset=cz.chmu.hydro_subdaily&station=0-203-1-900001&variables=H&start=2026-07-14&end=2026-07-14&program=ras&form=table&stage=gauge&tz=UTC%2B01%3A00",
   "status": 200,
   "headers": {
    "Content-Type": "application/json",

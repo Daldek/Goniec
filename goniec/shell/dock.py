@@ -340,8 +340,8 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
             self._look_later(number, base)
             return _notice(
                 tr(
-                    "{name} is reading its data after a start. Its stations and series "
-                    "come in a while: Goniec asks again by itself.",
+                    "{name} is starting. Its stations and series appear here by "
+                    "themselves in a while.",
                     name=service.name,
                 )
             )

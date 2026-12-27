@@ -238,7 +238,7 @@ def test_a_nested_group_becomes_facts_with_names_of_their_own() -> None:
     assert flat["river_km"] is None
     assert flat["threshold_h_spa1_cm"] == 120
     assert flat["threshold_h_q50_cm"] is None
-    assert flat["threshold_q_spa1_m3s"] is None
+    assert flat["threshold_q_spa1_m3_per_s"] is None
     assert flat["threshold_quantity"] == "H"
     assert not {"thresholds", "new_group"} & flat.keys()
 
@@ -299,9 +299,8 @@ def test_hecs_table_is_the_servers_with_what_the_editor_asks_for() -> None:
     assert (hec.start, hec.end) == ("01Sep2024 2400", "08Sep2024 2400")
     assert (hec.hec_type, hec.interval, hec.time_zone) == ("PER-AVER", "1DAY", "UTC")
     assert (hec.count, hec.unverified) == (8, False)
-    assert any("281.617" in notice for notice in hec.notices)
-    # the lines are the strip's, not a notice
-    assert not any("Badawczy" in notice for notice in hec.notices)
+    assert (hec.stage, hec.zero, hec.datum) == ("elevation", 281.617, "EVRF2007")
+    assert hec.notices == ()  # what they say is in the fields
     assert hec.lines.attribution
 
 

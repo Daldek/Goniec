@@ -100,9 +100,15 @@ When the server does not answer, the panel shows what it served last and says wh
 
 - „Copy” puts the rows shown on the clipboard, separated by tabs, with a decimal point.
 - „Save CSV…” saves the server's own file of the chosen days, sources and terms included.
+- „What the fields are” beside a file lists its columns with their meaning and unit, in the
+  server's words (Obserwator after 3.18). An older server has no such list and no link.
 - „Copy the table” gives water level (H) and discharge (Q) in the form HEC-RAS or HEC-HMS
   takes in its editor. The start, the interval and the type to set there stand below the
-  button, with what the server says of the stage. HEC-HMS takes one variable at a time.
+  button, with the number of rows. The „i” beside the program says how it takes gaps and
+  days and where to paste. HEC-HMS takes one variable at a time.
+  „Stage” is an elevation in the height system of the gauge zero where the station has one;
+  without a zero, as at ČHMÚ's gauges, only metres above it can be had. The DSS file does
+  not say which of the two it holds.
   „Time zone” is that of the start and the end of an hourly table: UTC, or UTC+01:00 all year,
   which is Polish winter time and an hour behind the clock in summer. The values are those of
   the same hours in either.

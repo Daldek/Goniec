@@ -654,8 +654,12 @@ class Hec:
         Each column's parameter and unit, ``FLOW [m3/s]``.
     stage : str or None
         ``elevation`` or ``gauge``; None without a stage.
+    zero : float or None
+        The gauge zero in an elevation [m].
+    datum : str or None
+        The height system of the zero; None where the source gives none.
     notices : tuple of str
-        What the server says of the table, its lines left out.
+        What else the server says of the table, its lines left out.
     """
 
     table: str
@@ -667,9 +671,15 @@ class Hec:
     end: str
     count: int
     stage: str | None
+    zero: float | None
+    datum: str | None
     unverified: bool
     notices: tuple[str, ...]
     lines: Lines
+
+
+_SAID = ("license_terms", "stage_elevation", "stage_gauge")
+"""The notices whose facts the answer has in fields of their own."""
 
 
 def read_hec(body: bytes) -> Hec:
@@ -689,14 +699,71 @@ def read_hec(body: bytes) -> Hec:
             end=f"{result['end_date']} {result['end_time']}",
             count=result["count"],
             stage=result.get("stage"),
+            zero=result.get("gauge_zero_m"),
+            datum=result.get("gauge_zero_datum")
+            or result.get("gauge_zero_vertical_crs"),
             unverified=bool(set(result["tiers"]) - {"verified"}),
             notices=tuple(
                 each["message"]
                 for each in document.get("notices", [])
-                if each["code"] != "license_terms"
+                if each["code"] not in _SAID
             ),
             lines=lines_of(document),
         )
+
+    return reading(read, body)
+
+
+@dataclass(frozen=True)
+class Column:
+    """What a column or a record of a file is.
+
+    Attributes
+    ----------
+    values : tuple of tuple
+        The codes it holds and the meaning of each; empty where it holds none.
+    """
+
+    name: str
+    meaning: str
+    unit: str
+    values: tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True)
+class Description:
+    """The columns of a file in their order, and the parts of a HEC-DSS pathname."""
+
+    columns: tuple[Column, ...]
+    parts: tuple[tuple[str, str], ...]
+
+
+def read_columns(body: bytes) -> Description:
+    """Read ``series columns``: what a file about to be saved holds."""
+
+    def read(document: Any) -> Description:
+        result = _result(document)
+        return Description(
+            tuple(
+                Column(
+                    each["name"],
+                    each["meaning"],
+                    unit_text(each["unit"] or ""),
+                    tuple((v["value"], v["meaning"]) for v in each["values"] or ()),
+                )
+                for each in result["columns"]
+            ),
+            tuple((each["name"], each["meaning"]) for each in result["parts"] or ()),
+        )
+
+    return reading(read, body)
+
+
+def read_commands(body: bytes) -> frozenset[str]:
+    """Read ``commands list``: the names of the commands the server has."""
+
+    def read(document: Any) -> frozenset[str]:
+        return frozenset(each["name"] for each in _result(document)["commands"])
 
     return reading(read, body)
 

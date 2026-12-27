@@ -121,8 +121,8 @@ def rain_text(name: str) -> str:
     }[name]
 
 
-_THRESHOLD = re.compile(r"threshold_([hq])_([a-z0-9]+)_(cm|m3s)")
-_ZERO = re.compile(r"zero_([a-z0-9]+)_cm")
+_THRESHOLD = re.compile(r"threshold_([hq])_([a-z0-9]+)_(cm|m3_per_s)")
+_ZERO = re.compile(r"gauge_zero_([a-z0-9]+)_cm")
 
 
 def property_text(name: str) -> str:
@@ -131,7 +131,7 @@ def property_text(name: str) -> str:
     A fact of a provider's own group has the name of `goniec.obserwator.facts`.
     """
     if found := _THRESHOLD.fullmatch(name):
-        unit = {"cm": "cm", "m3s": "m³/s"}[found[3]]
+        unit = {"cm": "cm", "m3_per_s": "m³/s"}[found[3]]
         return f"{threshold_text(found[2])}: {found[1].upper()} [{unit}]"
     if found := _ZERO.fullmatch(name):
         return tr("Gauge zero in {datum} [cm]", datum=found[1].upper())
@@ -158,6 +158,10 @@ def property_text(name: str) -> str:
         "absolute_min_level_cm": tr("Lowest level [cm]"),
         "absolute_min_level_dates": tr("Lowest level, date"),
         "absolute_max_level_cm": tr("Highest level [cm]"),
+        "absolute_min_level_first_day": tr("Lowest level, first day"),
+        "absolute_min_level_last_day": tr("Lowest level, last day"),
+        "absolute_max_level_first_day": tr("Highest level, first day"),
+        "absolute_max_level_last_day": tr("Highest level, last day"),
         "absolute_max_level_dates": tr("Highest level, date"),
         "datasets": tr("Series"),
         "first_year": tr("First year of the series"),
@@ -211,11 +215,12 @@ def property_text(name: str) -> str:
         "last_observation": tr("Last observation [UTC]"),
         "data_mode": tr("Mode of the data"),
         "sea_level_datum": tr("Datum of the sea level"),
+        "sea_level_vertical_crs": tr("Datum of the sea level"),
         "depths_m": tr("Depths of the measurements [m]"),
         "networks": tr("Networks, as the provider names them"),
         "region": tr("Region"),
-        "first_day": tr("First day"),
-        "last_day": tr("Last day"),
+        "provider_first_day": tr("First day, as the provider has it"),
+        "provider_last_day": tr("Last day, as the provider has it"),
         "catchment_name": tr("Catchment"),
         "catchment_number": tr("Catchment, the provider's number"),
         "basin": tr("Main river basin"),
@@ -225,11 +230,19 @@ def property_text(name: str) -> str:
         "quantities": tr("Quantities measured"),
         "running_quantities": tr("Quantities measured now"),
         "tier": tr("Kind of data"),
-        "fetched_at": tr("Fetched by the server"),
+        "fetched_at": tr("Read from the provider"),
         "water_state": tr("Water state"),
-        "water_state_fetched_at": tr("Water state: fetched by the server"),
+        "water_state_fetched_at": tr("Water state: read from the provider"),
         "precipitation_class": tr("Class of precipitation"),
     }.get(name, name)
+
+
+def datum_text(properties: Mapping[str, object]) -> str:
+    """Return the height system of a gauge zero in the provider's word."""
+    for name in ("gauge_zero_datum", "gauge_zero_vertical_crs"):
+        if properties.get(name):
+            return value_text(name, properties[name])
+    return tr("unknown height system")
 
 
 def variable_words(name: str, definitions: Mapping[str, str]) -> str:
@@ -268,19 +281,25 @@ def field_text(name: str, definitions: Mapping[str, str]) -> str:
     return property_text(name)
 
 
+def depths_of(text: str) -> dict[str, str]:
+    """Return the depths by the variable from a text of both."""
+    return dict(each.split(": ", 1) for each in text.split("; ") if ": " in each)
+
+
 def value_text(name: str, value: object, registry: Registry | None = None) -> str:
     """Return the value of a property in words; a new one as the server gives it."""
     registry = registry or Registry()
     if value is True or value is False:
         return tr("yes") if value else tr("no")
-    if isinstance(value, dict):
-        if name == "depths_m":
-            return "; ".join(
-                f"{variable_words(key, registry.definitions)}: "
-                f"{depths.replace(' ', ', ')}"
-                for key, depths in value.items()
-            )
-        return ", ".join(answers.shown(each) for each in value.values())
+    if isinstance(value, dict) and name != "depths_m":
+        return "; ".join(answers.shown(each) for each in value.values())
+    if name == "depths_m" and value:
+        # „T: 0 5; salinity: 0” of a server that serves it flat
+        depths_by = value if isinstance(value, dict) else depths_of(str(value))
+        return "; ".join(
+            f"{variable_words(key, registry.definitions)}: {depths.replace(' ', ', ')}"
+            for key, depths in depths_by.items()
+        )
     text = answers.shown(value)
     if name == "kind":
         return kind_text(text)
@@ -367,6 +386,12 @@ _LEFT_OUT = (
     "details_source",
     "border_check",
     "river_order",
+    # what another property says in the provider's own words
+    "sea_level_vertical_crs",
+    "absolute_min_level_first_day",
+    "absolute_min_level_last_day",
+    "absolute_max_level_first_day",
+    "absolute_max_level_last_day",
     "profiles",
     # in the station's heading
     "station_code",

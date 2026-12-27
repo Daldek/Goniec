@@ -2,8 +2,8 @@
 
 Obserwator serves what only one provider says of its stations as one property that holds
 JSON: ČHMÚ's ``thresholds``, PIG-PIB's ``hydrogeology``. Here each fact of such a group
-has a name of its own, formed as the server's other names are, so that a column, a row
-of the card and a server that serves the fact flat all have the same one.
+has the name Obserwator gives it from 3.19 on, where it serves the fact flat too: a
+column, a row of the card and the server have the same one.
 
 Left out are the facts that say nothing to a person or are said elsewhere: the server's
 and the provider's internal keys, and the codes of what is measured, which the
@@ -44,7 +44,7 @@ class Fact:
 
 def _thresholds() -> Iterator[Fact]:
     # the units are the server's own for these variables, whatever the provider writes
-    for variable, unit in (("H", "cm"), ("Q", "m3s")):
+    for variable, unit in (("H", "cm"), ("Q", "m3_per_s")):
         for key in ("spa1", "spa2", "spa3", "drought", "q50"):
             name = f"threshold_{variable.lower()}_{key}_{unit}"
             yield Fact(name, "thresholds", (variable, key), "number")
@@ -56,8 +56,8 @@ def _of(group: str, form: str, *names: str) -> Iterator[Fact]:
 
 
 def _span(group: str) -> Iterator[Fact]:
-    yield Fact("first_day", group, ("first",), "day")
-    yield Fact("last_day", group, ("last",), "day")
+    yield Fact("provider_first_day", group, ("first",), "day")
+    yield Fact("provider_last_day", group, ("last",), "day")
 
 
 _WELL = "hydrogeology"
@@ -91,7 +91,9 @@ FACTS: tuple[Fact, ...] = (
     *_of("syke", "text", "basin", "sub_basin", "lake", "municipality"),
     *_of("syke", "text", "quantities", "running_quantities"),
     *(
-        Fact(f"zero_{datum.lower()}_cm", "syke", ("height_systems", datum), "whole")
+        Fact(
+            f"gauge_zero_{datum.lower()}_cm", "syke", ("height_systems", datum), "whole"
+        )
         for datum in ("N2000", "N60", "N43", "NN", "LN")
     ),
     *_span("syke"),

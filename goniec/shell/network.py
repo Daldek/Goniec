@@ -72,7 +72,7 @@ def why(answer: Answer) -> str:
         wait = answer.headers.get("retry-after", "")
         if wait.isdigit():
             return tr(
-                "The server's limit of requests is used up. Try again in {seconds} s.",
+                "Too many requests at once. Try again in {seconds} s.",
                 seconds=wait,
             )
     return problem_detail(answer.body) or answer.error
@@ -88,7 +88,7 @@ def not_answering(since: datetime) -> str:
 
 def not_understood() -> str:
     """Return the words of an answer that is another document than asked for."""
-    return tr("Goniec does not understand the server's answer.")
+    return tr("The data could not be read: they came in an unknown form.")
 
 
 def _failure(reply: QNetworkReply) -> str:
