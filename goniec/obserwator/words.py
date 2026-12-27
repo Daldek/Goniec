@@ -140,6 +140,8 @@ def property_text(name: str) -> str:
         "tier": tr("Kind of data"),
         "fetched_at": tr("Fetched by the server"),
         "water_state": tr("Water state"),
+        "water_state_fetched_at": tr("Water state: fetched by the server"),
+        "precipitation_class": tr("Class of precipitation"),
     }.get(name, name)
 
 

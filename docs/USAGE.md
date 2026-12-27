@@ -139,7 +139,8 @@ The project remembers the choice.
 
 - A symbol is full for a value of the last 2 hours, hollow for one of the last 26 hours and
   pale violet without a current one. Meteorological stations have the colours of the
-  precipitation of the last 10 minutes.
+  precipitation of the last 10 minutes, and Polish gauges those of the water state where
+  the server gives it (Obserwator from 3.17).
 - The time of a value stands beside it, on the map and in the map tip, and an old one is
   marked as not current.
 - QGIS reads a layer again every 10 minutes while it is drawn; a hidden one costs nothing.

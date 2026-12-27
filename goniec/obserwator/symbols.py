@@ -45,6 +45,13 @@ RAIN = {
     "no-data": NO_DATA,
 }
 """The classes of the precipitation of 10 minutes, the gravest first."""
+SERVED_RAIN = {
+    "high-precip": "heavy",
+    "precip": "some",
+    "no-precip": "none",
+    "no-precip-data": "no-data",
+}
+"""The classes as a server from Obserwator 3.17 gives them."""
 
 OUTLINE = "#777777"
 DARK_OUTLINE = "#a8b1bd"

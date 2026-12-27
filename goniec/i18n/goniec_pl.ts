@@ -80,6 +80,10 @@
             <translation>Najpierw wybierz dane powyżej.</translation>
         </message>
         <message>
+            <source>Class of precipitation</source>
+            <translation>Klasa opadu</translation>
+        </message>
+        <message>
             <source>Clear the filters</source>
             <translation>Wyczyść filtry</translation>
         </message>
@@ -738,6 +742,10 @@
         <message>
             <source>Water state</source>
             <translation>Stan wody: strefa</translation>
+        </message>
+        <message>
+            <source>Water state: fetched by the server</source>
+            <translation>Strefa stanu wody: pobrana przez serwer</translation>
         </message>
         <message>
             <source>Water temperature</source>

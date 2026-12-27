@@ -27,5 +27,5 @@ All notable changes to Goniec. The format follows
   then names, a map tip and names of the fields in words. The style is in the project, and
   what a person changes in it stays.
 - „Live”, off until it is turned on in a project: the latest values of a station with their
-  times and layers of the current measurements, coloured by the age or the class of the
-  value and read again every 10 minutes.
+  times and layers of the current measurements, coloured by the water state, the class
+  of the precipitation or the age of the value and read again every 10 minutes.

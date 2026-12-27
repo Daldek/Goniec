@@ -19,6 +19,7 @@ from qgis.core import (
     QgsExpression,
     QgsExpressionContext,
     QgsExpressionContextUtils,
+    QgsFeature,
     QgsLayerTree,
     QgsNetworkAccessManager,
     QgsPointXY,
@@ -34,6 +35,7 @@ from replay import Asked, Replay
 from goniec.obserwator import panel
 from goniec.obserwator.answers import Station
 from goniec.obserwator.current import CurrentValues
+from goniec.obserwator.layers import _rain_class
 from goniec.obserwator.panel import ObserwatorModule
 from goniec.obserwator.series import SeriesSection
 from goniec.obserwator.symbols import KINDS
@@ -851,6 +853,37 @@ def test_a_layer_is_qgiss_own_with_the_lines_of_its_data(
     assert {each.host for each in data} == {FRONT}
 
 
+def test_a_server_that_takes_a_kind_is_asked_for_that_kind_alone(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    definition = json.loads((RECORDED / "ogc-api.json").read_bytes())
+    items = "/collections/stations-imgw/items"
+    by_kind = {
+        "name": "kind",
+        "in": "query",
+        "style": "form",
+        "explode": False,
+        "schema": {"type": "string", "enum": list(KINDS)},
+    }
+    definition["paths"][items] = {"get": {"parameters": [by_kind]}}
+    replay.put(SITE, "/ogcapi/api", json.dumps(definition))
+    page = json.loads((RECORDED / "items-stations-imgw.json").read_bytes())
+    gauges = [
+        each for each in page["features"] if each["properties"]["kind"] == "hydro"
+    ]
+    page.update(features=gauges, numberReturned=len(gauges), numberMatched=len(gauges))
+    path = f"/ogcapi{items}"
+    replay.put(FRONT, f"{path}?limit=10000&kind=hydro", json.dumps(page))
+
+    layer = add(module, "stations-imgw/hydro")
+    before = len(replay.asked())
+    found = {each["station_code"] for each in layer.getFeatures()}
+
+    assert found == {each["properties"]["station_code"] for each in gauges}
+    pages = [each.path for each in replay.asked()[before:] if path in each.path]
+    assert pages == [f"{path}?limit=10000&kind=hydro"]
+
+
 def with_key(dock: GoniecDock, address: str) -> ObserwatorModule:
     """Connect to an address with an authentication of QGIS's own."""
     manager = QgsApplication.authManager()
@@ -1050,6 +1083,38 @@ def test_a_station_has_the_symbol_the_names_and_the_tip_of_the_page(
     aliases = [layer.attributeAlias(n) for n in range(len(layer.fields()))]
     assert "River or lake" in aliases
     assert not [alias for alias in aliases if alias in layer.fields().names()]
+
+
+@pytest.mark.parametrize(
+    ("properties", "key"),
+    [
+        ({"P": 3.2, "P_time": {"minutes": 5}}, "heavy"),
+        ({"P": 0.1, "P_time": {"minutes": 5}}, "some"),
+        ({"P": 0.0, "P_time": {"minutes": 5}}, "none"),
+        ({"P": 0.1, "P_time": {"hours": 27}}, "no-data"),
+        ({"P": None, "P_time": {"minutes": 5}}, "no-data"),
+        # the server's own class, where it gives one
+        ({"P": 0.1, "precipitation_class": "high-precip"}, "heavy"),
+        ({"P": 0.1, "precipitation_class": "no-precip-data"}, "no-data"),
+        ({"P": 0.1, "precipitation_class": None}, "no-data"),
+    ],
+)
+def test_the_class_of_rain_is_the_servers_where_it_gives_one(
+    qgis_app: QgsApplication, properties: dict[str, Any], key: str
+) -> None:
+    fields = "field=P:double&field=P_time:datetime&field=precipitation_class:string"
+    layer = QgsVectorLayer(f"Point?{fields}", "", "memory")
+    feature = QgsFeature(layer.fields())
+    for name, value in properties.items():
+        if name == "P_time":
+            ago = int(timedelta(**value).total_seconds())
+            value = QDateTime.currentDateTime().addSecs(-ago)
+        feature.setAttribute(name, value)
+
+    expression = QgsExpression(_rain_class(list(properties)))
+
+    assert expression.evaluate(context_of(layer, feature)) == key
+    assert not expression.hasEvalError()
 
 
 def moments_ago(**ago: float) -> str:

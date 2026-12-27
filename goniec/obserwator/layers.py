@@ -69,6 +69,7 @@ def layer_uri(offer: Offer, ogcapi: str, authcfg: str = "") -> str:
     uri.setParam("pagingEnabled", "enabled")
     uri.setParam("pageSize", str(STATION_PAGE))
     if not offer.is_only:
+        # QGIS sends it to a server whose definition names `kind`, else filters itself
         uri.setParam("filter", f"\"kind\" = '{offer.kind}'")
     if authcfg:
         uri.setAuthConfigId(authcfg)
@@ -270,6 +271,13 @@ def _hours_old(variable: str) -> str:
 
 
 def _rain_class(fields: Sequence[str]) -> str:
+    """Return the class the server gives, or that of its value where it gives none."""
+    if "precipitation_class" in fields:
+        found = " ".join(
+            f"WHEN \"precipitation_class\" = '{served}' THEN '{key}'"
+            for served, key in symbols.SERVED_RAIN.items()
+        )
+        return f"CASE {found} ELSE 'no-data' END"
     old = f"{_hours_old('P')} > {_CURRENT_HOURS}"
     other = " OR \"P_period\" <> 'PT10M'" if "P_period" in fields else ""
     return (
