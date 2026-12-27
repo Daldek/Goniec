@@ -87,7 +87,7 @@ class HydrografModule(Module):
     def _add_layer(self, left: list[Collection], tiles: str, answer: Answer) -> None:
         *left, collection = left
         if answer.error:
-            self.say(why(answer))
+            self.say(f"{collection.title}: {why(answer)}")
         else:
             self._show(collection, tiles, answer.body)
         self._add_next(left)

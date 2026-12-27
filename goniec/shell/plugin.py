@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from qgis.core import QgsApplication
 from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
@@ -13,6 +12,7 @@ from qgis.PyQt.QtWidgets import QAction
 from goniec.hydrograf.panel import HydrografModule
 from goniec.obserwator.panel import ObserwatorModule
 from goniec.shell.dock import GoniecDock
+from goniec.shell.texts import language
 
 KINDS = (ObserwatorModule, HydrografModule)
 """The modules Goniec has."""
@@ -32,9 +32,7 @@ class GoniecPlugin:
     def initGui(self) -> None:  # noqa: N802 - the name QGIS calls
         """Add the button and the menu entry; the panel asks no server by itself."""
         translator = QTranslator()
-        if translator.load(
-            f"goniec_{QgsApplication.locale()[:2]}", str(_FOLDER / "i18n")
-        ):
+        if translator.load(f"goniec_{language()}", str(_FOLDER / "i18n")):
             QCoreApplication.installTranslator(translator)
             self._translator = translator
         self.dock = GoniecDock(self._iface, KINDS)

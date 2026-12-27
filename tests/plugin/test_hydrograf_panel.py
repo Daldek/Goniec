@@ -244,7 +244,7 @@ def test_a_refused_layer_does_not_take_the_others_along(
     tick(module.layers, [STREAMS, COVER])
     until(lambda: QgsProject.instance().mapLayers())
 
-    assert module.status.text() == "The database does not answer"
+    assert module.status.text() == "Land cover: The database does not answer"
     (layer,) = QgsProject.instance().mapLayers().values()
     assert layer.name() == "Streams from 1 ha"
 
