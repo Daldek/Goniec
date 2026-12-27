@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -29,7 +30,7 @@ from goniec.obserwator.layer_list import LayerList, layer_name
 from goniec.obserwator.layers import furnish, keep_fresh, layer_uri, leave_as_is
 from goniec.obserwator.station_card import StationCard
 from goniec.obserwator.station_list import StationList
-from goniec.obserwator.words import country_text
+from goniec.obserwator.words import Registry, country_text
 from goniec.server import AnswerError, Lines
 from goniec.shell import layer_tree
 from goniec.shell.layer_tree import Group
@@ -40,6 +41,8 @@ from goniec.shell.widgets import Segments
 
 PAUSE_MS = 3_000
 """How long before a list without the stations is asked for again."""
+_ASKS = 60
+"""How often a layer is asked for while the server still reads its data: some 5 min."""
 _LIVE = ("goniec", "live")
 """Where a project keeps whether it shows the current measurements."""
 
@@ -457,12 +460,20 @@ class ObserwatorModule(Module):
     def _add_each(self, offers: list[Offer]) -> None:
         for each in offers:
             self._coming.add(each.key)
-            # one feature brings the lines of the collection's data
-            self.context.network.get_as_layer(
-                f"{self._items(each.collection)}?limit=1",
-                partial(self._make_layer, self._coming, each),
-            )
+            self._ask_layer(self._coming, each, _ASKS)
         self._show_coming()
+
+    def _ask_layer(self, coming: set[str], offer: Offer, asks: int) -> None:
+        """Ask for the data of a layer to come, `asks` times at the most."""
+        if coming is not self._coming or offer.key not in coming:
+            return
+        # the stations are here already, so that one feature brings the lines of their
+        # data; the latest readings are asked for as QGIS will ask for them
+        limit = answers.STATION_PAGE if offer.collection.is_latest else 1
+        self.context.network.get_as_layer(
+            f"{self._items(offer.collection)}?limit={limit}",
+            partial(self._make_layer, coming, offer, asks - 1),
+        )
 
     def _show_coming(self) -> None:
         """Say that layers are on their way: QGIS needs some seconds for each."""
@@ -470,36 +481,64 @@ class ObserwatorModule(Module):
             tr("Reading the layers…") if self._coming else tr("Add to the map")
         )
 
-    def _make_layer(self, coming: set[str], offer: Offer, answer: Answer) -> None:
+    def _still_reading(self, offer: Offer) -> str:
+        return tr(
+            "{layer}: the server is still reading these data. The layer comes when it "
+            "has them.",
+            layer=self._named(offer),
+        )
+
+    def _make_layer(
+        self, coming: set[str], offer: Offer, asks: int, answer: Answer
+    ) -> None:
         """Have the layer made, unless it is not wanted any more."""
         if coming is not self._coming or offer.key not in coming:
             return  # another project, or no longer live
+        wait = answer.headers.get("retry-after", "")
+        if answer.is_down and wait.isdigit() and asks:
+            self.say(self._still_reading(offer))
+            again = QTimer(self)  # goes with the panel
+            again.setSingleShot(True)
+            again.timeout.connect(partial(self._ask_layer, coming, offer, asks))
+            again.timeout.connect(again.deleteLater)
+            again.start(1000 * min(int(wait), 60))
+            return
         if answer.error:
             self._drop(offer, why(answer))
             return
         ogcapi = self.context.ogcapi
         assert ogcapi is not None
         try:
-            lines = answers.read_stations(answer.body).lines
+            page = answers.read_stations(answer.body)
         except AnswerError:
             self._drop(offer, not_understood())
             return
+        if not offer.collection.is_latest:
+            held = self._stations.get(offer.collection.id, ())
+            stations = tuple(each for each in held if each.kind == offer.kind)
+            page = replace(page, stations=stations)
         network = self.context.network
         network.make_layer(
             layer_uri(offer, ogcapi, network.authcfg_for(ogcapi)),
             "OAPIF",
-            partial(self._add_layer, coming, offer, lines),
+            partial(self._add_layer, coming, offer, page),
         )
+
+    def _named(self, offer: Offer) -> str:
+        return f"{country_text(offer.country)}, {layer_name(offer, self._providers)}"
 
     def _drop(self, offer: Offer, reason: str) -> None:
         """Say why a layer does not come."""
-        name = layer_name(offer, self._providers)
-        self.say(f"{country_text(offer.country)}, {name}: {reason}")
+        self.say(f"{self._named(offer)}: {reason}")
         self._coming.discard(offer.key)
         self._show_coming()
 
     def _add_layer(
-        self, coming: set[str], offer: Offer, lines: Lines, layer: QgsVectorLayer
+        self,
+        coming: set[str],
+        offer: Offer,
+        page: answers.StationPage,
+        layer: QgsVectorLayer,
     ) -> None:
         if coming is not self._coming or offer.key not in coming:
             return
@@ -514,6 +553,8 @@ class ObserwatorModule(Module):
             return
         coming.discard(offer.key)
         self._show_coming()
+        if self.status.text() == self._still_reading(offer):
+            self.say("")
         country = country_text(offer.country)
         layer.setName(layer_name(offer, self._providers))
         named = [
@@ -524,7 +565,8 @@ class ObserwatorModule(Module):
             and layer_tree.added(self._key(each))
         ]
         has_names = not offer.collection.is_latest or not named
-        furnish(layer, offer, lines, self._definitions, has_names)
+        registry = Registry(self._definitions, self._datasets, self._providers)
+        furnish(layer, offer, page, registry, has_names)
         if not QgsProject.instance().mapLayers():
             QTimer.singleShot(0, partial(self._show_whole, layer.extent()))
         layer_tree.add(

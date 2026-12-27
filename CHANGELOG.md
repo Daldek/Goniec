@@ -24,8 +24,9 @@ All notable changes to Goniec. The format follows
   options that replace the old ones after it.
 - The stations as QGIS's own OGC API layers from the server's one point, a layer per kind in
   a group of its country, with the symbols of Obserwator's map: dots from afar, then shapes,
-  then names, a map tip and names of the fields in words. The style is in the project, and
-  what a person changes in it stays.
+  then names, a map tip and readable columns: a fact each with its unit, among them ČHMÚ's
+  flood and drought thresholds and PIG-PIB's hydrogeology, keys in words, and no empty ones.
+  The style is in the project, and what a person changes in it stays.
 - „Live”, off until it is turned on in a project: the latest values of a station with their
   times and layers of the current measurements, coloured by the water state, the class
   of the precipitation or the age of the value and read again every 10 minutes.

@@ -16,6 +16,7 @@ from qgis.core import (
     QgsApplication,
     QgsAuthMethodConfig,
     QgsCoordinateReferenceSystem,
+    QgsCoordinateTransformContext,
     QgsExpression,
     QgsExpressionContext,
     QgsExpressionContextUtils,
@@ -25,6 +26,7 @@ from qgis.core import (
     QgsPointXY,
     QgsProject,
     QgsRectangle,
+    QgsVectorFileWriter,
     QgsVectorLayer,
 )
 from qgis.gui import QgsMapToolPan
@@ -34,12 +36,13 @@ from replay import Asked, Replay
 
 from goniec.obserwator import panel
 from goniec.obserwator.answers import Station
+from goniec.obserwator.attributes import set_fields
 from goniec.obserwator.current import CurrentValues
 from goniec.obserwator.layers import _rain_class
 from goniec.obserwator.panel import ObserwatorModule
 from goniec.obserwator.series import SeriesSection
 from goniec.obserwator.symbols import KINDS
-from goniec.obserwator.words import described
+from goniec.obserwator.words import Registry, described
 from goniec.shell import connections
 from goniec.shell import dock as shell
 from goniec.shell.connections import Connection
@@ -407,7 +410,7 @@ def test_the_datum_of_a_gauge_is_one_row_under_its_old_and_new_name(
 ) -> None:
     station = Station("1", "IMGW", None, {"gauge_zero_m": 184.806, **served})
 
-    assert described(station, {}) == [
+    assert described(station, Registry()) == [
         ("Gauge zero [m]", "184.806"),
         ("Datum of the gauge zero", told),
     ]
@@ -420,14 +423,18 @@ def test_a_station_is_described_in_words_and_not_in_keys(
         "kind": "hydro",
         "location_source": "cz.chmu.hydro_now",
         "location_missing_reason": "outside_country",
-        "thresholds": '{"H":{"unit":"cm","spa1":120},"source":"cz.chmu.hydro_now"}',
-        "platform": '{"types":["MO"]}',
+        "thresholds": '{"H":{"unit":"cm","spa1":120},"type":"H"}',
+        "platform": '{"types":"AD MO","levels":{"T":"0 5"}}',
         "datasets": "pl.imgw.hydro_daily;new.key",
     }
+    registry = Registry(datasets=module._datasets)
 
-    assert described(Station("1", "CHMU", None, properties), module._datasets) == [
+    assert described(Station("1", "CHMU", None, properties), registry) == [
         ("Why there is no location", "outside the provider's country"),
-        ("Flood degree 1: H [cm]", "120"),
+        ("Threshold of flood degree 1 (vigilance): H [cm]", "120"),
+        ("Flood degrees are set by", "water level"),
+        ("Type of platform", "ADCP current profiler, buoy or moored station"),
+        ("Depths of the measurements [m]", "Water temperature: 0, 5"),
         ("Series", "Dane hydrologiczne dobowe, new.key"),
     ]
 
@@ -619,6 +626,32 @@ def test_a_saved_csv_is_the_servers_bytes_under_its_name(
     saved = (tmp_path / "mine.csv").read_bytes()
     assert saved == (RECORDED / "series-export.csv").read_bytes()
     assert offered == [f"obserwator_series_pl.imgw.hydro_daily_{RABA}.csv"]
+
+
+@pytest.mark.parametrize(
+    ("version", "key", "asked_for"),
+    [
+        ("3.17.0", "pl.imgw.hydro_daily", None),
+        ("3.18.0", "pl.imgw.hydro_daily", ["both"]),
+        ("3.18.0", "pl.imgw.hydro_semiannual", None),
+    ],
+)
+def test_a_csv_is_asked_for_without_the_repeated_year_where_the_server_can(
+    dock: GoniecDock,
+    replay: Replay,
+    monkeypatch: pytest.MonkeyPatch,
+    version: str,
+    key: str,
+    asked_for: list[str] | None,
+) -> None:
+    replay.put(FRONT, SERVER, front_document(version=version))
+    series = with_series(opened(dock))
+    monkeypatch.setattr(series, "_key", key)
+    series.csv_button.click()
+    until(lambda: asked(replay, "/api/v1/series/export"))
+
+    (export,) = asked(replay, "/api/v1/series/export")
+    assert parse_qs(urlsplit(export.path).query).get("year_type") == asked_for
 
 
 def test_a_table_for_hec_is_copied_as_the_server_wrote_it(
@@ -979,6 +1012,21 @@ def with_live_layer(module: ObserwatorModule) -> QgsVectorLayer:
     return layer
 
 
+def test_a_live_layer_waits_for_a_server_that_still_reads_its_data(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    served = (RECORDED / "items-latest-chmu-hydro.json").read_bytes()
+    replay.put(FRONT, LATEST, "{}", 503, {"Retry-After": "1"})
+    module.live.setChecked(True)
+    until(lambda: "still reading" in module.status.text())
+    assert not QgsProject.instance().mapLayers()
+
+    replay.put(FRONT, LATEST, served)
+    until(lambda: QgsProject.instance().mapLayers())
+    assert module.status.text() == ""
+    assert len(asked(replay, LATEST)) > 1
+
+
 def test_a_live_layer_reads_its_data_again_only_where_it_is_drawn(
     module: ObserwatorModule, window: Window, replay: Replay
 ) -> None:
@@ -1085,6 +1133,181 @@ def test_a_station_has_the_symbol_the_names_and_the_tip_of_the_page(
     assert not [alias for alias in aliases if alias in layer.fields().names()]
 
 
+def columns(layer: QgsVectorLayer) -> list[str]:
+    """Return the names the attribute table shows, in its order."""
+    fields = layer.fields()
+    return [
+        layer.attributeDisplayName(fields.lookupField(each.name))
+        for each in layer.attributeTableConfig().columns()
+        if each.name and not each.hidden
+    ]
+
+
+def displayed(layer: QgsVectorLayer, feature: Any, name: str) -> str:
+    """Return a value as QGIS shows it in the attribute table and a form."""
+    index = layer.fields().lookupField(name)
+    setup = layer.editorWidgetSetup(index)
+    formatter = QgsApplication.fieldFormatterRegistry().fieldFormatter(setup.type())
+    value = feature.attribute(name)
+    text = formatter.representValue(layer, index, setup.config(), None, value)
+    return str(text)
+
+
+def test_the_thresholds_of_a_gauge_are_columns_with_a_unit(
+    module: ObserwatorModule, tmp_path: Path
+) -> None:
+    layer = add(module, "stations-chmu/hydro")
+
+    def check(layer: QgsVectorLayer) -> None:
+        shown = columns(layer)
+        at = shown.index("Threshold of flood degree 1 (vigilance): H [cm]")
+        assert shown[at + 1] == "Threshold of flood degree 2 (readiness): H [cm]"
+        assert "50-year flood: Q [m³/s]" in shown
+        # neither the text it came as, nor what no station of the layer has
+        assert not {"Thresholds", "Elevation [m]", "Profiles"} & set(shown)
+        found = {each["station_code"]: each for each in layer.getFeatures()}
+        gauge = found[SPINDLER]
+        assert gauge["threshold_h_spa1_cm"] == 120
+        assert gauge["threshold_q_drought_m3s"] == 0.215
+        assert displayed(layer, gauge, "threshold_quantity") == "water level"
+        assert displayed(layer, gauge, "active") == "yes"
+        assert displayed(layer, gauge, "kind") == "hydrological"
+        assert displayed(layer, gauge, "provider") == "ČHMÚ"
+        empty = found["0-203-1-900002"]["threshold_h_spa1_cm"]
+        assert empty is None or empty.isNull()
+        raw = layer.fields().lookupField("thresholds")
+        assert layer.editorWidgetSetup(raw).type() == "Hidden"
+
+    check(layer)
+    # the project keeps them, with nothing of Goniec at work
+    path = str(tmp_path / "saved.qgz")
+    assert QgsProject.instance().write(path)
+    reopened = QgsProject()
+    assert reopened.read(path)
+    (again,) = reopened.mapLayers().values()
+    check(again)
+    options = QgsVectorFileWriter.SaveVectorOptions()
+    options.driverName = "CSV"
+    file = str(tmp_path / "stations.csv")
+    QgsVectorFileWriter.writeAsVectorFormatV3(
+        again, file, QgsCoordinateTransformContext(), options
+    )
+    header, *_ = Path(file).read_text("utf-8").splitlines()
+    assert "threshold_h_spa1_cm" in header
+
+
+@pytest.mark.parametrize(
+    ("group", "held", "name", "column", "text"),
+    [
+        (
+            "hydrogeology",
+            {"screen_top_m": 4.5},
+            "screen_top_m",
+            "Top of the aquifer [m below ground]",
+            "4.5",
+        ),
+        (
+            "hydrogeology",
+            {"automatic": False},
+            "automatic",
+            "Automatic measurement",
+            "no",
+        ),
+        (
+            "hydrogeology",
+            {"jcwpd": 1099},
+            "jcwpd",
+            "Groundwater body (JCWPd)",
+            "1099",
+        ),
+        (
+            "platform",
+            {"types": "AD MO"},
+            "platform_types",
+            "Type of platform",
+            "ADCP current profiler, buoy or moored station",
+        ),
+        (
+            "platform",
+            {"last_observation": "2026-12-07T11:35:07Z"},
+            "last_observation",
+            "Last observation [UTC]",
+            "2026-12-07 11:35",
+        ),
+        (
+            "platform",
+            {"levels": {"T": "0 5", "new'one": "1"}},
+            "depths_m",
+            "Depths of the measurements [m]",
+            "Water temperature: 0, 5; new'one: 1",
+        ),
+        (
+            "fmi",
+            {"networks": {"121": "Automaattinen sääasema", "124": "Sadeasema"}},
+            "networks",
+            "Networks, as the provider names them",
+            "Automaattinen sääasema, Sadeasema",
+        ),
+        (
+            "syke",
+            {"height_systems": {"N2000": 13146}},
+            "zero_n2000_cm",
+            "Gauge zero in N2000 [cm]",
+            "13146",
+        ),
+        (
+            "syke",
+            {"quantities": "W Q"},
+            "quantities",
+            "Quantities measured",
+            "water level, discharge",
+        ),
+        ("smhi", {"first": "1945-01-01"}, "first_day", "First day", "1945-01-01"),
+    ],
+)
+def test_a_fact_of_a_providers_own_group_is_a_column_in_words(
+    qgis_app: QgsApplication,
+    group: str,
+    held: dict[str, Any],
+    name: str,
+    column: str,
+    text: str,
+) -> None:
+    layer = QgsVectorLayer(
+        f"Point?field=station_code:string&field={group}:string", "", "memory"
+    )
+    stations = [
+        Station("1", "X", None, {"station_code": "1", group: json.dumps(held)}),
+        Station("2", "X", None, {"station_code": "2", group: None}),
+    ]
+    for each in stations:
+        feature = QgsFeature(layer.fields())
+        for key, value in each.properties.items():
+            feature.setAttribute(key, value)
+        layer.dataProvider().addFeature(feature)
+
+    set_fields(layer, stations, Registry(), is_latest=False)
+
+    assert columns(layer) == ["Code", column]
+    first, second = layer.getFeatures()
+    shown = displayed(layer, first, name)
+    assert shown.replace("\u00a0", "").replace(",", "") == text.replace(",", "")
+    assert displayed(layer, second, name) in ("", "NULL")
+
+
+def test_the_unit_of_a_reading_is_in_the_name_of_its_column(
+    module: ObserwatorModule,
+) -> None:
+    layer = with_live_layer(module)
+    shown = columns(layer)
+
+    assert "H – Water level [cm]" in shown
+    assert "H – Water level: local time" in shown
+    assert "H – Water level: unit" not in shown
+    feature = next(layer.getFeatures())
+    assert displayed(layer, feature, "tier") == "operational, unverified"
+
+
 @pytest.mark.parametrize(
     ("properties", "key"),
     [
@@ -1115,6 +1338,26 @@ def test_the_class_of_rain_is_the_servers_where_it_gives_one(
 
     assert expression.evaluate(context_of(layer, feature)) == key
     assert not expression.hasEvalError()
+
+
+def test_a_station_without_years_has_none_from_qgiss_cache_either(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    served = json.loads((RECORDED / "items-stations-chmu.json").read_bytes())
+    for each in served["features"]:
+        has = each["id"] == SPINDLER
+        each["properties"].update(first_year=1950 if has else None, datasets="")
+        each["properties"].update(last_year=2025 if has else None)
+    replay.put(FRONT, "/ogcapi/collections/stations-chmu/items", json.dumps(served))
+    layer = add(opened(dock), "stations-chmu/hydro")
+
+    for _ in range(2):  # from the server, then from the cache
+        found = {each["station_code"]: each for each in layer.getFeatures()}
+    bare = found["0-203-1-900002"]
+    assert found[SPINDLER]["first_year_given"] == 1950
+    assert displayed(layer, bare, "first_year_given") in ("", "NULL")
+    assert class_of(layer, bare) == "closed, in the catalog only"
+    assert "series" not in evaluated(layer, layer.mapTipTemplate(), bare)
 
 
 def moments_ago(**ago: float) -> str:
@@ -1168,7 +1411,9 @@ def test_a_live_layer_has_the_water_states_where_the_server_gives_them(
     layer = with_live_layer(module)
     feature = next(layer.getFeatures())
 
-    assert class_of(layer, feature) == "Zone of low levels (of the last 26 hours)"
+    zone = "Zone of low levels (of the last 26 hours)"
+    assert class_of(layer, feature) == zone
+    assert displayed(layer, feature, "water_state") == zone
     feature.setAttribute("water_state", "something new")
     assert class_of(layer, feature) == "No characteristic levels"
     feature.setAttribute("water_state", None)

@@ -186,37 +186,6 @@ def read_stations(body: bytes) -> StationPage:
     return reading(read, body)
 
 
-@dataclass(frozen=True)
-class Threshold:
-    """A level a provider gives for a station, such as one of a flood's.
-
-    Attributes
-    ----------
-    name : str
-        The provider's key of it, ``spa1``.
-    """
-
-    name: str
-    variable: str
-    unit: str
-    value: float
-
-
-def read_thresholds(text: str) -> tuple[Threshold, ...]:
-    """Read the property ``thresholds``, which a feature holds as JSON text."""
-
-    def read(document: Any) -> tuple[Threshold, ...]:
-        return tuple(
-            Threshold(name, variable, levels["unit"], value)
-            for variable, levels in document.items()
-            if isinstance(levels, dict)
-            for name, value in levels.items()
-            if name != "unit" and value is not None
-        )
-
-    return reading(read, text.encode())
-
-
 def folded(text: str) -> str:
     """Return a text without case and diacritics: „Łódź” is „lodz”."""
     plain = unicodedata.normalize("NFKD", text.casefold().replace("ł", "l"))
@@ -291,6 +260,12 @@ def query(base: str, command: str, **options: object) -> str:
     }
     address = f"{base}/{command.replace(' ', '/')}"
     return f"{address}?{urlencode(given)}" if given else address
+
+
+def is_since(version: str, major: int, minor: int) -> bool:
+    """Tell whether a server is of this version or newer; False where it is unclear."""
+    found = re.match(r"(\d+)\.(\d+)", version)
+    return found is not None and (int(found[1]), int(found[2])) >= (major, minor)
 
 
 CURRENT = timedelta(hours=26)
@@ -414,6 +389,8 @@ class Dataset:
     is_hourly : bool
         Whether its records are hours, in a version per calendar month; every other
         dataset has one version, and its records keep the source's day.
+    is_half_yearly : bool
+        Whether its records are half-years.
     is_model : bool
         Whether its values are a model's output, not observations.
     """
@@ -424,6 +401,7 @@ class Dataset:
     has_hec: bool
     unverified: bool
     is_hourly: bool
+    is_half_yearly: bool
     is_model: bool
 
 
@@ -439,6 +417,7 @@ def read_datasets(body: bytes) -> tuple[dict[str, Dataset], str | None]:
                 has_hec=each.get("hec_type") is not None,
                 unverified=each.get("tier") not in (None, "verified"),
                 is_hourly=each["time_unit"] == "hour",
+                is_half_yearly=each["time_unit"] == "half_year",
                 is_model=each.get("model_output") is True,
             )
             for each in _result(document)

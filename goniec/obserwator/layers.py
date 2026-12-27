@@ -32,9 +32,10 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QColor
 
 from goniec.obserwator import symbols, words
-from goniec.obserwator.answers import CURRENT, STATION_PAGE, UNITS
+from goniec.obserwator.answers import CURRENT, STATION_PAGE, UNITS, StationPage
+from goniec.obserwator.attributes import set_fields
 from goniec.obserwator.catalog import Offer
-from goniec.server import Lines
+from goniec.obserwator.words import Registry
 from goniec.shell.texts import tr
 
 RELOAD_MS = 600_000
@@ -80,8 +81,8 @@ def layer_uri(offer: Offer, ogcapi: str, authcfg: str = "") -> str:
 def furnish(
     layer: QgsVectorLayer,
     offer: Offer,
-    lines: Lines,
-    definitions: Mapping[str, str],
+    page: StationPage,
+    registry: Registry,
     has_names: bool = True,
 ) -> None:
     """Give a new layer its sources, its style and its names.
@@ -92,13 +93,14 @@ def furnish(
         The layer QGIS made.
     offer : Offer
         What it shows.
-    lines : Lines
-        The lines of its data.
-    definitions : Mapping
-        What each variable is, for the names of the fields.
+    page : StationPage
+        Its stations with the lines of its data.
+    registry : Registry
+        What the server says of its keys, for the names and the values of the fields.
     has_names : bool
         Whether its labels name the stations; not where another layer does.
     """
+    lines = page.lines
     metadata = layer.metadata()
     metadata.setRights([*lines.attribution, *lines.terms_notice])
     layer.setMetadata(metadata)
@@ -106,13 +108,12 @@ def furnish(
     if offer.collection.is_latest:
         keep_fresh(layer, offer)
     fields = [field.name() for field in layer.fields()]
-    for number, field in enumerate(fields):
-        layer.setFieldAlias(number, words.field_text(field, definitions))
+    set_fields(layer, page.stations, registry, offer.collection.is_latest)
     layer.setRenderer(_renderer(offer, fields))
     layer.setLabeling(_labels(_variables(fields), has_names))
     layer.setLabelsEnabled(True)
     layer.setDisplayExpression(_NAME)
-    layer.setMapTipTemplate(_tip(offer, fields, definitions))
+    layer.setMapTipTemplate(_tip(offer, fields, registry.definitions))
 
 
 def keep_fresh(layer: QgsVectorLayer, offer: Offer) -> None:
@@ -223,12 +224,18 @@ def _station_classes(kind: str) -> _Classes:
     ]
 
 
+_HAS_YEARS = 'coalesce(to_int("first_year"), 0) > 0'
+"""Whether a station has years: QGIS's cache of features gives an empty one as 0."""
+
+
 def _station_class(fields: Sequence[str]) -> str:
     held = [
-        f"coalesce(to_string(\"{name}\"), '') <> ''"
-        for name in ("first_year", "datasets", "profiles")
+        f"coalesce(\"{name}\", '') <> ''"
+        for name in ("datasets", "profiles")
         if name in fields
     ]
+    if "first_year" in fields:
+        held.append(_HAS_YEARS)
     is_open = 'coalesce("active", true)' if "active" in fields else "true"
     return (
         f"if({is_open}, '', 'closed') || "
@@ -251,7 +258,7 @@ def _state_classes() -> _Classes:
         text = words.state_text(key)
         found.append((key, text, _marker("hydro", colour)))
         if key not in symbols.AGELESS:
-            older = f"{text} ({tr('of the last 26 hours')})"
+            older = words.state_text(key, True)
             symbol = _marker("hydro", colour, True)
             found.append((key + symbols.OUTDATED, older, symbol))
     return found
@@ -404,7 +411,13 @@ def _tip(offer: Offer, fields: Sequence[str], definitions: Mapping[str, str]) ->
     if "first_year" in fields:
         series = _quoted(tr("series {years}", years=""))
         lines.append(
-            line("'<br>'", series, '"first_year"', "'–'", '"last_year"'),
+            line(
+                f"if({_HAS_YEARS}, '<br>', NULL)",
+                series,
+                '"first_year"',
+                "'–'",
+                '"last_year"',
+            ),
         )
     for name in _variables(fields):
         text = _quoted(words.field_text(name, definitions))

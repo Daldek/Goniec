@@ -92,6 +92,9 @@ class SeriesSection(QWidget):  # type: ignore[misc]
     def __init__(self, context: Context, show_lines: Callable[[Lines], None]) -> None:
         super().__init__()
         self._base = context.base
+        # from 3.18 on `year_type=both` leaves the column `year` out of a file: it only
+        # repeats one of the two beside it; an older server refuses the option
+        self._has_year_type = answers.is_since(context.service.version, 3, 18)
         self._show_lines = show_lines
         self._asking = Latest(context.network)
         self._taking = Latest(context.network)
@@ -458,7 +461,16 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         options = self._options()
         if options is None:
             return
-        url = answers.query(self._base, "series export", **options, format="csv")
+        dataset = self._dataset()
+        # other tools read a file of half-years by its `year`
+        is_plain = not self._has_year_type or dataset is None or dataset.is_half_yearly
+        url = answers.query(
+            self._base,
+            "series export",
+            **options,
+            format="csv",
+            year_type=None if is_plain else "both",
+        )
         self._taking.get(url, lambda answer: self._save(answer, self.csv_text))
 
     def _hec_url(self, form: str) -> str | None:

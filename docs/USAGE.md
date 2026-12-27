@@ -64,9 +64,9 @@ the map on it. Its sections fold:
 | Measurement data | the station's series: choose the data, the variables and the days, then „Show” |
 | Download | the chosen series as files and for HEC-RAS and HEC-HMS |
 
-A section is absent when the server does not serve its data. Properties that are keys of the
-server or a provider's own groups of data are not in the card: the station's map layer has
-all of them, in its attribute table. ČHMÚ's flood degrees are its own for the gauge:
+A section is absent when the server does not serve its data. What only one provider says of
+its stations is there too: PIG-PIB's hydrogeology, Copernicus Marine's platforms. Keys that
+only the server uses are left out. ČHMÚ's flood degrees are its own for the gauge:
 1 vigilance, 2 readiness, 3 danger.
 
 A variable stands with its first words of explanation, such as „H – Water level”; point at
@@ -83,7 +83,9 @@ the values are unverified, or the output of a model and not observations. The co
 | the provider's error | the provider published a value known to be wrong, so there is none |
 | quality 2 | the provider's own code of the value's quality, when it is not 0 |
 
-„Copy” takes the column along. The CSV has every flag and code of the server.
+„Copy” takes the column along. The CSV has every flag and code of the server. From Obserwator 3.18
+its years are `hydro_year` and `calendar_year`; an older server adds `year`, which repeats
+one of them.
 
 „Hourly values” stands among the data of a hydrological station whose hours the server
 serves, and opens on the last week of those it has stored; the hours after them are in
@@ -126,6 +128,22 @@ project with it opens without Goniec too, looks the same, and asks the server fo
 stations. Change the style as you like; Goniec never sets it again. Its sources and terms are
 in the layer's properties, under „Metadata”: name them where you show or publish the map.
 
+The attribute table, a form and „Identify Features” show the same words as the card: each
+fact has a column of its own with its unit, such as „Threshold of flood degree 1 (vigilance):
+H [cm]” of a Czech gauge, and a key of the server its words. A column no station of the
+layer has a value for is hidden, and so are the server's own keys; „Organize Columns…” in
+the attribute table brings one back.
+
+The columns „thresholds”, „hydrogeology”, „platform”, „fmi”, „smhi” and „syke” are hidden
+too: they hold all those facts as one text for programs. „Save Features As…” of QGIS ticks
+hidden columns as well: untick these when you export. The names of the fields in the file are
+the short ones, `threshold_h_spa1_cm`, unless you choose the aliases there.
+
+Two things are QGIS's own. It gives a missing whole number as 0, so the hidden `first_year`
+has zeros and the column you see is `first_year_given`, which stays empty. And it reads a
+column that begins with dates as dates: where the provider writes a longer text, such as two
+days of the highest level, the column is empty and the station's card has the text.
+
 QGIS sends a layer's authentication to every address the server's OGC API names. When one of
 them is not the connection's own, as on a private front whose tools have sites of their own,
 Goniec adds no such layer and names the address: add a connection to it.
@@ -143,6 +161,8 @@ The project remembers the choice.
   the server gives it (Obserwator from 3.17).
 - The time of a value stands beside it, on the map and in the map tip, and an old one is
   marked as not current.
+- A server that is still reading its current data is asked again for some minutes, and the
+  layer comes when they are there.
 - QGIS reads a layer again every 10 minutes while it is drawn; a hidden one costs nothing.
   „Refresh” in the card reads the station's values again.
 - Turn „Live” off and these layers leave the project. One whose style you changed stays, and

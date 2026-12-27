@@ -12,6 +12,10 @@
             <translation>Serwer z certyfikatem własnego urzędu: dodaj ten urząd w Uwierzytelnianie → Zarządzaj certyfikatami → Urzędy certyfikacji.</translation>
         </message>
         <message>
+            <source>ADCP current profiler</source>
+            <translation>profilomierz prądów ADCP</translation>
+        </message>
+        <message>
             <source>Above the alarm level</source>
             <translation>Powyżej stanu alarmowego</translation>
         </message>
@@ -52,6 +56,10 @@
             <translation>Uwierzytelnianie</translation>
         </message>
         <message>
+            <source>Automatic measurement</source>
+            <translation>Pomiar automatyczny</translation>
+        </message>
+        <message>
             <source>Belarus</source>
             <translation>Białoruś</translation>
         </message>
@@ -64,8 +72,32 @@
             <translation>Poniżej minimum okresowego</translation>
         </message>
         <message>
+            <source>Bottom of the aquifer [m below ground]</source>
+            <translation>Spąg warstwy wodonośnej [m p.p.t.]</translation>
+        </message>
+        <message>
+            <source>CBDH number</source>
+            <translation>Numer CBDH</translation>
+        </message>
+        <message>
+            <source>Catchment</source>
+            <translation>Zlewnia</translation>
+        </message>
+        <message>
             <source>Catchment area [km²]</source>
             <translation>Powierzchnia zlewni [km²]</translation>
+        </message>
+        <message>
+            <source>Catchment, the provider's number</source>
+            <translation>Numer zlewni u dostawcy</translation>
+        </message>
+        <message>
+            <source>Character of the point</source>
+            <translation>Charakter punktu</translation>
+        </message>
+        <message>
+            <source>Chemical analyses</source>
+            <translation>Analizy chemiczne</translation>
         </message>
         <message>
             <source>Choose H or Q.</source>
@@ -94,6 +126,10 @@
         <message>
             <source>Columns: {columns}</source>
             <translation>Kolumny: {columns}</translation>
+        </message>
+        <message>
+            <source>Commune</source>
+            <translation>Gmina</translation>
         </message>
         <message>
             <source>Connecting to {name}…</source>
@@ -136,6 +172,10 @@
             <translation>Układ wysokości zera</translation>
         </message>
         <message>
+            <source>Datum of the sea level</source>
+            <translation>Poziom odniesienia poziomu morza</translation>
+        </message>
+        <message>
             <source>Days</source>
             <translation>Dni</translation>
         </message>
@@ -144,8 +184,16 @@
             <translation>Dania</translation>
         </message>
         <message>
+            <source>Depth of the borehole [m below ground]</source>
+            <translation>Głębokość otworu [m p.p.t.]</translation>
+        </message>
+        <message>
             <source>Depth to water</source>
             <translation>Głębokość do zwierciadła wody</translation>
+        </message>
+        <message>
+            <source>Depths of the measurements [m]</source>
+            <translation>Głębokości pomiarów [m]</translation>
         </message>
         <message>
             <source>Discharge</source>
@@ -160,8 +208,8 @@
             <translation>Pobierz</translation>
         </message>
         <message>
-            <source>Drought</source>
-            <translation>Susza</translation>
+            <source>EU identifier</source>
+            <translation>Identyfikator UE</translation>
         </message>
         <message>
             <source>Edit…</source>
@@ -188,24 +236,24 @@
             <translation>Pobrane przez serwer</translation>
         </message>
         <message>
+            <source>Final depth [m below ground]</source>
+            <translation>Głębokość ostateczna [m p.p.t.]</translation>
+        </message>
+        <message>
             <source>Finland</source>
             <translation>Finlandia</translation>
+        </message>
+        <message>
+            <source>First day</source>
+            <translation>Pierwszy dzień</translation>
         </message>
         <message>
             <source>First year of the series</source>
             <translation>Pierwszy rok szeregów</translation>
         </message>
         <message>
-            <source>Flood degree 1</source>
-            <translation>1. stopień powodziowy</translation>
-        </message>
-        <message>
-            <source>Flood degree 2</source>
-            <translation>2. stopień powodziowy</translation>
-        </message>
-        <message>
-            <source>Flood degree 3</source>
-            <translation>3. stopień powodziowy</translation>
+            <source>Flood degrees are set by</source>
+            <translation>Stopnie powodziowe według</translation>
         </message>
         <message>
             <source>France</source>
@@ -214,6 +262,10 @@
         <message>
             <source>Gauge zero [m]</source>
             <translation>Zero wodowskazu [m n.p.m.]</translation>
+        </message>
+        <message>
+            <source>Gauge zero in {datum} [cm]</source>
+            <translation>Zero wodowskazu w układzie {datum} [cm]</translation>
         </message>
         <message>
             <source>Germany</source>
@@ -230,6 +282,10 @@
         <message>
             <source>Goniec reads the public server Latarnik and needs no settings. Add a connection for a server of your own. The one marked is in use.</source>
             <translation>Goniec czyta dane z publicznego serwera Latarnik i nie wymaga żadnych ustawień. Dodaj połączenie, jeśli masz własny serwer. Używane jest to zaznaczone.</translation>
+        </message>
+        <message>
+            <source>Groundwater body (JCWPd)</source>
+            <translation>Jednolita część wód podziemnych (JCWPd)</translation>
         </message>
         <message>
             <source>HEC-HMS takes one table at a time: leave H or Q ticked, not both.</source>
@@ -264,6 +320,10 @@
             <translation>Hydrogeologiczne na żywo</translation>
         </message>
         <message>
+            <source>Hydrogeology</source>
+            <translation>Hydrogeologia</translation>
+        </message>
+        <message>
             <source>Hydrographic code</source>
             <translation>Kod hydrograficzny</translation>
         </message>
@@ -284,12 +344,24 @@
             <translation>Nie akceptuję</translation>
         </message>
         <message>
+            <source>ICAO code</source>
+            <translation>Kod ICAO</translation>
+        </message>
+        <message>
             <source>Identifier</source>
             <translation>Identyfikator</translation>
         </message>
         <message>
             <source>Information on the station</source>
             <translation>Informacje o stacji</translation>
+        </message>
+        <message>
+            <source>Institution</source>
+            <translation>Instytucja</translation>
+        </message>
+        <message>
+            <source>Institution, EDMO code</source>
+            <translation>Instytucja, kod EDMO</translation>
         </message>
         <message>
             <source>International</source>
@@ -312,6 +384,18 @@
             <translation>Rodzaj danych</translation>
         </message>
         <message>
+            <source>Lake</source>
+            <translation>Jezioro</translation>
+        </message>
+        <message>
+            <source>Last day</source>
+            <translation>Ostatni dzień</translation>
+        </message>
+        <message>
+            <source>Last observation [UTC]</source>
+            <translation>Ostatnia obserwacja [UTC]</translation>
+        </message>
+        <message>
             <source>Last year of the series</source>
             <translation>Ostatni rok szeregów</translation>
         </message>
@@ -328,6 +412,10 @@
             <translation>Warstwy z twoim własnym stylem zostają w projekcie i nie są już odświeżane: {names}.</translation>
         </message>
         <message>
+            <source>Lithology</source>
+            <translation>Litologia</translation>
+        </message>
+        <message>
             <source>Lithuania</source>
             <translation>Litwa</translation>
         </message>
@@ -336,12 +424,20 @@
             <translation>Na żywo</translation>
         </message>
         <message>
+            <source>Location checked against the border</source>
+            <translation>Położenie sprawdzone z granicą państwa</translation>
+        </message>
+        <message>
             <source>Lowest level [cm]</source>
             <translation>Najniższy stan [cm]</translation>
         </message>
         <message>
             <source>Lowest level, date</source>
             <translation>Najniższy stan, data</translation>
+        </message>
+        <message>
+            <source>Main river basin</source>
+            <translation>Dorzecze</translation>
         </message>
         <message>
             <source>Measurement data</source>
@@ -356,6 +452,10 @@
             <translation>Meteorologiczne na żywo</translation>
         </message>
         <message>
+            <source>Mode of the data</source>
+            <translation>Tryb danych</translation>
+        </message>
+        <message>
             <source>Name</source>
             <translation>Nazwa</translation>
         </message>
@@ -366,6 +466,10 @@
         <message>
             <source>Netherlands</source>
             <translation>Holandia</translation>
+        </message>
+        <message>
+            <source>Networks, as the provider names them</source>
+            <translation>Sieci pomiarowe (nazwy dostawcy)</translation>
         </message>
         <message>
             <source>No characteristic levels</source>
@@ -404,8 +508,32 @@
             <translation>Brak połączenia.</translation>
         </message>
         <message>
+            <source>Number in the border monitoring</source>
+            <translation>Numer w monitoringu granicznym</translation>
+        </message>
+        <message>
+            <source>Number in the chemical monitoring</source>
+            <translation>Numer w monitoringu stanu chemicznego</translation>
+        </message>
+        <message>
+            <source>Number in the monitoring of strong human pressure</source>
+            <translation>Numer w monitoringu obszarów silnej antropopresji</translation>
+        </message>
+        <message>
             <source>Number in the provider's list</source>
             <translation>Liczba z wykazu dostawcy</translation>
+        </message>
+        <message>
+            <source>Number in the research monitoring</source>
+            <translation>Numer w monitoringu badawczym</translation>
+        </message>
+        <message>
+            <source>Observed from the year</source>
+            <translation>Obserwacje od roku</translation>
+        </message>
+        <message>
+            <source>Observed to the year</source>
+            <translation>Obserwacje do roku</translation>
         </message>
         <message>
             <source>Oceanographic</source>
@@ -418,6 +546,14 @@
         <message>
             <source>Other</source>
             <translation>Inne</translation>
+        </message>
+        <message>
+            <source>Owner</source>
+            <translation>Właściciel</translation>
+        </message>
+        <message>
+            <source>PSH number</source>
+            <translation>Numer PSH</translation>
         </message>
         <message>
             <source>Pick on the map</source>
@@ -468,6 +604,14 @@
             <translation>QGIS wysłałby dane logowania tego połączenia także pod adres {host}. Żeby dodać te warstwy, dodaj połączenie z tamtym adresem.</translation>
         </message>
         <message>
+            <source>Quantities measured</source>
+            <translation>Mierzone wielkości</translation>
+        </message>
+        <message>
+            <source>Quantities measured now</source>
+            <translation>Wielkości mierzone teraz</translation>
+        </message>
+        <message>
             <source>Reading the layers…</source>
             <translation>Wczytywanie warstw…</translation>
         </message>
@@ -480,6 +624,10 @@
             <translation>Odśwież</translation>
         </message>
         <message>
+            <source>Region</source>
+            <translation>Region</translation>
+        </message>
+        <message>
             <source>Relative humidity</source>
             <translation>Wilgotność względna</translation>
         </message>
@@ -490,6 +638,10 @@
         <message>
             <source>Remove</source>
             <translation>Usuń</translation>
+        </message>
+        <message>
+            <source>Research monitoring</source>
+            <translation>Monitoring badawczy</translation>
         </message>
         <message>
             <source>River kilometre [km]</source>
@@ -578,6 +730,14 @@
         <message>
             <source>Stations with series of measurements</source>
             <translation>Stacje z szeregami pomiarów</translation>
+        </message>
+        <message>
+            <source>Stratigraphy</source>
+            <translation>Stratygrafia</translation>
+        </message>
+        <message>
+            <source>Sub-basin</source>
+            <translation>Zlewnia cząstkowa</translation>
         </message>
         <message>
             <source>Sweden</source>
@@ -684,6 +844,22 @@
             <translation>Ten serwer nie ma stacji ani warstw mapy.</translation>
         </message>
         <message>
+            <source>Threshold of drought</source>
+            <translation>Próg suszy</translation>
+        </message>
+        <message>
+            <source>Threshold of flood degree 1 (vigilance)</source>
+            <translation>Próg 1. stopnia powodziowego (czujność)</translation>
+        </message>
+        <message>
+            <source>Threshold of flood degree 2 (readiness)</source>
+            <translation>Próg 2. stopnia powodziowego (gotowość)</translation>
+        </message>
+        <message>
+            <source>Threshold of flood degree 3 (danger)</source>
+            <translation>Próg 3. stopnia powodziowego (zagrożenie)</translation>
+        </message>
+        <message>
             <source>Thresholds</source>
             <translation>Progi</translation>
         </message>
@@ -696,16 +872,32 @@
             <translation>Strefa czasowa</translation>
         </message>
         <message>
+            <source>Top of the aquifer [m below ground]</source>
+            <translation>Strop warstwy wodonośnej [m p.p.t.]</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>Spróbuj ponownie</translation>
+        </message>
+        <message>
+            <source>Type of platform</source>
+            <translation>Rodzaj platformy</translation>
         </message>
         <message>
             <source>Type of point</source>
             <translation>Rodzaj punktu</translation>
         </message>
         <message>
+            <source>Type of point, as the provider has it</source>
+            <translation>Typ według dostawcy</translation>
+        </message>
+        <message>
             <source>Type of station</source>
             <translation>Typ stacji</translation>
+        </message>
+        <message>
+            <source>Type of the medium</source>
+            <translation>Typ ośrodka</translation>
         </message>
         <message>
             <source>UTC+01:00, no summer time</source>
@@ -728,6 +920,10 @@
             <translation>Zmienne</translation>
         </message>
         <message>
+            <source>WMO code</source>
+            <translation>Kod WMO</translation>
+        </message>
+        <message>
             <source>Warning level [cm]</source>
             <translation>Stan ostrzegawczy [cm]</translation>
         </message>
@@ -746,6 +942,14 @@
         <message>
             <source>Water state: fetched by the server</source>
             <translation>Strefa stanu wody: pobrana przez serwer</translation>
+        </message>
+        <message>
+            <source>Water table at rest [m below ground]</source>
+            <translation>Zwierciadło ustalone [m p.p.t.]</translation>
+        </message>
+        <message>
+            <source>Water table struck [m below ground]</source>
+            <translation>Zwierciadło nawiercone [m p.p.t.]</translation>
         </message>
         <message>
             <source>Water temperature</source>
@@ -780,6 +984,10 @@
             <translation>dobiera serwer</translation>
         </message>
         <message>
+            <source>buoy or moored station</source>
+            <translation>boja lub stacja kotwiczona</translation>
+        </message>
+        <message>
             <source>check all</source>
             <translation>zaznacz wszystkie</translation>
         </message>
@@ -798,6 +1006,14 @@
         <message>
             <source>closed, with measurements</source>
             <translation>nieczynna, z pomiarami</translation>
+        </message>
+        <message>
+            <source>delayed</source>
+            <translation>opóźniony</translation>
+        </message>
+        <message>
+            <source>discharge</source>
+            <translation>przepływ</translation>
         </message>
         <message>
             <source>elevation</source>
@@ -844,6 +1060,10 @@
             <translation>meteorologiczna</translation>
         </message>
         <message>
+            <source>mixed</source>
+            <translation>mieszany</translation>
+        </message>
+        <message>
             <source>no</source>
             <translation>nie</translation>
         </message>
@@ -880,6 +1100,10 @@
             <translation>dane operacyjne, niezweryfikowane</translation>
         </message>
         <message>
+            <source>operational, unverified</source>
+            <translation>operacyjne, niezweryfikowane</translation>
+        </message>
+        <message>
             <source>output of a model, not observations</source>
             <translation>wynik modelu, nie obserwacje</translation>
         </message>
@@ -894,6 +1118,14 @@
         <message>
             <source>quality {code}</source>
             <translation>kod jakości {code}</translation>
+        </message>
+        <message>
+            <source>real time</source>
+            <translation>czas rzeczywisty</translation>
+        </message>
+        <message>
+            <source>river flow station</source>
+            <translation>stacja przepływu rzeki</translation>
         </message>
         <message>
             <source>series {years}</source>
@@ -912,6 +1144,10 @@
             <translation>synoptyczna</translation>
         </message>
         <message>
+            <source>telemetry, unverified</source>
+            <translation>telemetria, niezweryfikowane</translation>
+        </message>
+        <message>
             <source>the provider gives none</source>
             <translation>dostawca go nie podaje</translation>
         </message>
@@ -924,8 +1160,24 @@
             <translation>błąd dostawcy</translation>
         </message>
         <message>
+            <source>tide gauge</source>
+            <translation>mareograf</translation>
+        </message>
+        <message>
             <source>uncheck all</source>
             <translation>odznacz wszystkie</translation>
+        </message>
+        <message>
+            <source>verified</source>
+            <translation>zweryfikowane</translation>
+        </message>
+        <message>
+            <source>water level</source>
+            <translation>stan wody</translation>
+        </message>
+        <message>
+            <source>water temperature</source>
+            <translation>temperatura wody</translation>
         </message>
         <message>
             <source>with measurements</source>
@@ -952,6 +1204,10 @@
             <translation>{kind} na żywo</translation>
         </message>
         <message>
+            <source>{layer}: the server is still reading these data. The layer comes when it has them.</source>
+            <translation>{layer}: serwer jeszcze wczytuje te dane. Warstwa pojawi się, gdy będą gotowe.</translation>
+        </message>
+        <message>
             <source>{name} is reading its data after a start. Its stations and series come in a while: Goniec asks again by itself.</source>
             <translation>{name} wczytuje dane po uruchomieniu. Stacje i szeregi pojawią się za chwilę: Goniec sam sprawdza, czy są już gotowe.</translation>
         </message>
@@ -968,12 +1224,12 @@
             <translation>{shown} z {total}</translation>
         </message>
         <message>
-            <source>{variable}: period</source>
-            <translation>{variable}: okres</translation>
+            <source>{variable}: local time</source>
+            <translation>{variable}: czas lokalny</translation>
         </message>
         <message>
-            <source>{variable}: time</source>
-            <translation>{variable}: czas</translation>
+            <source>{variable}: period</source>
+            <translation>{variable}: okres</translation>
         </message>
         <message>
             <source>{variable}: unit</source>

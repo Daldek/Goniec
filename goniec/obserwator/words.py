@@ -2,13 +2,35 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
+from dataclasses import dataclass, field
 
 from qgis.core import QgsCoordinateReferenceSystem
 
-from goniec.obserwator import answers
-from goniec.obserwator.answers import Dataset, Station
+from goniec.obserwator import answers, symbols
+from goniec.obserwator.answers import Dataset, Provider, Station
+from goniec.obserwator.facts import taken_apart
 from goniec.shell.texts import tr
+
+
+@dataclass(frozen=True)
+class Registry:
+    """What the server says of its keys.
+
+    Attributes
+    ----------
+    definitions : Mapping
+        What each variable is.
+    datasets : Mapping
+        The datasets by their keys.
+    providers : Mapping
+        The providers by their identifiers.
+    """
+
+    definitions: Mapping[str, str] = field(default_factory=dict)
+    datasets: Mapping[str, Dataset] = field(default_factory=dict)
+    providers: Mapping[str, Provider] = field(default_factory=dict)
 
 
 def kind_text(kind: str) -> str:
@@ -74,9 +96,9 @@ def country_text(country: str | None) -> str:
     }.get(country, country)
 
 
-def state_text(state: str) -> str:
+def state_text(state: str, is_outdated: bool = False) -> str:
     """Return a water state in the words of hydro.imgw.pl."""
-    return {
+    text = {
         "alarm": tr("Above the alarm level"),
         "warning": tr("Above the warning level"),
         "high": tr("Zone of high levels"),
@@ -86,6 +108,7 @@ def state_text(state: str) -> str:
         "no-water-state-data": tr("No data of the water state"),
         "unknown": tr("No characteristic levels"),
     }[state]
+    return f"{text} ({tr('of the last 26 hours')})" if is_outdated else text
 
 
 def rain_text(name: str) -> str:
@@ -98,8 +121,20 @@ def rain_text(name: str) -> str:
     }[name]
 
 
+_THRESHOLD = re.compile(r"threshold_([hq])_([a-z0-9]+)_(cm|m3s)")
+_ZERO = re.compile(r"zero_([a-z0-9]+)_cm")
+
+
 def property_text(name: str) -> str:
-    """Return the name of a property of the catalog in words, with its unit."""
+    """Return the name of a property of the catalog in words, with its unit.
+
+    A fact of a provider's own group has the name of `goniec.obserwator.facts`.
+    """
+    if found := _THRESHOLD.fullmatch(name):
+        unit = {"cm": "cm", "m3s": "m³/s"}[found[3]]
+        return f"{threshold_text(found[2])}: {found[1].upper()} [{unit}]"
+    if found := _ZERO.fullmatch(name):
+        return tr("Gauge zero in {datum} [cm]", datum=found[1].upper())
     return {
         "id": tr("Identifier"),
         "station_code": tr("Code"),
@@ -135,8 +170,60 @@ def property_text(name: str) -> str:
         "details_source": tr("Source of the details"),
         "river_order": tr("Number in the provider's list"),
         "profiles": tr("Profiles"),
+        "owner": tr("Owner"),
+        "border_check": tr("Location checked against the border"),
         "thresholds": tr("Thresholds"),
+        "threshold_quantity": tr("Flood degrees are set by"),
+        "hydrogeology": tr("Hydrogeology"),
+        "confinement": tr("Character of the point"),
+        "stratigraphy": tr("Stratigraphy"),
+        "lithology": tr("Lithology"),
+        "medium": tr("Type of the medium"),
+        "bore_depth_m": tr("Depth of the borehole [m below ground]"),
+        "final_depth_m": tr("Final depth [m below ground]"),
+        "water_struck_m": tr("Water table struck [m below ground]"),
+        "water_rest_m": tr("Water table at rest [m below ground]"),
+        "screen_top_m": tr("Top of the aquifer [m below ground]"),
+        "screen_bottom_m": tr("Bottom of the aquifer [m below ground]"),
+        "observed_from": tr("Observed from the year"),
+        "observed_to": tr("Observed to the year"),
+        "automatic": tr("Automatic measurement"),
+        "voivodeship": tr("Province"),
+        "county": tr("District"),
+        "commune": tr("Commune"),
+        "jcwpd": tr("Groundwater body (JCWPd)"),
+        "point_type": tr("Type of point, as the provider has it"),
+        "psh_number": tr("PSH number"),
+        "cbdh_number": tr("CBDH number"),
+        "eu_code": tr("EU identifier"),
+        "chemical_number": tr("Number in the chemical monitoring"),
+        "chemical_analyses": tr("Chemical analyses"),
+        "research_monitoring": tr("Research monitoring"),
+        "research_number": tr("Number in the research monitoring"),
+        "border_number": tr("Number in the border monitoring"),
+        "pressure_number": tr("Number in the monitoring of strong human pressure"),
         "platform": tr("Platform"),
+        "platform_types": tr("Type of platform"),
+        "institution": tr("Institution"),
+        "institution_edmo_code": tr("Institution, EDMO code"),
+        "wmo_code": tr("WMO code"),
+        "icao_code": tr("ICAO code"),
+        "last_observation": tr("Last observation [UTC]"),
+        "data_mode": tr("Mode of the data"),
+        "sea_level_datum": tr("Datum of the sea level"),
+        "depths_m": tr("Depths of the measurements [m]"),
+        "networks": tr("Networks, as the provider names them"),
+        "region": tr("Region"),
+        "first_day": tr("First day"),
+        "last_day": tr("Last day"),
+        "catchment_name": tr("Catchment"),
+        "catchment_number": tr("Catchment, the provider's number"),
+        "basin": tr("Main river basin"),
+        "sub_basin": tr("Sub-basin"),
+        "lake": tr("Lake"),
+        "municipality": tr("Commune"),
+        "quantities": tr("Quantities measured"),
+        "running_quantities": tr("Quantities measured now"),
         "tier": tr("Kind of data"),
         "fetched_at": tr("Fetched by the server"),
         "water_state": tr("Water state"),
@@ -173,7 +260,7 @@ def field_text(name: str, definitions: Mapping[str, str]) -> str:
         words = variable_text(variable, definitions)
         return {
             "unit": tr("{variable}: unit", variable=words),
-            "time": tr("{variable}: time", variable=words),
+            "time": tr("{variable}: local time", variable=words),
             "period": tr("{variable}: period", variable=words),
         }[part]
     if name in definitions:
@@ -181,44 +268,104 @@ def field_text(name: str, definitions: Mapping[str, str]) -> str:
     return property_text(name)
 
 
-def value_text(name: str, value: object) -> str:
+def value_text(name: str, value: object, registry: Registry | None = None) -> str:
     """Return the value of a property in words; a new one as the server gives it."""
+    registry = registry or Registry()
     if value is True or value is False:
         return tr("yes") if value else tr("no")
+    if isinstance(value, dict):
+        if name == "depths_m":
+            return "; ".join(
+                f"{variable_words(key, registry.definitions)}: "
+                f"{depths.replace(' ', ', ')}"
+                for key, depths in value.items()
+            )
+        return ", ".join(answers.shown(each) for each in value.values())
     text = answers.shown(value)
     if name == "kind":
         return kind_text(text)
+    if name == "provider":
+        known = registry.providers.get(text)
+        return known.name if known else text
+    if name in ("datasets", "profiles"):
+        held = registry.datasets
+        keys = [key for key in text.split(";") if key]
+        return ", ".join(held[key].title if key in held else key for key in keys)
+    if name == "water_state":
+        return state_text(*symbols.water_state(text))
+    if name == "precipitation_class" and text in symbols.SERVED_RAIN:
+        return rain_text(symbols.SERVED_RAIN[text])
+    if name == "last_observation":
+        return answers.time_text(text)
     if name == "gauge_zero_vertical_crs":
         system = QgsCoordinateReferenceSystem(text)
         return f"{system.description()} ({text})" if system.isValid() else text
+    if name.endswith("_period") and (minutes := re.fullmatch(r"PT(\d+)M", text)):
+        return f"{minutes[1]} min"
+    if name in ("platform_types", "quantities", "running_quantities"):
+        return ", ".join(_code_text(name, code) for code in text.split())
+    return _code_text(name, text)
+
+
+def _code_text(name: str, code: str) -> str:
+    """Return a code of a property in words; a new one as the server gives it."""
+    water = {
+        "W": tr("water level"),
+        "Q": tr("discharge"),
+        "T": tr("water temperature"),
+    }
     return {
-        ("meteo_kind", "climate"): tr("climatological"),
-        ("meteo_kind", "precipitation"): tr("precipitation only"),
-        ("meteo_kind", "synop"): tr("synoptic"),
-        ("groundwater_kind", "bore"): tr("observation borehole"),
-        ("groundwater_kind", "spring"): tr("spring"),
-        ("location_missing_reason", "none"): tr("the provider gives none"),
-        ("location_missing_reason", "zero"): tr("the provider gives zeros"),
-        ("location_missing_reason", "outside_country"): tr(
-            "outside the provider's country"
-        ),
-    }.get((name, text), text)
+        "meteo_kind": {
+            "climate": tr("climatological"),
+            "precipitation": tr("precipitation only"),
+            "synop": tr("synoptic"),
+        },
+        "groundwater_kind": {
+            "bore": tr("observation borehole"),
+            "spring": tr("spring"),
+        },
+        "location_missing_reason": {
+            "none": tr("the provider gives none"),
+            "zero": tr("the provider gives zeros"),
+            "outside_country": tr("outside the provider's country"),
+        },
+        "tier": {
+            "verified": tr("verified"),
+            "telemetry": tr("telemetry, unverified"),
+            "operational": tr("operational, unverified"),
+        },
+        "threshold_quantity": {"H": tr("water level"), "Q": tr("discharge")},
+        "platform_types": {
+            "TG": tr("tide gauge"),
+            "MO": tr("buoy or moored station"),
+            "RF": tr("river flow station"),
+            "AD": tr("ADCP current profiler"),
+        },
+        "data_mode": {
+            "R": tr("real time"),
+            "M": tr("mixed"),
+            "D": tr("delayed"),
+        },
+        "quantities": water,
+        "running_quantities": water,
+    }.get(name, {}).get(code, code)
 
 
 def threshold_text(name: str) -> str:
     """Return a threshold in words; a new one as the server names it."""
     return {
-        "spa1": tr("Flood degree 1"),
-        "spa2": tr("Flood degree 2"),
-        "spa3": tr("Flood degree 3"),
+        "spa1": tr("Threshold of flood degree 1 (vigilance)"),
+        "spa2": tr("Threshold of flood degree 2 (readiness)"),
+        "spa3": tr("Threshold of flood degree 3 (danger)"),
         "q50": tr("50-year flood"),
-        "drought": tr("Drought"),
+        "drought": tr("Threshold of drought"),
     }.get(name, name)
 
 
 _LEFT_OUT = (
     "location_source",
     "details_source",
+    "border_check",
     "river_order",
     "profiles",
     # in the station's heading
@@ -234,37 +381,17 @@ _LEFT_OUT = (
 """Properties that are keys of the server, not words for a person, or shown already."""
 
 
-def described(
-    station: Station, datasets: Mapping[str, Dataset]
-) -> list[tuple[str, str]]:
+def described(station: Station, registry: Registry) -> list[tuple[str, str]]:
     """Return the properties of a station that say something to a person, in words.
 
-    Those of its heading are left out. The rest, a provider's own groups among them, is
-    in the station's map layer.
+    Those of its heading are left out.
     """
+    flat = taken_apart(station.properties)
     rows = []
-    for name, value in station.properties.items():
-        if value is None or value == "" or name in _LEFT_OUT:
+    for name, value in flat.items():
+        if value in (None, "", {}) or name in _LEFT_OUT:
             continue
-        if name == "gauge_zero_vertical_crs" and station.properties.get(
-            "gauge_zero_datum"
-        ):
+        if name == "gauge_zero_vertical_crs" and flat.get("gauge_zero_datum"):
             continue  # the older name gives the same datum in the provider's word
-        if name == "datasets":
-            titles = (
-                datasets[key].title if key in datasets else key
-                for key in station.datasets
-            )
-            rows.append((property_text(name), ", ".join(titles)))
-        elif name == "thresholds":
-            rows += [
-                (
-                    f"{threshold_text(each.name)}: "
-                    f"{each.variable} [{answers.unit_text(each.unit)}]",
-                    answers.shown(each.value),
-                )
-                for each in answers.read_thresholds(value)
-            ]
-        elif not (isinstance(value, str) and value.startswith("{")):
-            rows.append((property_text(name), value_text(name, value)))
+        rows.append((property_text(name), value_text(name, value, registry)))
     return rows

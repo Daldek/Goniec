@@ -205,9 +205,7 @@ class CurrentValues(QWidget):  # type: ignore[misc]
     def _show_state(self) -> None:
         assert self._station is not None
         key, is_outdated = symbols.water_state(self._states.get(self._station.code))
-        text = words.state_text(key)
-        if is_outdated:
-            text += f" ({tr('of the last 26 hours')})"
+        text = words.state_text(key, is_outdated)
         self._show_class("hydro", symbols.WATER_STATES[key], is_outdated, text)
 
 

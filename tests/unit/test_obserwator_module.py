@@ -16,6 +16,7 @@ from goniec.obserwator.answers import (
     Selection,
     Station,
     file_name,
+    is_since,
     matching,
     nearest,
     query,
@@ -29,13 +30,13 @@ from goniec.obserwator.answers import (
     read_selection,
     read_series,
     read_stations,
-    read_thresholds,
     read_variables,
     shown,
     tab_separated,
     time_text,
     variable_words,
 )
+from goniec.obserwator.facts import taken_apart
 from goniec.server import AnswerError
 
 RECORDED = Path(__file__).parents[1] / "fixtures" / "obserwator"
@@ -207,14 +208,45 @@ def test_a_time_keeps_its_seconds_only_where_it_has_some() -> None:
     assert time_text("2026-07-14") == "2026-07-14"
 
 
-def test_the_thresholds_of_a_station_have_their_units() -> None:
-    text = (
-        '{"H":{"unit":"cm","spa1":120,"q50":null},"Q":{"unit":"m3/s","spa1":35.5},'
-        '"source":"cz.chmu.hydro_now"}'
+@pytest.mark.parametrize(
+    ("version", "since"),
+    [
+        ("3.17.0", False),
+        ("3.18.0", True),
+        ("3.18.0.dev1", True),
+        ("4.0.0", True),
+        ("3.9.0", False),
+        ("", False),
+    ],
+)
+def test_a_version_is_compared_by_its_numbers(version: str, since: bool) -> None:
+    assert is_since(version, 3, 18) is since
+
+
+def test_a_nested_group_becomes_facts_with_names_of_their_own() -> None:
+    flat = taken_apart(
+        {
+            "name": "[Raba]",
+            "river_km": None,
+            "thresholds": '{"H":{"unit":"cm","spa1":120,"q50":null},"Q":null,'
+            '"source":"chmu_hydro_now","type":"H"}',
+            "new_group": '{"a":{"b":1}}',
+        }
     )
 
-    found = [(t.variable, t.name, t.value, t.unit) for t in read_thresholds(text)]
-    assert found == [("H", "spa1", 120, "cm"), ("Q", "spa1", 35.5, "m3/s")]
+    assert flat["name"] == "[Raba]"
+    assert flat["river_km"] is None
+    assert flat["threshold_h_spa1_cm"] == 120
+    assert flat["threshold_h_q50_cm"] is None
+    assert flat["threshold_q_spa1_m3s"] is None
+    assert flat["threshold_quantity"] == "H"
+    assert not {"thresholds", "new_group"} & flat.keys()
+
+
+def test_a_fact_the_server_gives_flat_is_the_servers() -> None:
+    flat = taken_apart({"threshold_h_spa1_cm": 121, "thresholds": '{"H":{"spa1":120}}'})
+
+    assert flat["threshold_h_spa1_cm"] == 121
 
 
 def test_a_part_of_a_series_names_the_rest() -> None:
