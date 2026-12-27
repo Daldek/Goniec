@@ -81,7 +81,8 @@ class HydrografModule(Module):
             return
         assert self.context.ogcapi is not None
         tiles = left[-1].tiles(self.context.ogcapi)
-        self.context.network.get(tiles, partial(self._add_layer, left, tiles))
+        then = partial(self._add_layer, left, tiles)
+        self.context.network.get_as_layer(tiles, then)
 
     def _add_layer(self, left: list[Collection], tiles: str, answer: Answer) -> None:
         *left, collection = left
@@ -105,4 +106,10 @@ class HydrografModule(Module):
         if layer.isValid():
             add_to_map(layer)
         else:
-            self.say(tr("QGIS could not read the layer {name}.", name=layer.name()))
+            self.say(
+                tr(
+                    "QGIS could not read the layer {name}. The reason is in its log: "
+                    "View → Panels → Log Messages.",
+                    name=layer.name(),
+                )
+            )

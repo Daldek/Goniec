@@ -3,12 +3,19 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from collections.abc import Callable, Iterator
+from pathlib import Path
 from typing import Any
 
 import pytest
 from in_qgis import FIXTURES, Window, settle, until
-from qgis.core import QgsApplication, QgsAuthMethodConfig, QgsSettings
+from qgis.core import (
+    QgsApplication,
+    QgsAuthMethodConfig,
+    QgsSettings,
+)
 from qgis.PyQt.QtCore import QCoreApplication, QTranslator
 from qgis.PyQt.QtNetwork import QNetworkReply
 from replay import Replay
@@ -256,6 +263,71 @@ def test_the_panel_speaks_the_language_qgis_shows(window: Window) -> None:
         plugin.unload()
     finally:
         QgsApplication.setTranslation("")
+
+
+_HTTPS = """
+import http.server, ssl, sys
+server = http.server.ThreadingHTTPServer(
+    ("127.0.0.1", 0), http.server.SimpleHTTPRequestHandler
+)
+context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+context.load_cert_chain(*sys.argv[1:])
+server.socket = context.wrap_socket(server.socket, server_side=True)
+print(server.server_address[1], flush=True)
+server.serve_forever()
+"""
+
+
+@pytest.fixture
+def untrusted(tmp_path: Path) -> Iterator[str]:
+    """The address of a server whose certificate nobody trusts."""
+    key, certificate = str(tmp_path / "key.pem"), str(tmp_path / "cert.pem")
+    subprocess.run(
+        ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2"]
+        + ["-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"]
+        + ["-keyout", key, "-out", certificate],
+        check=True,
+        capture_output=True,
+    )
+    server = subprocess.Popen(
+        [sys.executable, "-c", _HTTPS, certificate, key],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    assert server.stdout is not None
+    yield f"https://localhost:{int(server.stdout.readline())}/"
+    server.kill()
+    server.wait(10)
+    server.stdout.close()
+
+
+def test_a_layers_own_request_tells_of_an_ignored_certificate_error(
+    untrusted: str,
+) -> None:
+    network = Network(untrusted)
+    answers: list[Answer] = []
+    network.get(untrusted, answers.append)
+    (reply,) = network._pending
+    reply.sslErrors.connect(lambda errors: reply.ignoreSslErrors())  # „Ignore”
+    until(lambda: answers)
+    network.get_as_layer(untrusted, answers.append)
+    until(lambda: len(answers) == 2)
+
+    panel, layer = answers
+    assert not panel.error
+    assert "Authorities" in layer.error
+
+
+def test_a_closed_connection_answers_no_request_of_a_layer(replay: Replay) -> None:
+    replay.put(SITE, "/a", "{}")
+    network = Network(replay.url(SITE))
+    answers: list[Answer] = []
+    network.get_as_layer(replay.url(SITE, "/a"), answers.append)
+    network.close()
+    settle()
+
+    assert not answers
 
 
 def test_a_certificate_qgis_does_not_trust_is_told_with_the_way_to_trust_it(
