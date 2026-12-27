@@ -131,7 +131,8 @@ shows the properties of a line or an area. The sources and terms are in the laye
 properties, under „Metadata”; name them where you show or publish the map.
 
 A layer covers the area the server has data of, and „Zoom to layer” leads there. QGIS does
-not keep that area in a project: opened again, „Zoom to layer” shows the whole world.
+not keep that area in a project: opened again, „Zoom to layer” shows the whole world, where
+the layer is not drawn. Its tiles begin at a scale of some 1:2 000 000: zoom in to see them.
 
 ## Requests
 
