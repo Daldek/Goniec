@@ -852,14 +852,24 @@ def test_a_click_on_the_map_chooses_the_nearest_station(
 def test_the_map_is_not_asked_for_on_qgiss_start_page(
     module: ObserwatorModule, window: Window
 ) -> None:
-    pick(module, RABA)  # the window of the tests is not shown, nor is its map
-    module.center_button.click()
-    assert "start page" in module.status.text()
-    module.pick_button.setChecked(True)
-    assert not module.pick_button.isChecked()
-
     window.window.setCentralWidget(window.canvas)
     window.window.show()
+    window.canvas.hide()  # as QGIS 3 has it, a page in place of the map
+    pick(module, RABA)
+    module.pick_button.setChecked(True)
+    assert "start page" in module.status.text()
+    assert not module.pick_button.isChecked()
+
+    window.canvas.show()
+    module.center_button.click()
+    assert module.status.text() == ""
+    page = QLabel("start page", window.window)  # as QGIS 4 has it, over the map
+    page.setGeometry(window.window.rect())
+    page.show()
+    module.center_button.click()
+    assert "start page" in module.status.text()
+
+    page.hide()
     module.center_button.click()
     assert module.status.text() == ""
 

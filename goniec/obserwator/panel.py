@@ -38,7 +38,7 @@ from goniec.obserwator.layers import ogcapi_layer
 from goniec.obserwator.series import SeriesTab, unverified_text
 from goniec.obserwator.tables import fill, table
 from goniec.server import AnswerError, Lines
-from goniec.shell.layer_list import LayerList
+from goniec.shell.layer_list import LayerList, add_to_map
 from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, Latest, not_understood, why
 from goniec.shell.scroll import scrolled
@@ -487,7 +487,10 @@ class ObserwatorModule(Module):
 
     def _has_map(self) -> bool:
         """Tell whether QGIS shows its map, and say why there is nothing to see."""
-        shown: bool = self.context.iface.mapCanvas().isVisible()
+        canvas = self.context.iface.mapCanvas()
+        # QGIS 3 shows its start page instead of the map, QGIS 4 in front of it
+        middle = canvas.mapTo(canvas.window(), canvas.rect().center())
+        shown: bool = canvas.isAncestorOf(canvas.window().childAt(middle))
         text = tr(
             "QGIS still shows its start page. Open a project, or add a layer in the "
             "tab „Layers”, to see the map."
@@ -624,6 +627,6 @@ class ObserwatorModule(Module):
             collection, ogcapi, lines, self.context.network.authcfg_for(ogcapi)
         )
         if layer.isValid():
-            QgsProject.instance().addMapLayer(layer)
+            add_to_map(layer)
         else:
             self.say(tr("QGIS could not read the layer {name}.", name=layer.name()))

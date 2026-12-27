@@ -18,6 +18,7 @@ from qgis.core import (
     QgsNetworkAccessManager,
     QgsProject,
     QgsRasterLayer,
+    QgsVectorLayer,
     QgsVectorTileLayer,
 )
 from qgis.PyQt.QtGui import QColor
@@ -168,6 +169,18 @@ def test_the_streams_are_drawn_over_the_land_cover(
     assert share("#e8ae6b") > 0.4  # the arable land in the east
     assert {each.host for each in tiles(replay)} == {FRONT}
     assert {each.method for each in tiles(replay)} == {"GET"}
+
+
+def test_a_layer_goes_under_the_points_of_the_map(module: HydrografModule) -> None:
+    points = QgsVectorLayer("Point?crs=EPSG:4326", "points", "memory")
+    project = QgsProject.instance()
+    project.addMapLayer(points)
+
+    tick(module.layers, ["hydrograf-terrain", STREAMS])
+    until(lambda: len(project.mapLayers()) == 3)
+
+    order = project.layerTreeRoot().layerOrder()
+    assert [each.name() for each in order] == ["points", "Streams from 1 ha", "Terrain"]
 
 
 def test_the_sewers_are_drawn_over_the_terrain(module: HydrografModule) -> None:
