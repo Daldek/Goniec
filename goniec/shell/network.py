@@ -20,6 +20,14 @@ from goniec.kept import Kept
 from goniec.server import origin, problem_detail
 from goniec.shell.texts import language, tr
 
+_SERVER_ERRORS = (
+    QNetworkReply.NetworkError.InternalServerError,
+    QNetworkReply.NetworkError.OperationNotImplementedError,
+    QNetworkReply.NetworkError.ServiceUnavailableError,
+    QNetworkReply.NetworkError.UnknownServerError,
+)
+"""Qt's errors of the statuses from 500."""
+
 
 @dataclass(frozen=True)
 class Answer:
@@ -30,11 +38,15 @@ class Answer:
     url : str
         Where it came from, after any redirect.
     status : int or None
-        The HTTP status; None when no server answered.
+        The HTTP status; None when no server answered. Not to tell a failure by: Qt
+        gives that of its cached answer when the server fails while asked whether it
+        still holds.
     headers : Mapping
         By names in lower case.
     error : str
-        What failed, in QGIS's words; empty for a good answer.
+        What failed, in words; empty for a good answer.
+    is_down : bool
+        Whether the server cannot be reached or cannot answer now.
     kept_since : datetime or None
         When a kept answer came that stands in for a server that cannot answer.
     """
@@ -44,6 +56,7 @@ class Answer:
     headers: Mapping[str, str]
     body: bytes
     error: str = ""
+    is_down: bool = False
     kept_since: datetime | None = None
 
 
@@ -70,6 +83,26 @@ def not_answering(since: datetime) -> str:
 def not_understood() -> str:
     """Return the words of an answer that is another document than asked for."""
     return tr("Goniec does not understand the server's answer.")
+
+
+def _failure(reply: QNetworkReply) -> str:
+    """Return why a request failed, where Qt's own words do not help a person."""
+    error = reply.error()
+    kinds = QNetworkReply.NetworkError
+    if error == kinds.SslHandshakeFailedError:
+        return tr(
+            "QGIS does not trust the server's certificate. Add the authority that "
+            "issued it in QGIS's options: Authentication → Manage Certificates → "
+            "Authorities."
+        )
+    if error in (kinds.OperationCanceledError, kinds.TimeoutError):
+        return tr("The server did not answer in time.")
+    if error == kinds.ContentNotFoundError:
+        return tr("The server has nothing at this address.")
+    if error in _SERVER_ERRORS:
+        return tr("The server cannot answer now. Try again later.")
+    words: str = reply.errorString()
+    return words
 
 
 class Network(QObject):  # type: ignore[misc]
@@ -121,11 +154,10 @@ class Network(QObject):  # type: ignore[misc]
         """
 
         def answered(answer: Answer) -> None:
-            is_down = answer.status is None or answer.status >= 500
             if not answer.error and QUrl(answer.url) == QUrl(url):
                 # not one of another address: its references are relative to that
                 self._kept.keep(url, answer.body)
-            elif is_down and (last := self._kept.last(url)):
+            elif answer.is_down and (last := self._kept.last(url)):
                 answer = Answer(url, None, {}, last[0], kept_since=last[1])
             then(answer)
 
@@ -145,10 +177,11 @@ class Network(QObject):  # type: ignore[misc]
             return
         attribute = QNetworkRequest.Attribute.HttpStatusCodeAttribute
         failed = reply.error() != QNetworkReply.NetworkError.NoError
+        status = reply.attribute(attribute)
         then(
             Answer(
                 url=reply.url().toString(),
-                status=reply.attribute(attribute),
+                status=status,
                 headers={
                     bytes(name).decode("latin-1").lower(): bytes(value).decode(
                         "latin-1"
@@ -156,7 +189,8 @@ class Network(QObject):  # type: ignore[misc]
                     for name, value in reply.rawHeaderPairs()
                 },
                 body=bytes(reply.readAll()),
-                error=reply.errorString() if failed else "",
+                error=_failure(reply) if failed else "",
+                is_down=failed and (status is None or reply.error() in _SERVER_ERRORS),
             )
         )
 

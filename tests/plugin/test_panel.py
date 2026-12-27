@@ -10,6 +10,7 @@ import pytest
 from in_qgis import FIXTURES, Window, settle, until
 from qgis.core import QgsApplication, QgsAuthMethodConfig, QgsSettings
 from qgis.PyQt.QtCore import QCoreApplication, QTranslator
+from qgis.PyQt.QtNetwork import QNetworkReply
 from replay import Replay
 
 import goniec
@@ -227,6 +228,44 @@ def test_a_failure_is_told_in_the_servers_words(
     replay.put(FRONT, SERVER, "<!doctype html>")
     dock.connect_server()
     until(says(dock, "no server of a Nogat tool"))
+
+    replay.put(FRONT, SERVER, "", 404)
+    dock.connect_server()
+    until(says(dock, "nothing at this address"))
+
+
+def test_a_front_that_answers_502_is_down_also_when_qgis_has_its_answer(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    dock.connect_server()
+    until(lambda: not shows(dock, dock.message)())
+    # Qt then gives the cached status, 200, with the error of the new one
+    replay.put(FRONT, SERVER, "", 502)
+    dock.connect_server()
+    until(lambda: not shows(dock, dock.message)())
+
+    assert "does not answer" in dock.notice.text()
+
+
+def test_the_panel_speaks_the_language_qgis_shows(window: Window) -> None:
+    QgsApplication.setTranslation("pl")  # as `qgis --lang pl` does, without a setting
+    plugin = goniec.classFactory(window)
+    try:
+        plugin.initGui()
+        assert plugin.dock.connect_button.text() == "Połącz"
+        plugin.unload()
+    finally:
+        QgsApplication.setTranslation("")
+
+
+def test_a_certificate_qgis_does_not_trust_is_told_with_the_way_to_trust_it(
+    replay: Replay, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    network = Network(replay.url(FRONT))
+    untrusted = QNetworkReply.NetworkError.SslHandshakeFailedError
+    monkeypatch.setattr(QNetworkReply, "error", lambda _: untrusted)
+
+    assert "Authorities" in ask(network, replay.url(FRONT, SERVER)).error
 
 
 def test_no_answer_of_a_server_left_behind_opens_anything(

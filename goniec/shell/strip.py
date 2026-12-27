@@ -22,7 +22,7 @@ from goniec.server import Lines, Terms
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
 
-_LINES = 5
+_LINES = 3
 """The height of the strip; more of its text scrolls."""
 _ADDRESS = re.compile(r"https?://[^\s<>\"]*[^\s<>\".,;)]")
 

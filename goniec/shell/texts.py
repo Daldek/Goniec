@@ -19,5 +19,5 @@ def tr(text: str, **values: object) -> str:
 
 def language() -> str:
     """Return the language to ask the servers for: they answer Polish or English."""
-    locale: str = QgsApplication.locale()
-    return "pl" if locale.startswith("pl") else "en"
+    shown: str = QgsApplication.instance().translation()
+    return "pl" if shown.startswith("pl") else "en"
