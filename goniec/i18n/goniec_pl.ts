@@ -160,6 +160,10 @@
             <translation>Goniec nie rozumie odpowiedzi serwera.</translation>
         </message>
         <message>
+            <source>HEC-HMS takes one table at a time: leave H or Q ticked, not both.</source>
+            <translation>HEC-HMS przyjmuje jedną tabelę naraz: zostaw zaznaczone H albo Q, nie oba.</translation>
+        </message>
+        <message>
             <source>Highest level [cm]</source>
             <translation>Najwyższy stan [cm]</translation>
         </message>
@@ -224,6 +228,10 @@
             <translation>Nazwa, rzeka lub kod</translation>
         </message>
         <message>
+            <source>No connection: {why}</source>
+            <translation>Brak połączenia. {why}</translation>
+        </message>
+        <message>
             <source>Now</source>
             <translation>Teraz</translation>
         </message>
@@ -266,6 +274,14 @@
         <message>
             <source>QGIS could not read the layer {name}.</source>
             <translation>QGIS nie odczytał warstwy {name}.</translation>
+        </message>
+        <message>
+            <source>QGIS does not trust the server's certificate. Add the authority that issued it in QGIS's options: Authentication → Manage Certificates → Authorities.</source>
+            <translation>QGIS nie ufa certyfikatowi serwera. Dodaj urząd, który go wystawił, w opcjach QGIS: Uwierzytelnianie → Zarządzanie certyfikatami → Urzędy.</translation>
+        </message>
+        <message>
+            <source>QGIS still shows its start page. Open a project, or add a layer in the tab „Layers”, to see the map.</source>
+            <translation>QGIS pokazuje jeszcze stronę startową. Żeby zobaczyć mapę, otwórz projekt albo dodaj warstwę w karcie „Warstwy”.</translation>
         </message>
         <message>
             <source>QGIS would send this connection's authentication to {host} too. For these layers add a connection to that address.</source>
@@ -400,12 +416,20 @@
             <translation>Liczby mają kropkę dziesiętną: taki separator ustaw w programie.</translation>
         </message>
         <message>
-            <source>The server did not answer: {why}</source>
-            <translation>Serwer nie odpowiedział: {why}</translation>
+            <source>The server cannot answer now. Try again later.</source>
+            <translation>Serwer teraz nie działa. Spróbuj później.</translation>
+        </message>
+        <message>
+            <source>The server did not answer in time.</source>
+            <translation>Serwer nie odpowiedział na czas.</translation>
         </message>
         <message>
             <source>The server does not answer. You see what it served on {date}.</source>
             <translation>Serwer nie odpowiada. Pokazane dane pochodzą z {date}.</translation>
+        </message>
+        <message>
+            <source>The server has no current data of this provider's stations.</source>
+            <translation>Serwer nie ma bieżących danych ze stacji tego dostawcy.</translation>
         </message>
         <message>
             <source>The server has no current data of this station.</source>
@@ -422,6 +446,10 @@
         <message>
             <source>The server has no stored hours of this station.</source>
             <translation>Serwer nie ma wartości godzinowych tej stacji.</translation>
+        </message>
+        <message>
+            <source>The server has nothing at this address.</source>
+            <translation>Pod tym adresem serwer nic nie ma.</translation>
         </message>
         <message>
             <source>The server's limit of requests is used up. Try again in {seconds} s.</source>
@@ -466,10 +494,6 @@
         <message>
             <source>Uncertainty of the location [m]</source>
             <translation>Niepewność położenia [m]</translation>
-        </message>
-        <message>
-            <source>Unit</source>
-            <translation>Jednostka</translation>
         </message>
         <message>
             <source>Value</source>

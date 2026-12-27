@@ -265,8 +265,8 @@ def test_a_station_shows_its_description_and_its_latest_values(
     assert about["Kind"] == "hydrological"
     assert "Catchment area [km²]" not in about  # no value, no row
     assert cells(module.now_table) == [
-        ["H – Stan wody", "101", "cm", "2026-11-23 12:30"],
-        ["Q – Przepływ", "1.72961", "m³/s", "2026-11-23 12:30"],
+        ["H – Stan wody", "101 cm", "2026-11-23 12:30"],
+        ["Q – Przepływ", "1.72961 m³/s", "2026-11-23 12:30"],
     ]
     assert module.now_text.text() == "operational data, unverified"
     (current,) = asked(replay, "/api/v1/current/read")
@@ -354,7 +354,7 @@ def test_a_line_chosen_without_a_tick_is_added(module: ObserwatorModule) -> None
     assert layer.name() == "Stacje: IMGW-PIB"
 
 
-def test_a_refusal_is_told_in_the_servers_words(
+def test_a_provider_without_current_data_is_told_from_a_refusal(
     module: ObserwatorModule, replay: Replay
 ) -> None:
     station = next(
@@ -363,12 +363,39 @@ def test_a_refusal_is_told_in_the_servers_words(
         if (each.kind, each.provider) == ("meteo", "CHMU")
     )
     refused = json.loads((RECORDED / "current-refused.json").read_bytes())
-    replay.put(SITE, "/api/v1/current/read", json.dumps(refused), 403)
+    path = "/api/v1/current/read"
+    for query in ("", f"?provider=CHMU&kind=hydro&station={SPINDLER}"):
+        replay.put(SITE, path + query, json.dumps(refused), 403)
 
     pick(module, station.code)
+    until(lambda: "no current data of this provider" in module.now_text.text())
+    pick(module, SPINDLER)  # the list of layers has the latest readings of its kind
     until(lambda: module.now_text.text() == refused["detail"])
 
     assert not module.now_table.rowCount()
+
+
+def test_a_long_name_of_a_variable_leaves_its_value_in_sight(
+    module: ObserwatorModule, window: Window, dock: GoniecDock
+) -> None:
+    module._definitions["H"] = "Stan wody rzeki, jeziora, zbiornika albo morza " * 2
+    window.window.setCentralWidget(window.canvas)
+    window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+    window.window.resize(1000, 900)
+    window.window.show()
+    dock.show()
+    pick(module, SPINDLER)
+    module.details.setCurrentWidget(module.now)
+    until(lambda: module.now_table.rowCount())
+    settle()
+
+    shown = module.now_table
+    last = shown.columnCount() - 1
+    assert shown.columnViewportPosition(last) + shown.columnWidth(last) <= (
+        shown.viewport().width()
+    )
+    assert shown.rowHeight(0) > shown.rowHeight(1)
+    assert module.details.height() > module.list.height()
 
 
 def test_the_answer_for_a_station_left_behind_is_not_shown(
@@ -636,6 +663,18 @@ def test_a_closed_station_opens_on_the_year_of_its_last_value(
     assert days == ["1994-11-01", "1995-10-31"]
 
 
+def test_hec_hms_is_asked_for_one_variable_only(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    series = with_series(module).series
+    series.program.setCurrentText("HEC-HMS")
+    series.hec_button.click()
+
+    assert "one table at a time" in series.hec_text.text()
+    settle()
+    assert not asked(replay, "/api/v1/series/hec")
+
+
 def test_a_refused_table_leaves_the_clipboard_alone(
     module: ObserwatorModule,
 ) -> None:
@@ -783,6 +822,7 @@ def test_a_click_on_the_map_chooses_the_nearest_station(
     )
     pick(module, SPINDLER)
 
+    module.search.setText("spindl")  # a search without the station clicked
     former = QgsMapToolPan(canvas)
     canvas.setMapTool(former)
     module.pick_button.setChecked(True)
@@ -793,6 +833,7 @@ def test_a_click_on_the_map_chooses_the_nearest_station(
     assert module._station is not None
     assert module._station.code == RABA
     assert module.model.stations[module.list.currentIndex().row()].code == RABA
+    assert module.title.text().endswith("Raba · IMGW · hydrological")
 
     module._tool.canvasClicked.emit(QgsPointXY(1e12, 1e12), Qt.MouseButton.LeftButton)
     assert module._station.code == RABA  # no place on Earth, and no failure
@@ -806,6 +847,21 @@ def test_a_click_on_the_map_chooses_the_nearest_station(
     module.pick_button.setChecked(True)
     module.leave()
     assert canvas.mapTool() is former
+
+
+def test_the_map_is_not_asked_for_on_qgiss_start_page(
+    module: ObserwatorModule, window: Window
+) -> None:
+    pick(module, RABA)  # the window of the tests is not shown, nor is its map
+    module.center_button.click()
+    assert "start page" in module.status.text()
+    module.pick_button.setChecked(True)
+    assert not module.pick_button.isChecked()
+
+    window.window.setCentralWidget(window.canvas)
+    window.window.show()
+    module.center_button.click()
+    assert module.status.text() == ""
 
 
 def test_the_last_known_stations_stand_in_for_a_server_that_is_down(

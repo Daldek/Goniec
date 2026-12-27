@@ -444,6 +444,11 @@ class SeriesTab(QWidget):  # type: ignore[misc]
         if not variables:
             self.hec_text.setText(tr("Choose H or Q."))
             return None
+        if form == "table" and self.program.currentData() == "hms" and variables[1:]:
+            self.hec_text.setText(
+                tr("HEC-HMS takes one table at a time: leave H or Q ticked, not both.")
+            )
+            return None
         return answers.query(
             self._base,
             "series hec",

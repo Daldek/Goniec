@@ -167,6 +167,12 @@ def described(
     return rows
 
 
+def station_line(station: Station) -> str:
+    """Return a station's name, river and provider."""
+    parts = (station.name, station.river, station.provider)
+    return " · ".join(part for part in parts if part)
+
+
 class StationList(QAbstractListModel):  # type: ignore[misc]
     """The stations a search leaves, by name."""
 
@@ -185,14 +191,12 @@ class StationList(QAbstractListModel):  # type: ignore[misc]
         return len(self.stations)
 
     def data(self, index: QModelIndex, role: int = 0) -> str | None:
-        """Return a station's line, its code and kind as the tool tip."""
+        """Return a station's line, its kind as the tool tip."""
         station = self.stations[index.row()]
         if role == Qt.ItemDataRole.DisplayRole:
-            return " · ".join(
-                part for part in (station.name, station.river, station.provider) if part
-            )
+            return f"{station_line(station)} · {station.code}"
         if role == Qt.ItemDataRole.ToolTipRole:
-            return f"{station.code} · {kind_text(station.kind)}"
+            return kind_text(station.kind)
         return None
 
 
@@ -209,6 +213,7 @@ class ObserwatorModule(Module):
         self._stations: dict[str, list[Station]] = {}
         self._datasets: dict[str, Dataset] = {}
         self._definitions: dict[str, str] = {}
+        self._latest: set[tuple[str, str]] = set()
         self._tries = 3
         self._again = QTimer(self)
         self._again.setSingleShot(True)
@@ -245,9 +250,9 @@ class ObserwatorModule(Module):
         above.addWidget(self.list, 1)
         above.addWidget(self.count)
 
-        self.about: QTableWidget = table()
+        self.about: QTableWidget = table(wraps=True)
         self.now = QWidget()
-        self.now_table: QTableWidget = table()
+        self.now_table: QTableWidget = table(wraps=True)
         self.now_text = QLabel()
         self.now_text.setWordWrap(True)
         self.now_text.setTextFormat(Qt.TextFormat.PlainText)
@@ -265,10 +270,22 @@ class ObserwatorModule(Module):
         if "series" in capabilities:
             self.details.addTab(scrolled(self.series), tr("Series"))
         self.details.setEnabled(False)
+        self.title = QLabel()
+        self.title.setWordWrap(True)
+        self.title.setTextFormat(Qt.TextFormat.PlainText)
+        self.title.setStyleSheet("font-weight: bold")
+        self.title.hide()
+        lower = QWidget()
+        chosen = QVBoxLayout(lower)
+        chosen.setContentsMargins(0, 0, 0, 0)
+        chosen.addWidget(self.title)
+        chosen.addWidget(self.details, 1)
 
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(upper)
-        split.addWidget(self.details)
+        split.addWidget(lower)
+        split.setSizes([100, 200])
+        split.setStretchFactor(0, 1)
         split.setStretchFactor(1, 2)
         self.layers = LayerList(self._add_layers)
         pages = QTabWidget()
@@ -322,7 +339,9 @@ class ObserwatorModule(Module):
         self._set_lines("stations", Lines())
         for each in collections:
             self.layers.offer(each.title, each)
-            if not each.is_latest:
+            if each.kind is not None:
+                self._latest.add((each.provider, each.kind))
+            else:
                 self._stations[each.id] = []
                 self.ask_kept(
                     f"{self._items(each)}?limit={answers.STATION_PAGE}",
@@ -394,6 +413,8 @@ class ObserwatorModule(Module):
         if station is self._station:
             return
         self._station = station
+        self.title.setText(f"{station_line(station)} · {kind_text(station.kind)}")
+        self.title.show()
         self.details.setEnabled(True)
         self.center_button.setEnabled(station.point is not None)
         self._describe()
@@ -424,7 +445,7 @@ class ObserwatorModule(Module):
 
     def _show_current(self, answer: Answer) -> None:
         if answer.error:
-            self.now_text.setText(why(answer))
+            self.now_text.setText(self._no_current(answer))
             return
         try:
             current = answers.read_current(answer.body)
@@ -436,12 +457,11 @@ class ObserwatorModule(Module):
             return
         fill(
             self.now_table,
-            (tr("Variable"), tr("Value"), tr("Unit"), tr("Time (UTC)")),
+            (tr("Variable"), tr("Value"), tr("Time (UTC)")),
             [
                 (
                     answers.variable_text(each.variable, self._definitions),
-                    answers.shown(each.value),
-                    answers.unit_text(each.unit),
+                    f"{answers.shown(each.value)} {answers.unit_text(each.unit)}",
                     answers.time_text(each.time),
                 )
                 for each in current.readings
@@ -451,7 +471,32 @@ class ObserwatorModule(Module):
         self.now_text.setText("" if is_verified else unverified_text())
         self._set_lines("current", current.lines)
 
+    def _no_current(self, answer: Answer) -> str:
+        """Return why there are no latest values.
+
+        A server refuses those it does not offer in the words of its options; the list
+        of its collections says for whose stations it has them.
+        """
+        assert self._station is not None
+        served = (self._station.provider, self._station.kind) in self._latest
+        if answer.status in (400, 403) and not served:
+            return tr("The server has no current data of this provider's stations.")
+        return why(answer)
+
     # --- the map --------------------------------------------------------------
+
+    def _has_map(self) -> bool:
+        """Tell whether QGIS shows its map, and say why there is nothing to see."""
+        shown: bool = self.context.iface.mapCanvas().isVisible()
+        text = tr(
+            "QGIS still shows its start page. Open a project, or add a layer in the "
+            "tab „Layers”, to see the map."
+        )
+        if not shown:
+            self.say(text)
+        elif self.status.text() == text:
+            self.say("")
+        return shown
 
     def _to_map(self, inverse: bool = False) -> QgsCoordinateTransform:
         """Return the way from longitude and latitude to the map, or back."""
@@ -464,6 +509,8 @@ class ObserwatorModule(Module):
     def _center(self) -> None:
         assert self._station is not None
         assert self._station.point is not None
+        if not self._has_map():
+            return
         canvas = self.context.iface.mapCanvas()
         to_map = self._to_map()
         place = QgsPointXY(*self._station.point)
@@ -477,7 +524,9 @@ class ObserwatorModule(Module):
 
     def _pick(self, on: bool) -> None:
         canvas = self.context.iface.mapCanvas()
-        if on:
+        if on and not self._has_map():
+            self.pick_button.setChecked(False)
+        elif on:
             self._former_tool = canvas.mapTool()
             canvas.setMapTool(self._tool)
         elif canvas.mapTool() is self._tool:
@@ -511,9 +560,10 @@ class ObserwatorModule(Module):
         if station is None:
             return
         self.choose(station)
-        if station in self.model.stations:
-            row = self.model.stations.index(station)
-            self.list.setCurrentIndex(self.model.index(row))
+        if station not in self.model.stations:
+            self.search.clear()  # the list shows the station chosen
+        row = self.model.stations.index(station)
+        self.list.setCurrentIndex(self.model.index(row))
 
     # --- layers ---------------------------------------------------------------
 
@@ -561,7 +611,7 @@ class ObserwatorModule(Module):
 
     def _add_layer(self, collection: Collection, answer: Answer) -> None:
         if answer.error:
-            self.say(why(answer))
+            self.say(f"{collection.title}: {why(answer)}")
             return
         ogcapi = self.context.ogcapi
         assert ogcapi is not None
