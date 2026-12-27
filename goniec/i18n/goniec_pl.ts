@@ -428,6 +428,10 @@
             <translation>Ostatnia obserwacja [UTC]</translation>
         </message>
         <message>
+            <source>Last observation, local time</source>
+            <translation>Ostatnia obserwacja, czas lokalny</translation>
+        </message>
+        <message>
             <source>Last year of the series</source>
             <translation>Ostatni rok szeregów</translation>
         </message>

@@ -25,6 +25,7 @@ from goniec.obserwator import answers, words
 from goniec.obserwator.answers import Station
 from goniec.obserwator.facts import FACTS, Fact, taken_apart
 from goniec.obserwator.words import Registry
+from goniec.shell.texts import tr
 
 _BOOKKEEPING = frozenset(
     # `id` is QGIS's name of the feature's id, which is the station's code
@@ -32,7 +33,8 @@ _BOOKKEEPING = frozenset(
 )
 """Fields that repeat another one or are keys of the server, not a fact of a station."""
 
-_WHOLE = (QMetaType.Type.Int, QMetaType.Type.LongLong)
+_EMPTIED = (QMetaType.Type.Int, QMetaType.Type.LongLong, QMetaType.Type.Bool)
+"""The types whose empty value QGIS's cache of features loses."""
 
 _FORMATS = {
     QMetaType.Type.QDate: "yyyy-MM-dd",
@@ -102,18 +104,29 @@ def set_fields(
 
     added: dict[str, list[str]] = {}
     mended = {}
+    nested = {fact.name: fact for fact in FACTS if fact.group in served}
     for field in layer.fields():
         name = field.name()
         gaps = any(each.get(name) is None for each in flat)
-        if field.type() in _WHOLE and name in values and gaps and name not in hidden:
-            # QGIS's own cache of features gives an empty whole number as 0 from the
-            # second reading on (seen in 3.44 and 4.4)
-            whole = f"{name}_given"
-            mended[whole] = name
-            added[name] = [whole]
-            hidden |= {name}
+        if field.type() not in _EMPTIED or name not in values or name in hidden:
+            continue
+        # QGIS's own cache of features gives an empty whole number as 0 and an empty
+        # flag as false from the second reading on (seen in 3.44 and 4.4)
+        if not gaps:
+            continue
+        kind = field.type()
+        if fact := nested.get(name):
+            kind = _TYPES.get(fact.form, QMetaType.Type.QString)
+            expression = _expression(fact, flat, registry)
+        elif 0 not in values[name]:
             expression = f"nullif({QgsExpression.quotedColumnRef(name)}, 0)"
-            layer.addExpressionField(expression, QgsField(whole, field.type()))
+        else:
+            continue  # a 0 of the server is a value here
+        given = f"{name}_given"
+        mended[given] = name
+        added[name] = [given]
+        hidden |= {name}
+        layer.addExpressionField(expression, QgsField(given, kind))
     if "depths_m" in served and "depths_m" in values:
         # as the server has it flat, by the codes of the variables
         mended["depths_in_words"] = "depths_m"
@@ -137,7 +150,10 @@ def set_fields(
 
     for number, field in enumerate(layer.fields()):
         name = field.name()
-        text = words.field_text(mended.get(name, name), registry.definitions)
+        source = mended.get(name, name)
+        text = words.field_text(source, registry.definitions)
+        if name == "last_observation" and field.type() == QMetaType.Type.QDateTime:
+            text = tr("Last observation, local time")  # as QGIS shows it
         unit = f" [{units[name]}]" if name in units else ""
         layer.setFieldAlias(number, text + unit)
         if name in hidden:
@@ -146,7 +162,7 @@ def set_fields(
             form = {"display_format": shown, "field_format": shown, "allow_null": True}
             layer.setEditorWidgetSetup(number, QgsEditorWidgetSetup("DateTime", form))
         elif name not in in_words:
-            pairs = _in_words(name, values.get(name, set()), registry)
+            pairs = _in_words(source, values.get(source, set()), registry)
             if pairs:
                 setup = QgsEditorWidgetSetup("ValueMap", {"map": pairs})
                 layer.setEditorWidgetSetup(number, setup)

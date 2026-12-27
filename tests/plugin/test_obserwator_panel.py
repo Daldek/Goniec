@@ -1463,6 +1463,59 @@ def test_the_facts_a_server_gives_flat_are_not_there_twice(
     ]
 
 
+def test_a_zero_of_a_flat_fact_stays_and_a_missing_one_does_not(
+    qgis_app: QgsApplication,
+) -> None:
+    # as QGIS's cache of features has them: 0 and false also where there is none
+    kinds = {
+        "syke": "string",
+        "gauge_zero_n60_cm": "integer",
+        "hydrogeology": "string",
+        "automatic": "boolean",
+        "last_observation": "datetime",
+    }
+    fields = "&".join(f"field={name}:{kind}" for name, kind in kinds.items())
+    layer = QgsVectorLayer(f"Point?{fields}", "", "memory")
+    served = [
+        {
+            "syke": json.dumps({"height_systems": {"N60": zero}}),
+            "gauge_zero_n60_cm": zero,
+            "hydrogeology": json.dumps({"automatic": is_automatic}),
+            "automatic": is_automatic,
+            "last_observation": "2026-12-07T11:35:07Z",
+        }
+        for zero, is_automatic in ((0, False), (None, None), (12, True))
+    ]
+    for each in served:
+        feature = QgsFeature(layer.fields())
+        feature.setAttributes(
+            [
+                each["syke"],
+                each["gauge_zero_n60_cm"] or 0,
+                each["hydrogeology"],
+                bool(each["automatic"]),
+                QDateTime.currentDateTime(),
+            ]
+        )
+        layer.dataProvider().addFeature(feature)
+
+    stations = [Station("1", "X", None, each) for each in served]
+    set_fields(layer, stations, Registry(), is_latest=False)
+
+    assert columns(layer) == [
+        "Gauge zero in N60 [cm]",
+        "Automatic measurement",
+        "Last observation, local time",
+    ]
+    zeros = [
+        displayed(layer, each, "gauge_zero_n60_cm_given")
+        for each in layer.getFeatures()
+    ]
+    flags = [displayed(layer, each, "automatic_given") for each in layer.getFeatures()]
+    assert (zeros[0], zeros[1] in ("", "NULL"), zeros[2]) == ("0", True, "12")
+    assert flags == ["no", "", "yes"]
+
+
 def test_the_unit_of_a_reading_is_in_the_name_of_its_column(
     module: ObserwatorModule,
 ) -> None:
