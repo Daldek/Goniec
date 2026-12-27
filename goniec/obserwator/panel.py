@@ -608,7 +608,7 @@ class ObserwatorModule(Module):
     def _add_each(self, collections: list[Collection]) -> None:
         for each in collections:
             # one feature brings the lines of the collection's data
-            self.context.network.get(
+            self.context.network.get_as_layer(
                 f"{self._items(each)}?limit=1", partial(self._add_layer, each)
             )
 
@@ -629,4 +629,10 @@ class ObserwatorModule(Module):
         if layer.isValid():
             add_to_map(layer)
         else:
-            self.say(tr("QGIS could not read the layer {name}.", name=layer.name()))
+            self.say(
+                tr(
+                    "QGIS could not read the layer {name}. The reason is in its log: "
+                    "View → Panels → Log Messages.",
+                    name=layer.name(),
+                )
+            )

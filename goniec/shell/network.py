@@ -12,7 +12,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from qgis.core import QgsApplication, QgsNetworkAccessManager
+from qgis.core import (
+    QgsApplication,
+    QgsNetworkAccessManager,
+    QgsNetworkContentFetcherTask,
+    QgsTask,
+)
 from qgis.PyQt.QtCore import QObject, QStandardPaths, QUrl
 from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 
@@ -93,7 +98,8 @@ def _failure(reply: QNetworkReply) -> str:
         return tr(
             "QGIS does not trust the server's certificate. Add the authority that "
             "issued it in QGIS's options: Authentication → Manage Certificates → "
-            "Authorities."
+            "Authorities. To ignore the error is not enough: map layers then stay "
+            "without data."
         )
     if error in (kinds.OperationCanceledError, kinds.TimeoutError):
         return tr("The server did not answer in time.")
@@ -103,6 +109,40 @@ def _failure(reply: QNetworkReply) -> str:
         return tr("The server cannot answer now. Try again later.")
     words: str = reply.errorString()
     return words
+
+
+def _answer(reply: QNetworkReply) -> Answer:
+    """Return what a finished request brought."""
+    status = reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute)
+    failed = reply.error() != QNetworkReply.NetworkError.NoError
+    return Answer(
+        url=reply.url().toString(),
+        status=status,
+        headers={
+            bytes(name).decode("latin-1").lower(): bytes(value).decode("latin-1")
+            for name, value in reply.rawHeaderPairs()
+        },
+        body=bytes(reply.readAll()),
+        error=_failure(reply) if failed else "",
+        is_down=failed and (status is None or reply.error() in _SERVER_ERRORS),
+    )
+
+
+class _LayerRequest(QgsNetworkContentFetcherTask):  # type: ignore[misc]
+    """A request from a background thread, where QGIS's layers make theirs."""
+
+    def __init__(
+        self, request: QNetworkRequest, done: Callable[[_LayerRequest], None]
+    ) -> None:
+        flags = QgsTask.Flag
+        super().__init__(
+            request, "", flags.CanCancel | flags.Hidden | flags.Silent, "Goniec"
+        )
+        self._done = done
+
+    def finished(self, result: bool) -> None:
+        """Tell the main thread; QGIS calls it there, before it drops the task."""
+        self._done(self)
 
 
 class Network(QObject):  # type: ignore[misc]
@@ -124,6 +164,7 @@ class Network(QObject):  # type: ignore[misc]
         self._origin = origin(address)
         self._authcfg = authcfg
         self._pending: dict[QNetworkReply, Callable[[Answer], None]] = {}
+        self._tasks: dict[_LayerRequest, Callable[[Answer], None]] = {}
         place = QStandardPaths.StandardLocation.CacheLocation
         self._kept = Kept(Path(QStandardPaths.writableLocation(place)) / "goniec")
 
@@ -131,8 +172,7 @@ class Network(QObject):  # type: ignore[misc]
         """Return the authentication for an address: the connection's own only."""
         return self._authcfg if origin(url) == self._origin else ""
 
-    def get(self, url: str, then: Callable[[Answer], None]) -> None:
-        """Ask for an address and give the answer to `then`, unless closed before."""
+    def _request(self, url: str) -> QNetworkRequest:
         request = QNetworkRequest(QUrl(url))
         request.setRawHeader(b"Accept-Language", language().encode())
         policy = QNetworkRequest.RedirectPolicy.NoLessSafeRedirectPolicy
@@ -143,9 +183,28 @@ class Network(QObject):  # type: ignore[misc]
         request.setAttribute(
             QNetworkRequest.Attribute.RedirectPolicyAttribute, _number(policy)
         )
-        reply = QgsNetworkAccessManager.instance().get(request)
+        return request
+
+    def get(self, url: str, then: Callable[[Answer], None]) -> None:
+        """Ask for an address and give the answer to `then`, unless closed before."""
+        reply = QgsNetworkAccessManager.instance().get(self._request(url))
         self._pending[reply] = then
         reply.finished.connect(lambda: self._finished(reply))
+
+    def get_as_layer(self, url: str, then: Callable[[Answer], None]) -> None:
+        """Ask as QGIS's layers do, to learn whether a layer would get its data.
+
+        They ask from background threads, where QGIS may fail although `get` does not:
+        a certificate error that a person ignored counts in the main thread only (seen
+        in QGIS 4.4), and the layer stays empty without a word.
+        """
+        task = _LayerRequest(self._request(url), self._layer_answered)
+        self._tasks[task] = then
+        QgsApplication.taskManager().addTask(task)
+
+    def _layer_answered(self, task: _LayerRequest) -> None:
+        if then := self._tasks.pop(task, None):
+            then(_answer(task.reply()))
 
     def get_kept(self, url: str, then: Callable[[Answer], None]) -> None:
         """Ask for an address and keep the answer for when the server cannot give one.
@@ -165,34 +224,19 @@ class Network(QObject):  # type: ignore[misc]
 
     def close(self) -> None:
         """Drop every request under way; none of them is answered any more."""
-        pending = list(self._pending)
+        pending, tasks = list(self._pending), list(self._tasks)
         self._pending.clear()
+        self._tasks.clear()
+        for task in tasks:
+            task.cancel()
         for reply in pending:
             reply.abort()
 
     def _finished(self, reply: QNetworkReply) -> None:
         then = self._pending.pop(reply, None)
         reply.deleteLater()
-        if then is None:
-            return
-        attribute = QNetworkRequest.Attribute.HttpStatusCodeAttribute
-        failed = reply.error() != QNetworkReply.NetworkError.NoError
-        status = reply.attribute(attribute)
-        then(
-            Answer(
-                url=reply.url().toString(),
-                status=status,
-                headers={
-                    bytes(name).decode("latin-1").lower(): bytes(value).decode(
-                        "latin-1"
-                    )
-                    for name, value in reply.rawHeaderPairs()
-                },
-                body=bytes(reply.readAll()),
-                error=_failure(reply) if failed else "",
-                is_down=failed and (status is None or reply.error() in _SERVER_ERRORS),
-            )
-        )
+        if then is not None:
+            then(_answer(reply))
 
 
 class Latest:
