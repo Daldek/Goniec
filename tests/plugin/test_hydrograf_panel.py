@@ -146,6 +146,22 @@ def test_a_project_keeps_the_layer_its_line_and_its_colours(
     assert style.layerName() == "streams"
 
 
+def test_a_layer_of_a_project_opened_again_does_not_ask_for_the_whole_world(
+    module: HydrografModule, replay: Replay, tmp_path: Path
+) -> None:
+    add(module, STREAMS, "hydrograf-terrain")
+    path = str(tmp_path / "project.qgs")
+    assert QgsProject.instance().write(path)
+    again = QgsProject()
+    assert again.read(path)
+    layers = list(again.mapLayers().values())
+    before = len(tiles(replay))
+
+    drawn(layers, layers[0].extent(), 40_000)  # as „Zoom to layer” does
+
+    assert len(tiles(replay)) == before
+
+
 def test_the_streams_are_drawn_over_the_land_cover(
     module: HydrografModule, replay: Replay
 ) -> None:
