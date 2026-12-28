@@ -71,8 +71,14 @@ goniec/obserwator/series.py # the sections of the series, its files and HEC's ta
 goniec/obserwator/layer_list.py  # the map layers by country, to tick
 goniec/obserwator/layers.py # a kind of stations as QGIS's own OAPIF layer, its style
 goniec/obserwator/words.py  # the server's keys in words
+goniec/hydrograf/answers.py # Hydrograf's collections of tiles as plain data; no QGIS
+goniec/hydrograf/layers.py  # a collection as QGIS's own tile layer, its style
+goniec/hydrograf/panel.py   # its part of the panel: the list of its layers
+goniec/hydrograf/words.py   # its layers in words
 goniec/shell/plugin.py      # what QGIS loads: button, menu, options, translation, panel
 goniec/shell/dock.py        # the panel: connecting, terms of service, a tab per service
+goniec/shell/terms_page.py  # the terms of a service, to accept
+goniec/shell/marks.py       # the signs beside layers whose service is away
 goniec/shell/options.py     # the page „Goniec” of QGIS's options: the connections
 goniec/shell/modules.py     # the framework of the modules; plugin.py lists them
 goniec/shell/look.py        # the tokens of Nogat's pages as a style sheet, light and dark
@@ -93,6 +99,7 @@ tests/replay.py             # recorded answers served on loopback
 | For | Read |
 |---|---|
 | What it is, how to use it | [README.md](README.md), [docs/USAGE.md](docs/USAGE.md) |
+| What it takes from a server | [docs/SERVERS.md](docs/SERVERS.md) |
 | Why it is the way it is | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | The recorded answers | [tests/fixtures/README.md](tests/fixtures/README.md) |
 | Changes | [CHANGELOG.md](CHANGELOG.md) |

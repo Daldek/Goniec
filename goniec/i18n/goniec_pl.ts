@@ -68,6 +68,10 @@
             <translation>Stan alarmowy [cm]</translation>
         </message>
         <message>
+            <source>Arable land</source>
+            <translation>Grunt orny</translation>
+        </message>
+        <message>
             <source>Austria</source>
             <translation>Austria</translation>
         </message>
@@ -98,6 +102,10 @@
         <message>
             <source>CBDH number</source>
             <translation>Numer CBDH</translation>
+        </message>
+        <message>
+            <source>Canals</source>
+            <translation>Kanały</translation>
         </message>
         <message>
             <source>Catchment</source>
@@ -232,6 +240,10 @@
             <translation>Powiat</translation>
         </message>
         <message>
+            <source>Ditches</source>
+            <translation>Rowy</translation>
+        </message>
+        <message>
             <source>Download</source>
             <translation>Pobierz</translation>
         </message>
@@ -278,6 +290,18 @@
         <message>
             <source>Flood degrees are set by</source>
             <translation>Stopnie powodziowe według</translation>
+        </message>
+        <message>
+            <source>Flow lines</source>
+            <translation>Linie spływu</translation>
+        </message>
+        <message>
+            <source>Flow lines from {area}</source>
+            <translation>Linie spływu od {area}</translation>
+        </message>
+        <message>
+            <source>Forest</source>
+            <translation>Las</translation>
         </message>
         <message>
             <source>France</source>
@@ -400,8 +424,16 @@
             <translation>Identyfikator</translation>
         </message>
         <message>
+            <source>Industrial buildings</source>
+            <translation>Zabudowa przemysłowa</translation>
+        </message>
+        <message>
             <source>Information on the station</source>
             <translation>Informacje o stacji</translation>
+        </message>
+        <message>
+            <source>Inlets</source>
+            <translation>Wloty</translation>
         </message>
         <message>
             <source>Institution</source>
@@ -424,6 +456,10 @@
             <translation>Irlandia</translation>
         </message>
         <message>
+            <source>Junctions and storages</source>
+            <translation>Połączenia i zbiorniki</translation>
+        </message>
+        <message>
             <source>Kind</source>
             <translation>Rodzaj</translation>
         </message>
@@ -434,6 +470,10 @@
         <message>
             <source>Lake</source>
             <translation>Jezioro</translation>
+        </message>
+        <message>
+            <source>Land cover</source>
+            <translation>Pokrycie terenu</translation>
         </message>
         <message>
             <source>Last day, as the provider has it</source>
@@ -462,6 +502,10 @@
         <message>
             <source>Layers with your own style stay in the project and are not read again: {names}.</source>
             <translation>Warstwy z twoim własnym stylem zostają w projekcie i nie są już odświeżane: {names}.</translation>
+        </message>
+        <message>
+            <source>Lines along which water runs down, computed from the terrain model, each from the place where it drains {area}. Computed, not surveyed: a line may be dry, or a ditch. The more a line drains, the wider it is.</source>
+            <translation>Linie, którymi spływa woda, wyznaczone z numerycznego modelu terenu – każda od miejsca, w którym odwadnia {area}. To wynik obliczeń, nie pomiaru w terenie: linia może być sucha albo biec rowem. Im większy obszar odwadnia, tym jest grubsza.</translation>
         </message>
         <message>
             <source>Lithology</source>
@@ -498,6 +542,10 @@
         <message>
             <source>Main river basin</source>
             <translation>Dorzecze</translation>
+        </message>
+        <message>
+            <source>Meadow and pasture</source>
+            <translation>Łąka, pastwisko</translation>
         </message>
         <message>
             <source>Meaning</source>
@@ -636,6 +684,10 @@
             <translation>Inne</translation>
         </message>
         <message>
+            <source>Outlets</source>
+            <translation>Wyloty</translation>
+        </message>
+        <message>
             <source>Owner</source>
             <translation>Właściciel</translation>
         </message>
@@ -650,6 +702,14 @@
         <message>
             <source>Pick on the map</source>
             <translation>Wskaż na mapie</translation>
+        </message>
+        <message>
+            <source>Pipes</source>
+            <translation>Przewody</translation>
+        </message>
+        <message>
+            <source>Places of the terrain model without an outflow: the darker, the deeper, down to 2 m and more. It is an image: depths cannot be read from it.</source>
+            <translation>Miejsca numerycznego modelu terenu bez odpływu: im ciemniejsze, tym głębsze, do 2 m i więcej. To obraz – nie da się z niego odczytać głębokości.</translation>
         </message>
         <message>
             <source>Platform</source>
@@ -678,6 +738,10 @@
         <message>
             <source>Province</source>
             <translation>Województwo</translation>
+        </message>
+        <message>
+            <source>QGIS could not read the layer {name}. The reason is in its log: View → Panels → Log Messages.</source>
+            <translation>QGIS nie mógł wczytać warstwy {name}. Przyczyna jest w jego dzienniku: Widok → Panele → Komunikaty.</translation>
         </message>
         <message>
             <source>QGIS could not read this layer. The reason is in its log: View → Panels → Log Messages.</source>
@@ -740,12 +804,24 @@
             <translation>Monitoring badawczy</translation>
         </message>
         <message>
+            <source>Residential buildings</source>
+            <translation>Zabudowa mieszkaniowa</translation>
+        </message>
+        <message>
             <source>River kilometre [km]</source>
             <translation>Kilometr rzeki [km]</translation>
         </message>
         <message>
             <source>River or lake</source>
             <translation>Rzeka lub jezioro</translation>
+        </message>
+        <message>
+            <source>Rivers and streams</source>
+            <translation>Rzeki i strumienie</translation>
+        </message>
+        <message>
+            <source>Road or square</source>
+            <translation>Droga, plac</translation>
         </message>
         <message>
             <source>Rows: {count}</source>
@@ -800,6 +876,10 @@
             <translation>Pokaż na mapie</translation>
         </message>
         <message>
+            <source>Show the terms of service</source>
+            <translation>Pokaż regulamin</translation>
+        </message>
+        <message>
             <source>Shows the current measurements and their layers in this project, read again every 10 minutes.</source>
             <translation>Pokazuje w tym projekcie pomiary bieżące i ich warstwy, odświeżane co 10 minut.</translation>
         </message>
@@ -848,6 +928,10 @@
             <translation>Stacje z szeregami pomiarów</translation>
         </message>
         <message>
+            <source>Storm sewers</source>
+            <translation>Kanalizacja deszczowa</translation>
+        </message>
+        <message>
             <source>Stratigraphy</source>
             <translation>Stratygrafia</translation>
         </message>
@@ -874,6 +958,14 @@
         <message>
             <source>Terms of the providers</source>
             <translation>Warunki dostawców danych</translation>
+        </message>
+        <message>
+            <source>Terrain depressions</source>
+            <translation>Zagłębienia terenu</translation>
+        </message>
+        <message>
+            <source>Terrain model</source>
+            <translation>Numeryczny model terenu (NMT)</translation>
         </message>
         <message>
             <source>The address has no part after ? or #.</source>
@@ -904,6 +996,22 @@
             <translation>Pliku nie zapisano: {why}</translation>
         </message>
         <message>
+            <source>The heights of the terrain model in colours, with hill shading. It is an image: heights cannot be read from it.</source>
+            <translation>Wysokości numerycznego modelu terenu w kolorach, z cieniowaniem rzeźby. To obraz – nie da się z niego odczytać wysokości.</translation>
+        </message>
+        <message>
+            <source>The lakes, ponds and broad rivers of the topographic database BDOT10k. The smallest ones appear as you zoom in.</source>
+            <translation>Jeziora, stawy i szerokie rzeki z bazy BDOT10k. Najmniejsze widać dopiero w zbliżeniu.</translation>
+        </message>
+        <message>
+            <source>The land cover of the topographic database BDOT10k, in the classes from which Hydrograf takes the curve number (CN).</source>
+            <translation>Pokrycie terenu z bazy BDOT10k w klasach, z których Hydrograf wyznacza numer krzywej odpływu (CN).</translation>
+        </message>
+        <message>
+            <source>The layers go into the group „Hydrograf” of your project, under your points, lines and areas.</source>
+            <translation>Warstwy trafiają do grupy „Hydrograf” w projekcie, pod Twoje punkty, linie i obszary.</translation>
+        </message>
+        <message>
             <source>The layers go into the group „Obserwator” of your project, by country, with the symbols of this page.</source>
             <translation>Warstwy trafią do grupy „Obserwator” w twoim projekcie, według krajów i z symbolami jak na stronie.</translation>
         </message>
@@ -920,6 +1028,10 @@
             <translation>Te warstwy już są w projekcie i zostają bez zmian.</translation>
         </message>
         <message>
+            <source>The rivers, canals and ditches of the topographic database BDOT10k. The ditches appear as you zoom in.</source>
+            <translation>Rzeki, kanały i rowy z bazy BDOT10k. Rowy widać dopiero w zbliżeniu.</translation>
+        </message>
+        <message>
             <source>The server cannot answer now. Try again later.</source>
             <translation>Serwer teraz nie działa. Spróbuj później.</translation>
         </message>
@@ -932,8 +1044,16 @@
             <translation>Serwer nie odpowiada. Pokazane dane pochodzą z {date}.</translation>
         </message>
         <message>
+            <source>The server has no data of {name}.</source>
+            <translation>Serwer nie ma danych: {name}.</translation>
+        </message>
+        <message>
             <source>The server has nothing at this address.</source>
             <translation>Pod tym adresem serwer nic nie ma.</translation>
+        </message>
+        <message>
+            <source>The storm sewers the operator of this server added: pipes, inlets, outlets and other nodes.</source>
+            <translation>Kanalizacja deszczowa dodana przez operatora tego serwera: przewody, wloty, wyloty i pozostałe węzły.</translation>
         </message>
         <message>
             <source>The terms of service are not accepted, so Goniec shows no data.</source>
@@ -942,6 +1062,10 @@
         <message>
             <source>This address is no server of a Nogat tool.</source>
             <translation>Pod tym adresem nie działa serwer, z którym Goniec umie się połączyć.</translation>
+        </message>
+        <message>
+            <source>This server has no map layers.</source>
+            <translation>Ten serwer nie ma warstw mapy.</translation>
         </message>
         <message>
             <source>This server has no service that Goniec knows.</source>
@@ -1044,6 +1168,14 @@
             <translation>Stan ostrzegawczy [cm]</translation>
         </message>
         <message>
+            <source>Water</source>
+            <translation>Woda</translation>
+        </message>
+        <message>
+            <source>Water bodies</source>
+            <translation>Zbiorniki wodne</translation>
+        </message>
+        <message>
             <source>Water level</source>
             <translation>Stan wody</translation>
         </message>
@@ -1070,6 +1202,10 @@
         <message>
             <source>Water temperature</source>
             <translation>Temperatura wody</translation>
+        </message>
+        <message>
+            <source>Watercourses</source>
+            <translation>Cieki</translation>
         </message>
         <message>
             <source>What the fields are</source>
@@ -1340,16 +1476,28 @@
             <translation>{layer}: bieżące pomiary nie są jeszcze gotowe. Warstwa pojawi się sama, najdalej za kilka minut.</translation>
         </message>
         <message>
+            <source>{name} did not answer when the project was opened. Open the project again to read this layer.</source>
+            <translation>{name} nie odpowiadał podczas otwierania projektu. Otwórz projekt ponownie, żeby wczytać tę warstwę.</translation>
+        </message>
+        <message>
+            <source>{name} gives no data now. The layer stays in the project and works again when the service is back.</source>
+            <translation>{name} nie podaje teraz danych. Warstwa zostaje w projekcie i zadziała znowu, gdy serwis wróci.</translation>
+        </message>
+        <message>
             <source>{name} is starting. Its stations and series appear here by themselves in a while.</source>
             <translation>{name} się uruchamia. Stacje i szeregi pojawią się tu same za chwilę.</translation>
         </message>
         <message>
-            <source>{name} is unavailable now. Try again later.</source>
-            <translation>{name}: usługa jest teraz niedostępna. Spróbuj ponownie później.</translation>
+            <source>{name} is unavailable now. It appears here by itself when it answers again.</source>
+            <translation>{name} jest teraz niedostępny. Pojawi się tu sam, gdy znów odpowie.</translation>
         </message>
         <message>
-            <source>{name} {version} serves version {served} of its API and Goniec knows version {spoken}. Update Goniec or choose another server.</source>
-            <translation>Goniec nie współpracuje z tą wersją usługi: {name} {version} ma API w wersji {served}, a Goniec zna wersję {spoken}. Zaktualizuj Gońca albo wybierz inny serwer.</translation>
+            <source>{name} {version} is newer than this Goniec: update Goniec in „Plugins → Manage and Install Plugins…”. (The service speaks version {served} of its API, Goniec version {spoken}.)</source>
+            <translation>{name} {version} jest nowszy niż ten Goniec: zaktualizuj Gońca w oknie „Wtyczki → Zarządzanie wtyczkami…”. (Serwis używa API w wersji {served}, Goniec w wersji {spoken}).</translation>
+        </message>
+        <message>
+            <source>{name} {version} is older than this Goniec needs: its operator can update it. (The service speaks version {served} of its API, Goniec version {spoken}.)</source>
+            <translation>{name} {version} jest starszy, niż wymaga ten Goniec: może go zaktualizować operator serwisu. (Serwis używa API w wersji {served}, Goniec w wersji {spoken}).</translation>
         </message>
         <message>
             <source>{shown} of {total}</source>

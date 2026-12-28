@@ -14,7 +14,13 @@ import translations
 
 ROOT = Path(__file__).parents[2]
 FOLDER = ROOT / "goniec"
-HOSTS = {"github.com", "www.w3.org", "creativecommons.org", "example.org"}
+HOSTS = {
+    "github.com",
+    "www.w3.org",
+    "www.opengis.net",
+    "creativecommons.org",
+    "example.org",
+}
 """Where an address in the plugin may lead: never to a server of an operator."""
 COMPILED = {".pyc", ".so", ".dll", ".dylib", ".pyd", ".exe"}
 

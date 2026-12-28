@@ -1,0 +1,153 @@
+{
+ "title": "Storm sewers",
+ "dataType": "vector",
+ "crs": "http://www.opengis.net/def/crs/EPSG/0/3857",
+ "tileMatrixSetURI": "http://www.opengis.net/def/tilematrixset/OGC/1.0/WebMercatorQuad",
+ "links": [
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/hydrograf-sewer/tiles/WebMercatorQuad",
+   "rel": "self",
+   "type": "application/json",
+   "title": "This tile set"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/tileMatrixSets/WebMercatorQuad",
+   "rel": "http://www.opengis.net/def/rel/ogc/1.0/tiling-scheme",
+   "type": "application/json",
+   "title": "WebMercatorQuad"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/hydrograf-sewer/tiles/WebMercatorQuad/{tileMatrix}/{tileRow}/{tileCol}",
+   "rel": "item",
+   "type": "application/vnd.mapbox-vector-tile",
+   "title": "The tiles",
+   "templated": true
+  }
+ ],
+ "layers": [
+  {
+   "id": "sewer_lines",
+   "dataType": "vector",
+   "geometryDimension": 1,
+   "minTileMatrix": "9",
+   "maxTileMatrix": "20",
+   "propertiesSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "id": "sewer_nodes",
+   "dataType": "vector",
+   "geometryDimension": 0,
+   "minTileMatrix": "9",
+   "maxTileMatrix": "20",
+   "propertiesSchema": {
+    "type": "object",
+    "properties": {
+     "node_type": {
+      "type": "string",
+      "title": "Role"
+     }
+    }
+   }
+  }
+ ],
+ "boundingBox": {
+  "lowerLeft": [
+   20.473105,
+   52.350352
+  ],
+  "upperRight": [
+   20.479127,
+   52.35492
+  ],
+  "crs": "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+ },
+ "tileMatrixSetLimits": [
+  {
+   "tileMatrix": "9",
+   "minTileRow": 168,
+   "maxTileRow": 168,
+   "minTileCol": 285,
+   "maxTileCol": 285
+  },
+  {
+   "tileMatrix": "10",
+   "minTileRow": 336,
+   "maxTileRow": 336,
+   "minTileCol": 570,
+   "maxTileCol": 570
+  },
+  {
+   "tileMatrix": "11",
+   "minTileRow": 673,
+   "maxTileRow": 673,
+   "minTileCol": 1140,
+   "maxTileCol": 1140
+  },
+  {
+   "tileMatrix": "12",
+   "minTileRow": 1346,
+   "maxTileRow": 1346,
+   "minTileCol": 2280,
+   "maxTileCol": 2281
+  },
+  {
+   "tileMatrix": "13",
+   "minTileRow": 2692,
+   "maxTileRow": 2692,
+   "minTileCol": 4561,
+   "maxTileCol": 4562
+  },
+  {
+   "tileMatrix": "14",
+   "minTileRow": 5385,
+   "maxTileRow": 5385,
+   "minTileCol": 9123,
+   "maxTileCol": 9124
+  },
+  {
+   "tileMatrix": "15",
+   "minTileRow": 10771,
+   "maxTileRow": 10771,
+   "minTileCol": 18247,
+   "maxTileCol": 18248
+  },
+  {
+   "tileMatrix": "16",
+   "minTileRow": 21542,
+   "maxTileRow": 21543,
+   "minTileCol": 36495,
+   "maxTileCol": 36496
+  },
+  {
+   "tileMatrix": "17",
+   "minTileRow": 43084,
+   "maxTileRow": 43087,
+   "minTileCol": 72990,
+   "maxTileCol": 72992
+  },
+  {
+   "tileMatrix": "18",
+   "minTileRow": 86168,
+   "maxTileRow": 86174,
+   "minTileCol": 145980,
+   "maxTileCol": 145984
+  },
+  {
+   "tileMatrix": "19",
+   "minTileRow": 172337,
+   "maxTileRow": 172348,
+   "minTileCol": 291960,
+   "maxTileCol": 291968
+  },
+  {
+   "tileMatrix": "20",
+   "minTileRow": 344674,
+   "maxTileRow": 344696,
+   "minTileCol": 583920,
+   "maxTileCol": 583937
+  }
+ ]
+}

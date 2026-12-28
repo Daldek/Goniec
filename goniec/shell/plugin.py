@@ -9,13 +9,14 @@ from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 
+from goniec.hydrograf.panel import HydrografModule
 from goniec.obserwator.panel import ObserwatorModule
 from goniec.shell.dock import GoniecDock
 from goniec.shell.options import PAGE, OptionsFactory
 from goniec.shell.texts import language, tr
 
-KINDS = (ObserwatorModule,)
-"""The modules Goniec has."""
+KINDS = (ObserwatorModule, HydrografModule)
+"""The modules Goniec has, in the order of their tabs."""
 
 _FOLDER = Path(__file__).resolve().parents[1]
 
@@ -62,7 +63,7 @@ class GoniecPlugin:
         """Take back all that `initGui` added."""
         if self.dock is None or self.action is None or self.settings_action is None:
             return
-        self.dock.disconnect_server()
+        self.dock.close_down()
         self._iface.unregisterOptionsWidgetFactory(self._options)
         for action in (self.action, self.settings_action):
             self._iface.removePluginWebMenu("Goniec", action)

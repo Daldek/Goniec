@@ -32,16 +32,19 @@ QGIS makes it before it adds the layer, and says why when it fails.
 
 ## The terms of service
 
-A server open to others names its terms of service. Goniec shows them with the sources of
-the data before it asks for any data, and again when their version changes. Without your
-consent it shows none. A tool's own
-server, such as one on your computer, has none.
+A service open to others names its terms of service. Goniec shows them with the sources of
+the data before it asks the service for any data, and again when their version changes.
+Without your consent it shows none of its data; another service of the server does not wait
+for it. A tool's own server, such as one on your computer, has none.
 
 ## What the panel shows
 
-The panel shows the service Obserwator of the server, with the look of its page in the
-browser and in QGIS's light or dark theme. Instead of its content it says when the service
-is unavailable, or speaks a version of its API that Goniec does not know. When there is no
+The panel shows the services of the server that Goniec knows, Obserwator and Hydrograf, with
+the look of their pages in the browser and in QGIS's light or dark theme: a tab each, or no
+tabs for one alone. Instead of a service's content its tab says when the service is
+unavailable, or speaks a version of its API that Goniec does not know. A service the operator
+adds later appears by itself, and one that was unavailable opens when it is back:
+[Servers](SERVERS.md) has every case. When there is no
 connection it says why, with a button to the settings. A server that has just started reads
 its data first: the panel says so, and Goniec opens it by itself once the stations and the
 series are there.
@@ -182,6 +185,45 @@ The project remembers the choice.
 A project saved with live layers keeps no values: opened without the network, those layers
 are empty.
 
+## Hydrograf's layers
+
+Where the server runs Hydrograf, its tab lists the map layers. Click one to read what it
+shows; tick those you want and click „Add to the map”.
+
+A server has those of them that its operator prepared:
+
+| Layer | Shows |
+|---|---|
+| Storm sewers | the pipes and nodes of a network the server's operator loaded, where he offers it: ask him for the terms of its owner |
+| Terrain depressions | the places of the terrain model without an outflow, the darker the deeper: an image |
+| Watercourses | the rivers, canals and ditches of BDOT10k |
+| Water bodies | the lakes, ponds and broad rivers of BDOT10k |
+| Flow lines from 1 ha, 10 ha, 1 km², 10 km² | lines along which water runs down, computed from the terrain model, from the place where they drain at least that area; the more a line drains, the wider it is |
+| Land cover | the classes of BDOT10k, half transparent; the tab lists their colours, since QGIS has no legend of such a layer |
+| Terrain model | the heights in colours with hill shading, half transparent: an image, without the heights as numbers |
+
+The flow lines are computed, not surveyed: a line may be dry, or a ditch. For a wide view
+take those from a larger area.
+
+The layers go into the group „Hydrograf” of your project, under the points, lines and areas
+it already has, the flow lines over the land cover and the terrain. A layer is QGIS's own, of
+vector tiles or, for the terrain, of images: change its style as you like, and a project with
+it opens without Goniec too. „Identify Features” shows the properties of a line or an area by
+the server's names: QGIS has no other names for tiles. The sources and terms are in the
+layer's properties, under „Metadata”; name them where you show or publish the map.
+
+„Zoom to layer” leads to the area the server has data of. QGIS does not keep that area in a
+project: opened again, it shows the whole world, where the layer is not drawn. The tiles
+begin at a scale of some 1:2 000 000: zoom in to see them. QGIS does not ask again for a
+tile the server refused while it was busy: where a part of the map stays empty, use „Refresh”.
+
+## When a service is away
+
+A layer whose service gives no data now stays in the project, with a crossed circle beside it
+in QGIS's list of layers while the panel is open; point at it to read why. It works again
+when the service is back. The layers of stations are read as the project is opened: when the
+service was away then, open the project again.
+
 ## Requests
 
 Goniec sends `GET` requests only, through QGIS's network settings (its proxy, its timeout
@@ -190,5 +232,5 @@ with its `ETag`. Answers come in Polish when QGIS is in Polish, else in English.
 
 ## Tested with
 
-QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested. Obserwator 3.13.0 to 3.15.0,
-whose new names of fields Goniec reads beside the old ones.
+QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested. Obserwator 3.13 to 3.19, whose
+new names of fields Goniec reads beside the old ones, and Hydrograf 0.15 and 0.16.

@@ -5,8 +5,9 @@
 Goniec is a QGIS plugin for people who work with water and weather data. It connects to
 a server of the [Nogat](https://github.com/Daldek/Nogat) ecosystem's tools, an operator's
 or your own, and shows what the server serves: stations with their readings and
-archive series, and current measurements when you ask for them. It only reads: it computes nothing and keeps no data of
-its own.
+archive series, and current measurements when you ask for them; where the server runs
+Hydrograf, its map layers too. It only reads: it computes nothing and keeps no data of its
+own.
 
 ## Installation
 
@@ -32,6 +33,7 @@ install plugins”, then either:
 ## More
 
 - [Usage guide](https://github.com/Daldek/Goniec/blob/main/docs/USAGE.md)
+- [Servers: what an operator does so that a service appears](https://github.com/Daldek/Goniec/blob/main/docs/SERVERS.md)
 - [Changelog](https://github.com/Daldek/Goniec/blob/main/CHANGELOG.md)
 - [Licence](https://github.com/Daldek/Goniec/blob/main/LICENSE)
 

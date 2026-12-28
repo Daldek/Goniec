@@ -7,14 +7,21 @@ only, and tells the shell the lines of what it shows.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import contextlib
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any, ClassVar
+from urllib.parse import urlsplit
 
+from qgis.core import QgsCoordinateTransform, QgsCsException, QgsMapLayer, QgsProject
+from qgis.PyQt.QtCore import QTimer
 from qgis.PyQt.QtWidgets import QWidget
 
 from goniec.server import AnswerError, Lines, Service
+from goniec.shell import layer_tree
+from goniec.shell.layer_tree import Group
 from goniec.shell.network import Answer, Network, not_answering, not_understood, why
 from goniec.shell.widgets import label
 
@@ -25,6 +32,8 @@ class Context:
 
     Attributes
     ----------
+    server : str
+        The address of the connection.
     service : Service
         The service it shows.
     base : str
@@ -32,13 +41,14 @@ class Context:
     ogcapi : str or None
         The OGC API with the service's collections.
     network : Network
-        The connection's requests; the shell closes it.
+        The module's requests to the connection; the shell closes it.
     iface : QgisInterface
         QGIS's window and its map.
     show_lines : callable
         Shows the lines of what the module shows now.
     """
 
+    server: str
     service: Service
     base: str
     ogcapi: str | None
@@ -59,6 +69,8 @@ class Module(QWidget):  # type: ignore[misc]
     AFTER_READING : frozenset of str
         The capabilities the tool has only once it has read its data after a start.
         While a service has none of them the shell asks whether it still reads.
+    IS_GROUND : bool
+        Whether its layers go under the points, lines and areas of the project.
     MARK : Path
         The tool's mark, an SVG.
     COLOURS : tuple of str
@@ -70,6 +82,7 @@ class Module(QWidget):  # type: ignore[misc]
     TOOL: ClassVar[str]
     MAJORS: ClassVar[tuple[str, ...]]
     AFTER_READING: ClassVar[frozenset[str]] = frozenset()
+    IS_GROUND: ClassVar[bool] = False
     MARK: ClassVar[Path]
     COLOURS: ClassVar[tuple[str, str]]
 
@@ -99,6 +112,42 @@ class Module(QWidget):  # type: ignore[misc]
                 self.say(not_understood())
 
         self.context.network.get_kept(url, answered)
+
+    def key(self, name: str) -> str:
+        """Return the key of a layer in the project: no other server has the same."""
+        return f"{self.context.ogcapi} {name}"
+
+    def add_layer(
+        self, layer: QgsMapLayer, key: str, rank: str, inner: Sequence[Group] = ()
+    ) -> None:
+        """Add a layer to the project, in the groups `inner` of the tool's own."""
+        project = QgsProject.instance()
+        if not project.mapLayers():
+            QTimer.singleShot(0, partial(self._show_whole, layer.extent(), layer.crs()))
+        group = self.key(self.TOOL)
+        name = self.context.service.name
+        where = urlsplit(self.context.ogcapi or self.context.base).netloc
+        # another operator's service may have the same name, and so may the other tool's
+        names = (name, f"{name} ({where})", f"{self.TOOL.capitalize()} ({where})")
+        outer = Group(
+            group,
+            layer_tree.free_name(group, names),
+            "1" if self.IS_GROUND else "",
+            self.IS_GROUND,
+        )
+        layer_tree.add(
+            layer, key, rank, (outer, *inner), self.context.server, self.TOOL
+        )
+
+    def _show_whole(self, box: Any, crs: Any) -> None:
+        """Show the first layer of a project, as QGIS does for one it adds itself."""
+        canvas = self.context.iface.mapCanvas()
+        to_map = QgsCoordinateTransform(
+            crs, canvas.mapSettings().destinationCrs(), QgsProject.instance()
+        )
+        with contextlib.suppress(QgsCsException):
+            canvas.setExtent(to_map.transformBoundingBox(box))
+            canvas.refresh()
 
     def restyle(self) -> None:
         """Draw what the style sheet does not reach in the theme QGIS shows now."""

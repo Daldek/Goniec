@@ -13,7 +13,6 @@ from string import Template
 
 from qgis.PyQt.QtCore import QByteArray, QRectF, Qt
 from qgis.PyQt.QtGui import (
-    QColor,
     QFont,
     QFontMetrics,
     QIcon,
@@ -22,7 +21,7 @@ from qgis.PyQt.QtGui import (
     QPixmap,
 )
 from qgis.PyQt.QtSvg import QSvgRenderer
-from qgis.PyQt.QtWidgets import QApplication, QLabel
+from qgis.PyQt.QtWidgets import QApplication
 
 LIGHT: Mapping[str, str] = {
     "surface": "#ffffff",
@@ -66,6 +65,7 @@ _ICONS = {
     'c0 4.5 5.5 9.5 5.5 9.5z"/>'
     '<circle cx="10" cy="8" r="2"/>',
     "info": '<circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.8M10 6.2v.3"/>',
+    "offline": '<circle cx="10" cy="10" r="7.5"/><path d="M4.7 4.7l10.6 10.6"/>',
     "settings": '<circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v2.4M10 14.8v2.4'
     "M2.8 10h2.4M14.8 10h2.4M4.9 4.9l1.7 1.7M13.4 13.4l1.7 1.7M4.9 15.1l1.7-1.7"
     'M13.4 6.6l1.7-1.7"/>',
@@ -81,15 +81,6 @@ def is_dark() -> bool:
 def tokens() -> Mapping[str, str]:
     """Return the colours for the theme QGIS shows."""
     return DARK if is_dark() else LIGHT
-
-
-def colour_links(*labels: QLabel) -> None:
-    """Give the links of rich text the theme's colour, which no style sheet reaches."""
-    for each in labels:
-        palette = each.palette()
-        palette.setColor(QPalette.ColorRole.Link, QColor(tokens()["accent"]))
-        each.setPalette(palette)
-        each.setText(each.text())
 
 
 def sized(font: QFont, step: float, bold: bool = False) -> QFont:

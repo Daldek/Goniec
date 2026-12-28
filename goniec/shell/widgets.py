@@ -36,6 +36,33 @@ def label(text: str = "", role: str = "") -> QLabel:
     return made
 
 
+class LinkedText(QLabel):  # type: ignore[misc]
+    """Text with links, in the theme's colour: Qt takes one for the whole of QGIS."""
+
+    def __init__(self, html: str = "") -> None:
+        super().__init__()
+        self._html = html
+        self.setWordWrap(True)
+        self.setTextFormat(Qt.TextFormat.RichText)
+        self.setOpenExternalLinks(True)
+        self.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.restyle()
+
+    def text(self) -> str:
+        """Return the text as it was given."""
+        return self._html
+
+    def setText(self, html: str) -> None:  # noqa: N802
+        """Show another text."""
+        self._html = html
+        self.restyle()
+
+    def restyle(self) -> None:
+        """Give the links the colour of the theme QGIS shows now."""
+        accent = look.tokens()["accent"]
+        super().setText(f"<style>a {{ color: {accent}; }}</style>{self._html}")
+
+
 class Elided(QLabel):  # type: ignore[misc]
     """A label of one line that ends with „…” where the panel does."""
 

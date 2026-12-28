@@ -393,20 +393,13 @@ class ObserwatorModule(Module):
         self.stations.go_to(station)
         self.choose(station)
 
-    def _show_whole(self, box: QgsRectangle) -> None:
-        """Show the first layer of a project, as QGIS does for one it adds itself."""
-        canvas = self.context.iface.mapCanvas()
-        with contextlib.suppress(QgsCsException):
-            canvas.setExtent(self._to_map().transformBoundingBox(box))
-            canvas.refresh()
-
     # --- layers ---------------------------------------------------------------
 
     def _key(self, offer: Offer) -> str:
-        return f"{self.context.ogcapi} {offer.key}"
+        return self.key(offer.key)
 
     def _country_key(self, offer: Offer) -> str:
-        return f"{self.context.ogcapi} {self.TOOL} {offer.country}"
+        return self.key(f"{self.TOOL} {offer.country}")
 
     def _add_layers(self, offers: list[Offer]) -> None:
         """Add the layers a person ticked."""
@@ -567,18 +560,6 @@ class ObserwatorModule(Module):
         has_names = not offer.collection.is_latest or not named
         registry = Registry(self._definitions, self._datasets, self._providers)
         furnish(layer, offer, page, registry, has_names)
-        if not QgsProject.instance().mapLayers():
-            QTimer.singleShot(0, partial(self._show_whole, layer.extent()))
-        layer_tree.add(
-            layer,
-            self._key(offer),
-            offer.rank,
-            (
-                Group(f"{self.context.ogcapi} {self.TOOL}", self.context.service.name),
-                Group(
-                    self._country_key(offer),
-                    country,
-                    catalog.place(offer.country, country),
-                ),
-            ),
-        )
+        place = catalog.place(offer.country, country)
+        group = Group(self._country_key(offer), country, place)
+        self.add_layer(layer, self._key(offer), offer.rank, (group,))

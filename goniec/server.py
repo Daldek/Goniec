@@ -8,6 +8,7 @@ whose reason the panel puts into words.
 
 from __future__ import annotations
 
+import contextlib
 import json
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
@@ -195,7 +196,8 @@ def read_server(body: bytes, address: str) -> Server:
     Raises
     ------
     ServerError
-        ``not_a_server`` when it is not ``nogat-server/1``.
+        ``not_a_server`` when it is not ``nogat-server/1``. An entry that cannot be
+        read is left out.
     """
     try:
         document = json.loads(body)
@@ -204,9 +206,15 @@ def read_server(body: bytes, address: str) -> Server:
     if not isinstance(document, dict) or document.get("schema") != SCHEMA:
         raise ServerError("not_a_server", "another schema")
     try:
-        entries = [_service(entry, address) for entry in document["services"]]
-    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        listed = list(document["services"])
+    except (KeyError, TypeError) as error:
         raise ServerError("not_a_server", repr(error)) from None
+    entries = []
+    for entry in listed:
+        # one a later version of the document describes in another way is no service
+        # Goniec knows, and takes none of the others along
+        with contextlib.suppress(AttributeError, KeyError, TypeError, ValueError):
+            entries.append(_service(entry, address))
     point = next((entry.ogcapi for entry in entries if entry.tool == FRONT), None)
     services = tuple(entry for entry in entries if entry.tool != FRONT)
     return Server(services, point)

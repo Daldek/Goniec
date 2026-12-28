@@ -18,7 +18,7 @@ from qgis.core import (
     QgsRectangle,
     QgsSettings,
 )
-from qgis.gui import QgsMapCanvas
+from qgis.gui import QgsLayerTreeView, QgsMapCanvas
 from qgis.PyQt.QtCore import QCoreApplication, QEvent, QSize, Qt
 from qgis.PyQt.QtGui import QColor, QImage
 from qgis.PyQt.QtWidgets import QMainWindow
@@ -105,6 +105,7 @@ class Window:
     def __init__(self) -> None:
         self.window = QMainWindow()
         self.canvas = QgsMapCanvas(self.window)
+        self.layers = QgsLayerTreeView(self.window)
         self.icons: list[Any] = []
         self.menu: list[Any] = []
         self.docks: list[Any] = []
@@ -116,6 +117,9 @@ class Window:
 
     def mapCanvas(self) -> QgsMapCanvas:  # noqa: N802
         return self.canvas
+
+    def layerTreeView(self) -> QgsLayerTreeView:  # noqa: N802
+        return self.layers
 
     def addDockWidget(self, area: Any, dock: Any) -> None:  # noqa: N802
         self.window.addDockWidget(area, dock)

@@ -5,13 +5,12 @@ from __future__ import annotations
 import re
 from html import escape
 
-from qgis.PyQt.QtCore import Qt, QUrl
+from qgis.PyQt.QtCore import QUrl
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QHBoxLayout,
-    QLabel,
     QTextBrowser,
     QVBoxLayout,
     QWidget,
@@ -20,7 +19,7 @@ from qgis.PyQt.QtWidgets import (
 from goniec.server import Lines, Terms
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
-from goniec.shell.widgets import button
+from goniec.shell.widgets import LinkedText, button
 from goniec.sources import Shared, grouped
 
 _LINES = 3
@@ -62,10 +61,7 @@ class LinesStrip(QWidget):  # type: ignore[misc]
         super().__init__()
         self._lines = Lines()
         self._terms: Terms | None = None
-        self.text = QLabel()
-        self.text.setWordWrap(True)
-        self.text.setTextFormat(Qt.TextFormat.RichText)
-        self.text.setOpenExternalLinks(True)
+        self.text = LinkedText()
         self.text.setProperty("role", "small")
         self.sources = button(tr("Sources and terms"), "link", self._show_sources)
         self.regulamin = button(tr("Terms of service"), "link", self._open_terms)
@@ -75,7 +71,6 @@ class LinesStrip(QWidget):  # type: ignore[misc]
         buttons.addStretch()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        self.text.setAlignment(Qt.AlignmentFlag.AlignTop)
         area = scrolled(self.text)
         area.setFixedHeight(_LINES * self.fontMetrics().lineSpacing())
         layout.addWidget(area)

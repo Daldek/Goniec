@@ -118,8 +118,7 @@ def test_an_unknown_field_is_no_fault() -> None:
         b"{}",
         b'{"schema": "nogat-server/2", "services": []}',
         b'{"schema": "nogat-server/1"}',
-        b'{"schema": "nogat-server/1", "services": [1]}',
-        b'{"schema": "nogat-server/1", "services": [{"tool": "obserwator"}]}',
+        b'{"schema": "nogat-server/1", "services": 1}',
     ],
 )
 def test_another_answer_is_no_server(body: bytes) -> None:
@@ -130,7 +129,9 @@ def test_another_answer_is_no_server(body: bytes) -> None:
 
 @pytest.mark.parametrize("field", ["api", "ogcapi", "terms"])
 @pytest.mark.parametrize("address", ["file:///etc/passwd", "javascript:alert(1)"])
-def test_a_reference_of_another_scheme_is_refused(field: str, address: str) -> None:
+def test_a_service_with_a_reference_of_another_scheme_is_left_out(
+    field: str, address: str
+) -> None:
     document = recorded("front.json")
     value: object = {
         "api": {"1": address},
@@ -139,8 +140,16 @@ def test_a_reference_of_another_scheme_is_refused(field: str, address: str) -> N
     }[field]
     document["services"][0][field] = value
 
-    with pytest.raises(ServerError):
-        read(document)
+    assert read(document).services == ()
+
+
+def test_an_entry_described_in_another_way_takes_no_other_along() -> None:
+    document = recorded("front.json")
+    document["services"][:0] = [1, {"tool": "obserwator"}, {"tool": "later", "api": []}]
+
+    (service,) = read(document).services
+
+    assert service.version == "3.12.0"
 
 
 @pytest.mark.parametrize(

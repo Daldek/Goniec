@@ -30,3 +30,10 @@ All notable changes to Goniec. The format follows
 - „Live”, off until it is turned on in a project: the latest values of a station with their
   times and layers of the current measurements, coloured by the water state, the class
   of the precipitation or the age of the value and read again every 10 minutes.
+- Hydrograf's module, where the server names Hydrograf: the flow lines, the land
+  cover, the terrain model and, where it serves them, the waters of BDOT10k, the depressions
+  and the storm sewers as QGIS's own tile layers, in the colours of
+  Hydrograf's map, in a group of their own under the stations.
+- Any set of services behind an address, a tab each with its own terms of service. One the
+  operator adds appears in an open panel by itself, one in a break opens when it is back, and
+  one taken away leaves its layers in the project, with a sign beside them.

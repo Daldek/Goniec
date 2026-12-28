@@ -8,7 +8,7 @@ stays as the person has it.
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 
@@ -18,12 +18,15 @@ from qgis.core import (
     QgsMapLayer,
     QgsProject,
     QgsReadWriteContext,
+    QgsVectorLayer,
 )
 from qgis.PyQt.QtXml import QDomDocument
 
 _KEY = "goniec/key"
 _RANK = "goniec/rank"
 _LOOK = "goniec/look"
+_SERVER = "goniec/server"
+_TOOL = "goniec/tool"
 
 
 @dataclass(frozen=True)
@@ -36,11 +39,14 @@ class Group:
         What tells it from every other one.
     rank : str
         Its place among those of its own group, which stand in the order of this text.
+    is_ground : bool
+        Whether it goes under the points, lines and areas the project already has.
     """
 
     key: str
     name: str
     rank: str = ""
+    is_ground: bool = False
 
 
 def added(key: str) -> list[QgsMapLayer]:
@@ -49,10 +55,46 @@ def added(key: str) -> list[QgsMapLayer]:
     return [layer for layer in layers if layer.customProperty(_KEY) == key]
 
 
-def add(layer: QgsMapLayer, key: str, rank: str, groups: Sequence[Group]) -> None:
-    """Add a layer to the project in these groups, the outer one first."""
+def of_server(address: str) -> list[tuple[QgsMapLayer, str]]:
+    """Return the layers that came from an address, each with its tool."""
+    return [
+        (layer, str(layer.customProperty(_TOOL)))
+        for layer in QgsProject.instance().mapLayers().values()
+        if layer.customProperty(_SERVER) == address
+    ]
+
+
+def free_name(key: str, names: Iterable[str]) -> str:
+    """Return the first name that no other group of Goniec has, else the last one."""
+    groups = QgsProject.instance().layerTreeRoot().findGroups(True)
+    taken = {
+        group.name()
+        for group in groups
+        if group.customProperty(_KEY) not in (None, key)
+    }
+    name = ""
+    for name in names:
+        if name not in taken:
+            break
+    return name
+
+
+def add(
+    layer: QgsMapLayer,
+    key: str,
+    rank: str,
+    groups: Sequence[Group],
+    server: str,
+    tool: str,
+) -> None:
+    """Add a layer to the project in these groups, the outer one first.
+
+    `server` is the address of the connection it came from and `tool` its service there.
+    """
     project = QgsProject.instance()
     layer.setCustomProperty(_KEY, key)
+    layer.setCustomProperty(_SERVER, server)
+    layer.setCustomProperty(_TOOL, tool)
     layer.setCustomProperty(_LOOK, _look(layer))
     project.addMapLayer(layer, False)
     parent = project.layerTreeRoot()
@@ -103,7 +145,10 @@ def _group(
     for found in root.findGroups(True):
         if found.customProperty(_KEY) == group.key:
             return found
-    made = parent.insertGroup(_place(parent, group.rank), group.name)
+    place = _place(parent, group.rank)
+    if group.is_ground:
+        place = max(place, _under_features(parent))
+    made = parent.insertGroup(place, group.name)
     made.setCustomProperty(_KEY, group.key)
     made.setCustomProperty(_RANK, group.rank)
     return made
@@ -119,4 +164,14 @@ def _place(parent: QgsLayerTreeGroup, rank: str) -> int:
         if other > rank:
             return number
         after = number + 1
+    return after
+
+
+def _under_features(parent: QgsLayerTreeGroup) -> int:
+    """Return the place after the last layer of features, over images and tiles."""
+    after = 0
+    for number, child in enumerate(parent.children()):
+        nodes = child.findLayers() if QgsLayerTree.isGroup(child) else [child]
+        if any(isinstance(node.layer(), QgsVectorLayer) for node in nodes):
+            after = number + 1
     return after

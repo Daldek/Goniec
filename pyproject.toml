@@ -76,6 +76,9 @@ branch = true
 # tests them (CLAUDE.md, Deviations).
 omit = [
     "goniec/shell/*",
+    "goniec/hydrograf/layers.py",
+    "goniec/hydrograf/panel.py",
+    "goniec/hydrograf/words.py",
     "goniec/obserwator/attributes.py",
     "goniec/obserwator/current.py",
     "goniec/obserwator/fields.py",

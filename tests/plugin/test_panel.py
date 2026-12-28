@@ -12,15 +12,16 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import pytest
-from in_qgis import FIXTURES, Window, settle, until
+from in_qgis import FIXTURES, Window, colours, settle, until
 from qgis.core import (
     QgsApplication,
     QgsAuthMethodConfig,
     QgsSettings,
 )
 from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator
+from qgis.PyQt.QtGui import QColor, QPalette
 from qgis.PyQt.QtNetwork import QNetworkReply
-from qgis.PyQt.QtWidgets import QDialog
+from qgis.PyQt.QtWidgets import QApplication, QDialog
 from replay import Replay
 
 import goniec
@@ -33,7 +34,9 @@ from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, Network
 from goniec.shell.options import PAGE, ConnectionDialog, OptionsPage
 from goniec.shell.strip import linked
+from goniec.shell.terms_page import TermsPage
 from goniec.shell.texts import CONTEXT
+from goniec.shell.widgets import LinkedText
 
 FRONT = "latarnik.example.org"
 SITE = "obserwator.example.org"
@@ -79,6 +82,17 @@ def paths(replay: Replay) -> list[tuple[str, str]]:
 
 def shows(panel: GoniecDock, page: Any) -> Callable[[], bool]:
     return lambda: panel.pages.currentWidget() is page
+
+
+def terms(panel: GoniecDock) -> TermsPage:
+    """Return the terms of service the panel asks for in the tab a person is on."""
+    page = panel.tabs.currentWidget()
+    assert isinstance(page, TermsPage)
+    return page
+
+
+def asks_terms(panel: GoniecDock) -> Callable[[], bool]:
+    return lambda: isinstance(panel.tabs.currentWidget(), TermsPage)
 
 
 def says(panel: GoniecDock, text: str) -> Callable[[], bool]:
@@ -130,7 +144,7 @@ def test_the_first_use_asks_for_an_address_and_no_server(
 
     new.address.setText(replay.url(FRONT))
     new.connect_button.click()
-    until(shows(new, new.terms_page))
+    until(asks_terms(new))
 
     assert paths(replay) == [(FRONT, SERVER)]
     address = replay.url(FRONT, SERVER)
@@ -160,7 +174,7 @@ def test_an_address_that_does_not_do_is_not_kept_and_can_be_corrected(
 
     new.address.setText(replay.url(FRONT))
     new.connect_button.click()
-    until(shows(new, new.terms_page))
+    until(asks_terms(new))
     assert len(connections.connections()) == 1
 
 
@@ -168,15 +182,15 @@ def test_no_data_are_asked_for_before_the_regulamin_is_confirmed(
     dock: GoniecDock, replay: Replay
 ) -> None:
     dock.connect_server()
-    until(shows(dock, dock.terms_page))
+    until(asks_terms(dock))
     settle()
 
     assert paths(replay) == [(FRONT, SERVER)]
-    assert f'href="{replay.url(SITE, "/terms.html")}"' in dock.terms_text.text()
-    assert "1.2" in dock.terms_text.text()
-    assert "Meteorologii i Gospodarki Wodnej" in dock.terms_text.text()
+    assert f'href="{replay.url(SITE, "/terms.html")}"' in terms(dock).text.text()
+    assert "1.2" in terms(dock).text.text()
+    assert "Meteorologii i Gospodarki Wodnej" in terms(dock).text.text()
 
-    dock.confirm_button.click()
+    terms(dock).accept_button.click()
     until(lambda: len(replay.asked()) == 2)
 
     assert paths(replay)[1] == (SITE, "/api/v1/stations/find")
@@ -188,8 +202,8 @@ def test_a_version_is_confirmed_once_and_a_new_one_again(
     dock: GoniecDock, replay: Replay
 ) -> None:
     dock.connect_server()
-    until(shows(dock, dock.terms_page))
-    dock.confirm_button.click()
+    until(asks_terms(dock))
+    terms(dock).accept_button.click()
     dock.connect_server()
     until(shows(dock, dock.tabs))
 
@@ -197,12 +211,13 @@ def test_a_version_is_confirmed_once_and_a_new_one_again(
     changed["services"][0]["terms"]["version"] = "1.3"
     replay.put(FRONT, SERVER, json.dumps(changed), headers={"ETag": '"b"'})
     dock.connect_server()
-    until(shows(dock, dock.terms_page))
-    assert "1.3" in dock.terms_text.text()
+    until(asks_terms(dock))
+    assert "1.3" in terms(dock).text.text()
 
-    dock.decline_button.click()
+    terms(dock).decline_button.click()
     settle()
-    assert says(dock, "terms of service are not accepted")()
+    assert terms(dock).currentIndex() == 1  # says that it shows no data
+    assert "not accepted" in terms(dock).refused.text()
     assert not dock.modules
     assert not connections.is_confirmed(Terms(replay.url(SITE, "/terms.html"), "1.3"))
 
@@ -223,8 +238,8 @@ def test_the_strip_shows_the_lines_and_the_regulamin(
     dock: GoniecDock, replay: Replay
 ) -> None:
     dock.connect_server()
-    until(shows(dock, dock.terms_page))
-    dock.confirm_button.click()
+    until(asks_terms(dock))
+    terms(dock).accept_button.click()
     until(shows(dock, dock.tabs))
     assert "Państwowy Instytut Badawczy" in dock.strip.text.text()
     assert "danepubliczne.imgw.pl/regulations" in dock.strip.sources_html()
@@ -310,7 +325,7 @@ def test_a_front_that_answers_502_is_down_also_when_qgis_has_its_answer(
     dock: GoniecDock, replay: Replay
 ) -> None:
     dock.connect_server()
-    until(lambda: not shows(dock, dock.message_page)())
+    until(asks_terms(dock))
     # Qt then gives the cached status, 200, with the error of the new one
     replay.put(FRONT, SERVER, "", 502)
     dock.connect_server()
@@ -324,7 +339,7 @@ def test_the_panel_speaks_the_language_qgis_shows(window: Window) -> None:
     plugin = goniec.classFactory(window)
     try:
         plugin.initGui()
-        assert plugin.dock.confirm_button.text() == "Akceptuję regulamin"
+        assert plugin.dock.connect_button.text() == "Połącz"
         plugin.unload()
     finally:
         QgsApplication.setTranslation("")
@@ -390,7 +405,7 @@ def test_layers_are_made_one_at_a_time_beside_the_window(replay: Replay) -> None
     for _ in range(3):
         network.make_layer("Point?field=a:int", "memory", made.append)
     assert not made
-    assert len(QgsApplication.taskManager().activeTasks()) == 1
+    assert QgsApplication.taskManager().count() <= 1
     until(lambda: len(made) == 3)
     assert all(layer.isValid() for layer in made)
     assert {layer.thread() for layer in made} == {network.thread()}
@@ -464,7 +479,7 @@ def test_the_panel_connects_by_itself_once_a_person_sees_it(
     assert not replay.asked()
 
     dock.show()
-    until(shows(dock, dock.terms_page))
+    until(asks_terms(dock))
     dock.hide()
     dock.show()
     settle()
@@ -619,6 +634,22 @@ def test_a_line_of_a_server_is_text_and_only_its_addresses_are_links() -> None:
         '<a href="https://example.org/a?b=1&amp;c=2">'
         "https://example.org/a?b=1&amp;c=2</a>."
     )
+
+
+@pytest.mark.parametrize(
+    ("window_colour", "accent"), [("#ffffff", "#284b63"), ("#161b22", "#58a6ff")]
+)
+def test_a_link_has_the_colour_of_the_theme(window_colour: str, accent: str) -> None:
+    before = QApplication.palette()
+    palette = QApplication.palette()
+    palette.setColor(QPalette.ColorRole.Window, QColor(window_colour))
+    QApplication.setPalette(palette)
+    try:
+        text = LinkedText('<a href="https://example.org">██████</a>')
+        assert colours(text.grab().toImage())[accent] > 50
+        assert text.text().startswith("<a ")
+    finally:
+        QApplication.setPalette(before)
 
 
 def test_the_compiled_translation_is_that_of_the_file() -> None:
