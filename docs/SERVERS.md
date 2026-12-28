@@ -83,6 +83,7 @@ other services of the server work in either case.
 | a service added | its tab appears; what is open stays |
 | a service taken away | its tab goes; its layers stay in the project, each with a sign beside it in QGIS's list of layers |
 | a project opened without its service | the layers and their styles stay. QGIS asks once about the layers of stations it cannot read: „Keep Unavailable Layers” keeps them. Saved and opened again with the service back, they work |
+| the server's public name changes | nothing, while the address the user has still answers: saved layers stay those of this server and read their data at the old name. With a new address in the connection Goniec takes it for another server |
 | layers of two operators in one project | a group for each, the second with its address in the name |
 
 The panel shows one connection at a time, chosen in the settings; the layers of all of them

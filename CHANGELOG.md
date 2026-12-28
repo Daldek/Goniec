@@ -36,4 +36,5 @@ All notable changes to Goniec. The format follows
   Hydrograf's map, in a group of their own under the stations.
 - Any set of services behind an address, a tab each with its own terms of service. One the
   operator adds appears in an open panel by itself, one in a break opens when it is back, and
-  one taken away leaves its layers in the project, with a sign beside them.
+  one taken away leaves its layers in the project, with a sign beside them. A server that
+  changes its public name keeps its layers, while the connection's address still answers.

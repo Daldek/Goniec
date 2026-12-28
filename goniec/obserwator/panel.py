@@ -266,7 +266,9 @@ class ObserwatorModule(Module):
         latest = [each for each in self._offers(True) if each.collection.is_latest]
         if is_live:
             here = [
-                each for each in latest if layer_tree.has_group(self._country_key(each))
+                each
+                for each in latest
+                if layer_tree.has_group(self._country_key(each), self.context.server)
             ]
             self._add_new(here or latest)
         else:
@@ -277,7 +279,7 @@ class ObserwatorModule(Module):
         own = []
         for offer in offers:
             self._coming.discard(offer.key)
-            for layer in layer_tree.added(self._key(offer)):
+            for layer in self.added(self._key(offer)):
                 if layer_tree.is_own(layer):
                     leave_as_is(layer)
                     own.append(layer.name())
@@ -411,7 +413,7 @@ class ObserwatorModule(Module):
         """Add the layers the project does not have yet; tell whether there are any."""
         new = []
         for each in offers:
-            layers = layer_tree.added(self._key(each))
+            layers = self.added(self._key(each))
             if not layers and each.key not in self._coming:
                 new.append(each)
             elif each.collection.is_latest:
@@ -555,7 +557,7 @@ class ObserwatorModule(Module):
             for each in self._offers(False)
             if (each.collection.provider, each.kind)
             == (offer.collection.provider, offer.kind)
-            and layer_tree.added(self._key(each))
+            and self.added(self._key(each))
         ]
         has_names = not offer.collection.is_latest or not named
         registry = Registry(self._definitions, self._datasets, self._providers)

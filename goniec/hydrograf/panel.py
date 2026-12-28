@@ -15,7 +15,7 @@ from goniec.hydrograf.answers import Collection
 from goniec.hydrograf.layers import STREAM, land_cover_classes, tile_layer
 from goniec.hydrograf.words import description, title
 from goniec.server import AnswerError, Lines
-from goniec.shell import layer_tree, look
+from goniec.shell import look
 from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, not_understood, why
 from goniec.shell.scroll import scrolled
@@ -159,7 +159,7 @@ class HydrografModule(Module):
         new = [
             each
             for each in collections
-            if each.id not in self._coming and not layer_tree.added(self.key(each.id))
+            if each.id not in self._coming and not self.added(self.key(each.id))
         ]
         if not new:
             self.say(tr("The project already has these layers: they stay as they are."))

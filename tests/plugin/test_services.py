@@ -25,6 +25,8 @@ from goniec.shell.terms_page import TermsPage
 FRONT = "latarnik.example.org"
 OBSERWATOR = "obserwator.example.org"
 HYDROGRAF = "hydrograf.example.org"
+RENAMED = OBSERWATOR
+"""Another name of the front: the recording has nothing else on this host's point."""
 SERVER = "/api/v1/server"
 STREAMS = "hydrograf-streams-10000"
 GAUGES = "stations-imgw/hydro"
@@ -91,30 +93,35 @@ def paths(replay: Replay) -> str:
     return " ".join(f"{each.host}{each.path}" for each in replay.asked())
 
 
+def tick_streams(module: HydrografModule, *collections: str) -> None:
+    for item in module.items():
+        if item.data(0, Qt.ItemDataRole.UserRole).id in collections:
+            item.setCheckState(0, Qt.CheckState.Checked)
+    module.add_button.click()
+
+
+def layer_items(module: ObserwatorModule, key: str) -> list[Any]:
+    role = Qt.ItemDataRole.UserRole
+    return [item for item in module.layers.items() if item.data(0, role).key == key]
+
+
 def add_streams(dock: GoniecDock) -> QgsMapLayer:
     module = next(each for each in dock.modules if isinstance(each, HydrografModule))
     until(module.items)
-    for item in module.items():
-        if item.data(0, Qt.ItemDataRole.UserRole).id == STREAMS:
-            item.setCheckState(0, Qt.CheckState.Checked)
-    module.add_button.click()
-    until(lambda: layer_tree.added(module.key(STREAMS)))
-    (layer,) = layer_tree.added(module.key(STREAMS))
+    tick_streams(module, STREAMS)
+    until(lambda: module.added(module.key(STREAMS)))
+    (layer,) = module.added(module.key(STREAMS))
     return layer
 
 
 def add_gauges(dock: GoniecDock) -> QgsMapLayer:
     module = next(each for each in dock.modules if isinstance(each, ObserwatorModule))
 
-    def items() -> list[Any]:
-        role = Qt.ItemDataRole.UserRole
-        return [i for i in module.layers.items() if i.data(0, role).key == GAUGES]
-
-    until(items)
-    items()[0].setCheckState(0, Qt.CheckState.Checked)
+    until(lambda: layer_items(module, GAUGES))
+    layer_items(module, GAUGES)[0].setCheckState(0, Qt.CheckState.Checked)
     module.layers.add_button.click()
-    until(lambda: layer_tree.added(module.key(GAUGES)))
-    (layer,) = layer_tree.added(module.key(GAUGES))
+    until(lambda: module.added(module.key(GAUGES)))
+    (layer,) = module.added(module.key(GAUGES))
     return layer
 
 
@@ -408,6 +415,54 @@ def layer_names() -> list[str]:
 def styles() -> set[tuple[str, str]]:
     found = QgsProject.instance().mapLayers().values()
     return {(layer.name(), layer_tree._look(layer)) for layer in found}
+
+
+def test_a_server_that_takes_another_name_keeps_its_layers(
+    dock: GoniecDock, replay: Replay, tmp_path: Path
+) -> None:
+    serve(replay, entries("obserwator", "hydrograf"))
+    opened(dock, ["Obserwator", "Hydrograf"])
+    add_streams(dock)
+    add_gauges(dock)
+    path = str(tmp_path / "project.qgz")
+    project = QgsProject.instance()
+    assert project.write(path)
+    dock.disconnect_server()
+
+    # the address a person gave still answers, and names the new one for the layers
+    for each in json.loads((FIXTURES / "obserwator" / "index.json").read_bytes()):
+        if each["host"] == FRONT and each["path"].startswith("/ogcapi"):
+            body = (FIXTURES / "obserwator" / each["file"]).read_text("utf-8")
+            moved = body.replace(FRONT, RENAMED)
+            replay.put(RENAMED, each["path"], moved, 200, each["headers"])
+    tiles = "/ogcapi/collections/hydrograf-streams-{}/tiles/WebMercatorQuad"
+    for area in ("10000", "100000"):
+        file = FIXTURES / "hydrograf" / f"tiles-hydrograf-streams-{area}.json"
+        replay.put(RENAMED, tiles.format(area), file.read_bytes())
+    services = entries("obserwator", "hydrograf")
+    services[2]["ogcapi"] = f"https://{RENAMED}/ogcapi/"
+    serve(replay, services)
+    project.clear()
+    assert project.read(path)
+    opened(dock, ["Obserwator", "Hydrograf"])
+    obserwator, hydrograf = dock.modules
+    assert isinstance(obserwator, ObserwatorModule)
+    assert isinstance(hydrograf, HydrografModule)
+    until(lambda: hydrograf.items() and layer_items(obserwator, GAUGES))
+
+    layer_items(obserwator, GAUGES)[0].setCheckState(0, Qt.CheckState.Checked)
+    obserwator.layers.add_button.click()
+    tick_streams(hydrograf, "hydrograf-streams-10000", "hydrograf-streams-100000")
+    until(lambda: not hydrograf._coming and not obserwator._coming)
+
+    assert sorted(layer_names()) == [
+        "Flow lines from 1 ha",
+        "Flow lines from 10 ha",
+        "Hydrological",
+    ]
+    assert "already has" in obserwator.status.text()
+    root = project.layerTreeRoot()
+    assert [each.name() for each in root.children()] == ["Obserwator", "Hydrograf"]
 
 
 def test_two_operators_layers_live_in_one_project_side_by_side(

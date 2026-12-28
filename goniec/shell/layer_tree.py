@@ -8,7 +8,7 @@ stays as the person has it.
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Sequence, Set
 from dataclasses import dataclass
 from hashlib import sha256
 
@@ -49,10 +49,28 @@ class Group:
     is_ground: bool = False
 
 
-def added(key: str) -> list[QgsMapLayer]:
-    """Return the layers of the project that Goniec added under a key, and copies."""
+def added(key: str, server: str) -> list[QgsMapLayer]:
+    """Return the layers of the project that Goniec added under a key, and copies.
+
+    `server` is the address of the connection, here and in the functions below.
+    """
+    keys = _former(key, server)
     layers = QgsProject.instance().mapLayers().values()
-    return [layer for layer in layers if layer.customProperty(_KEY) == key]
+    return [layer for layer in layers if layer.customProperty(_KEY) in keys]
+
+
+def _former(key: str, server: str) -> set[str]:
+    """Return a key with those it had while the server called itself something else.
+
+    A key begins with the address of the OGC API, which the server names itself: it
+    changes with the server's public name, while the connection may stay as it is.
+    """
+    _, _, name = key.partition(" ")
+    points = {
+        str(layer.customProperty(_KEY)).partition(" ")[0]
+        for layer, _ in of_server(server)
+    }
+    return {key, *(f"{point} {name}" for point in points)}
 
 
 def of_server(address: str) -> list[tuple[QgsMapLayer, str]]:
@@ -64,14 +82,11 @@ def of_server(address: str) -> list[tuple[QgsMapLayer, str]]:
     ]
 
 
-def free_name(key: str, names: Iterable[str]) -> str:
+def free_name(key: str, names: Iterable[str], server: str) -> str:
     """Return the first name that no other group of Goniec has, else the last one."""
     groups = QgsProject.instance().layerTreeRoot().findGroups(True)
-    taken = {
-        group.name()
-        for group in groups
-        if group.customProperty(_KEY) not in (None, key)
-    }
+    own = {None, *_former(key, server)}
+    taken = {group.name() for group in groups if group.customProperty(_KEY) not in own}
     name = ""
     for name in names:
         if name not in taken:
@@ -92,23 +107,25 @@ def add(
     `server` is the address of the connection it came from and `tool` its service there.
     """
     project = QgsProject.instance()
+    former = [_former(group.key, server) for group in groups]
     layer.setCustomProperty(_KEY, key)
     layer.setCustomProperty(_SERVER, server)
     layer.setCustomProperty(_TOOL, tool)
     layer.setCustomProperty(_LOOK, _look(layer))
     project.addMapLayer(layer, False)
     parent = project.layerTreeRoot()
-    for group in groups:
-        parent = _group(project.layerTreeRoot(), parent, group)
+    for group, keys in zip(groups, former):
+        parent = _group(project.layerTreeRoot(), parent, group, keys)
     node = parent.insertLayer(_place(parent, rank), layer)
     node.setCustomProperty(_RANK, rank)
 
 
-def has_group(key: str) -> bool:
+def has_group(key: str, server: str) -> bool:
     """Tell whether the project has the group of a key with a layer in it."""
     groups = QgsProject.instance().layerTreeRoot().findGroups(True)
+    keys = _former(key, server)
     return any(
-        group.customProperty(_KEY) == key and group.findLayers() for group in groups
+        group.customProperty(_KEY) in keys and group.findLayers() for group in groups
     )
 
 
@@ -140,10 +157,10 @@ def _look(layer: QgsMapLayer) -> str:
 
 
 def _group(
-    root: QgsLayerTree, parent: QgsLayerTreeGroup, group: Group
+    root: QgsLayerTree, parent: QgsLayerTreeGroup, group: Group, keys: Set[str]
 ) -> QgsLayerTreeGroup:
     for found in root.findGroups(True):
-        if found.customProperty(_KEY) == group.key:
+        if found.customProperty(_KEY) in keys:
             return found
     place = _place(parent, group.rank)
     if group.is_ground:

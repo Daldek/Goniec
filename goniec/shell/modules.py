@@ -117,6 +117,10 @@ class Module(QWidget):  # type: ignore[misc]
         """Return the key of a layer in the project: no other server has the same."""
         return f"{self.context.ogcapi} {name}"
 
+    def added(self, key: str) -> list[QgsMapLayer]:
+        """Return the layers of the project with a key, those of this connection."""
+        return layer_tree.added(key, self.context.server)
+
     def add_layer(
         self, layer: QgsMapLayer, key: str, rank: str, inner: Sequence[Group] = ()
     ) -> None:
@@ -131,7 +135,7 @@ class Module(QWidget):  # type: ignore[misc]
         names = (name, f"{name} ({where})", f"{self.TOOL.capitalize()} ({where})")
         outer = Group(
             group,
-            layer_tree.free_name(group, names),
+            layer_tree.free_name(group, names, self.context.server),
             "1" if self.IS_GROUND else "",
             self.IS_GROUND,
         )
