@@ -50,6 +50,7 @@ class FieldsDialog(QDialog):  # type: ignore[misc]
         fill(self.table, self._header, self.rows)
         columns = self.table.horizontalHeader()
         columns.setStretchLastSection(False)
+        self.table.resizeColumnToContents(2)  # it was stretched until now
         columns.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         columns.sectionResized.connect(lambda *_: self.table.resizeRowsToContents())
         self.copy_button = QPushButton(tr("Copy"))

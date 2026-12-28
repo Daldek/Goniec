@@ -106,22 +106,26 @@ def set_fields(
     mended = {}
     nested = {fact.name: fact for fact in FACTS if fact.group in served}
     for field in layer.fields():
-        name = field.name()
-        gaps = any(each.get(name) is None for each in flat)
-        if field.type() not in _EMPTIED or name not in values or name in hidden:
+        name, kind = field.name(), field.type()
+        if name not in values or name in hidden:
             continue
-        # QGIS's own cache of features gives an empty whole number as 0 and an empty
-        # flag as false from the second reading on (seen in 3.44 and 4.4)
-        if not gaps:
-            continue
-        kind = field.type()
-        if fact := nested.get(name):
-            kind = _TYPES.get(fact.form, QMetaType.Type.QString)
-            expression = _expression(fact, flat, registry)
-        elif 0 not in values[name]:
-            expression = f"nullif({QgsExpression.quotedColumnRef(name)}, 0)"
+        column = QgsExpression.quotedColumnRef(name)
+        if kind == QMetaType.Type.QString and _are_numbers(values[name]):
+            # QGIS guesses a type from the first features: without a value it is text
+            kind = QMetaType.Type.Double
+            expression = f"to_real(nullif({column}, ''))"
+        elif kind in _EMPTIED and any(each.get(name) is None for each in flat):
+            # QGIS's own cache of features gives an empty whole number as 0 and an
+            # empty flag as false from the second reading on (seen in 3.44 and 4.4)
+            if fact := nested.get(name):
+                kind = _TYPES.get(fact.form, QMetaType.Type.QString)
+                expression = _expression(fact, flat, registry)
+            elif 0 not in values[name]:
+                expression = f"nullif({column}, 0)"
+            else:
+                continue  # a 0 of the server is a value here
         else:
-            continue  # a 0 of the server is a value here
+            continue
         given = f"{name}_given"
         mended[given] = name
         added[name] = [given]
@@ -154,7 +158,7 @@ def set_fields(
         text = words.field_text(source, registry.definitions)
         if name == "last_observation" and field.type() == QMetaType.Type.QDateTime:
             text = tr("Last observation, local time")  # as QGIS shows it
-        unit = f" [{units[name]}]" if name in units else ""
+        unit = f" [{units[source]}]" if source in units else ""
         layer.setFieldAlias(number, text + unit)
         if name in hidden:
             layer.setEditorWidgetSetup(number, QgsEditorWidgetSetup("Hidden", {}))
@@ -178,6 +182,13 @@ def _values(flat: Iterable[Mapping[str, Any]]) -> dict[str, set[Hashable]]:
                 known = value if isinstance(value, Hashable) else str(value)
                 found.setdefault(name, set()).add(known)
     return found
+
+
+def _are_numbers(values: set[Hashable]) -> bool:
+    """Tell whether every value is a number; a flag is none."""
+    return all(
+        isinstance(each, (int, float)) and not isinstance(each, bool) for each in values
+    )
 
 
 def _in_words(

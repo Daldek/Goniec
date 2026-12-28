@@ -1463,6 +1463,30 @@ def test_the_facts_a_server_gives_flat_are_not_there_twice(
     ]
 
 
+def test_numbers_that_qgis_took_for_text_are_numbers(qgis_app: QgsApplication) -> None:
+    # as QGIS makes the field where its first features have no value
+    fields = "field=threshold_h_spa1_cm:string&field=H:string&field=H_unit:string"
+    layer = QgsVectorLayer(f"Point?{fields}", "", "memory")
+    stations = []
+    for level in (None, 100.0, 90.0):
+        feature = QgsFeature(layer.fields())
+        feature.setAttributes([None if level is None else str(level), "7.5", "cm"])
+        layer.dataProvider().addFeature(feature)
+        served = {"threshold_h_spa1_cm": level, "H": 7.5, "H_unit": "cm"}
+        stations.append(Station("1", "X", None, served))
+    definitions = {"H": "Water level"}
+
+    set_fields(layer, stations, Registry(definitions), is_latest=False)
+
+    assert columns(layer) == [
+        "Threshold of flood degree 1 (vigilance): H [cm]",
+        "H – Water level [cm]",
+    ]
+    empty, *levels = (each["threshold_h_spa1_cm_given"] for each in layer.getFeatures())
+    assert levels == [100.0, 90.0]
+    assert empty is None or empty.isNull()
+
+
 def test_a_zero_of_a_flat_fact_stays_and_a_missing_one_does_not(
     qgis_app: QgsApplication,
 ) -> None:
