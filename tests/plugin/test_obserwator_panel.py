@@ -1150,7 +1150,7 @@ def test_a_live_layer_waits_for_a_server_that_still_reads_its_data(
 
     replay.put(FRONT, LATEST, served)
     until(lambda: QgsProject.instance().mapLayers())
-    assert module.status.text() == ""
+    assert "not ready yet" not in module.status.text()
     assert len(asked(replay, LATEST)) > 1
 
 

@@ -6,8 +6,10 @@ import json
 import subprocess
 import sys
 from collections.abc import Callable, Iterator
+from functools import partial
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import pytest
 from in_qgis import FIXTURES, Window, settle, until
@@ -25,7 +27,7 @@ import goniec
 from goniec.obserwator.panel import ObserwatorModule
 from goniec.server import Lines, Terms
 from goniec.shell import connections
-from goniec.shell.connections import DEFAULT, Connection
+from goniec.shell.connections import Connection
 from goniec.shell.dock import GoniecDock
 from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, Network
@@ -106,10 +108,60 @@ def test_the_plugin_adds_its_panel_and_takes_all_of_it_back(window: Window) -> N
     assert not window.options
 
 
-def test_the_default_connection_is_the_public_fronts_own_address() -> None:
-    assert connections.connections() == [DEFAULT]
-    assert connections.current() == DEFAULT
-    assert DEFAULT.address == "https://latarnik.example.org/api/v1/server"
+@pytest.fixture
+def new(dock: GoniecDock, window: Window) -> GoniecDock:
+    """The panel of a person who opens it for the first time."""
+    connections.keep([], "")
+    window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+    window.window.show()
+    dock.show()
+    until(shows(dock, dock.start_page))
+    return dock
+
+
+def test_the_first_use_asks_for_an_address_and_no_server(
+    new: GoniecDock, replay: Replay
+) -> None:
+    settle()
+    assert connections.connections() == []
+    assert connections.current() is None
+    assert not replay.asked()
+    assert "github.com/Daldek/Obserwator" in new.guide.text()
+
+    new.address.setText(replay.url(FRONT))
+    new.connect_button.click()
+    until(shows(new, new.terms_page))
+
+    assert paths(replay) == [(FRONT, SERVER)]
+    address = replay.url(FRONT, SERVER)
+    name = urlsplit(address).netloc
+    assert connections.current() == Connection(name, address)
+
+
+def is_told(panel: GoniecDock, text: str) -> bool:
+    return text in panel.fault.text()
+
+
+def test_an_address_that_does_not_do_is_not_kept_and_can_be_corrected(
+    new: GoniecDock, replay: Replay
+) -> None:
+    replay.put(SITE, SERVER, "<html>")
+    for typed, told in (
+        ("obserwator.example.org", "http://"),
+        (replay.url(SITE), "no server"),
+        (replay.url(SITE, "/nothing"), "No connection"),
+    ):
+        new.address.setText(typed)
+        new.connect_button.click()
+        until(partial(is_told, new, told))
+        assert shows(new, new.start_page)()
+        assert new.address.text() == typed
+        assert connections.connections() == []
+
+    new.address.setText(replay.url(FRONT))
+    new.connect_button.click()
+    until(shows(new, new.terms_page))
+    assert len(connections.connections()) == 1
 
 
 def test_no_data_are_asked_for_before_the_regulamin_is_confirmed(
@@ -389,11 +441,15 @@ def test_the_module_leaves_with_its_connection(
     until(shows(dock, dock.tabs))
     left = Stub.left
 
+    front = connections.current()
+    assert front is not None
+    other = Connection("Other", replay.url(SITE, SERVER))
+    connections.keep([front, other], front.name)
     page = OptionsPage(None, dock.settings_changed)
-    page.list.topLevelItem(0).setCheckState(0, Qt.CheckState.Checked)
+    page.list.topLevelItem(1).setCheckState(0, Qt.CheckState.Checked)
     page.apply()
 
-    assert connections.current() == DEFAULT
+    assert connections.current() == other
     assert Stub.left == left + 1
     assert not dock.tabs.count()
 
@@ -497,7 +553,7 @@ def test_connections_are_kept_by_name_without_a_secret() -> None:
     ]
     connections.keep(own, "b")
 
-    assert [each.name for each in connections.connections()] == ["Latarnik", "A", "b"]
+    assert [each.name for each in connections.connections()] == ["A", "b"]
     assert connections.current() == own[0]
     kept = QgsSettings().value("goniec/connections", type=str)
     assert json.loads(kept)[0] == {
@@ -519,11 +575,11 @@ def test_the_settings_change_nothing_before_they_are_accepted(
     monkeypatch.setattr(ConnectionDialog, "exec", filled)
     changes: list[int] = []
     page = OptionsPage(None, lambda: changes.append(1))
-    assert not page.edit_button.isEnabled()  # the public one stays as it is
+    assert not page.edit_button.isEnabled()  # there is none
     assert not page.remove_button.isEnabled()
 
     page.add_button.click()
-    assert connections.connections() == [DEFAULT]
+    assert connections.connections() == []
     page.apply()
     assert connections.current() == mine  # a new one is for use
     assert changes == [1]
@@ -531,15 +587,15 @@ def test_the_settings_change_nothing_before_they_are_accepted(
     page = OptionsPage(None, lambda: None)
     page.remove_button.click()
     page.apply()
-    assert connections.connections() == [DEFAULT]
-    assert connections.current() == DEFAULT
+    assert connections.connections() == []
+    assert connections.current() is None
 
 
 def test_the_form_takes_only_an_address_that_can_be_used(
     qgis_app: QgsApplication,
 ) -> None:
-    form = ConnectionDialog(["Latarnik"])
-    form.name.setText("latarnik")
+    form = ConnectionDialog(["Front"])
+    form.name.setText("front")
     form.address.setText("http://127.0.0.1:8001")
     form.accept()
     assert "name" in form.fault.text()

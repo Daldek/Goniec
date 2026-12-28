@@ -9,6 +9,7 @@ from functools import partial
 from html import escape
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from qgis.gui import QgsDockWidget
 from qgis.PyQt.QtCore import QEvent, Qt, QTimer
@@ -17,6 +18,7 @@ from qgis.PyQt.QtWidgets import (
     QApplication,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QStackedWidget,
     QTabWidget,
     QToolButton,
@@ -29,16 +31,23 @@ from goniec.server import (
     ServerError,
     Service,
     Terms,
+    document_address,
     read_server,
 )
 from goniec.shell import connections, look
 from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, Network, not_answering, why
+from goniec.shell.options import address_text
 from goniec.shell.scroll import scrolled
 from goniec.shell.strip import LinesStrip, linked
 from goniec.shell.texts import tr
 from goniec.shell.widgets import button, frame, label
 
+GUIDE = (
+    "https://github.com/Daldek/Obserwator/blob/main/docs/USAGE.md"
+    "#deploying-an-instance-for-an-operator"
+)
+"""How to run a service of one's own."""
 PAUSE_MS = 10_000
 """How long before a service that reads its data is asked again."""
 
@@ -67,6 +76,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self._iface = iface
         self._kinds = {kind.TOOL: kind for kind in kinds}
         self._connection: connections.Connection | None = None
+        self._is_new = False
         self._network: Network | None = None
         self._asked: list[Terms] = []
         self._services: list[tuple[Service, str | None]] = []
@@ -102,6 +112,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         message.addWidget(self.message)
         message.addWidget(self.ways)
         message.addStretch()
+        self.start_page = self._start_page(open_settings)
         self.terms_page = QWidget()
         self.terms_text = QLabel()
         self.terms_text.setWordWrap(True)
@@ -124,7 +135,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self.tabs.setDocumentMode(True)
         self.tabs.currentChanged.connect(self._tab_changed)
         self.pages = QStackedWidget()
-        for page in (self.message_page, self.terms_page, self.tabs):
+        for page in (self.message_page, self.start_page, self.terms_page, self.tabs):
             self.pages.addWidget(page)
         self.strip = LinesStrip()
 
@@ -143,6 +154,44 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self._style = ""
         self._restyle()
         self.disconnect_server()
+
+    def _start_page(self, open_settings: Callable[[], None]) -> QWidget:
+        """Return the page of the first use: it asks for the address of a service."""
+        page = QWidget()
+        self.address = QLineEdit()
+        self.address.setPlaceholderText("https://example.org")
+        self.address.returnPressed.connect(self._take_address)
+        self.connect_button = button(tr("Connect"), "primary", self._take_address)
+        self.fault = label("", "notice")
+        self.fault.hide()
+        self.guide = QLabel()
+        self.guide.setWordWrap(True)
+        self.guide.setTextFormat(Qt.TextFormat.RichText)
+        self.guide.setOpenExternalLinks(True)
+        guide = escape(tr("How to run an Obserwator service of your own"))
+        self.guide.setText(f'<a href="{GUIDE}">{guide}</a>')
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.connect_button)
+        buttons.addWidget(button(tr("Settings…"), "", open_settings))
+        buttons.addStretch()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(label(tr("Address of an Obserwator service"), "strong"))
+        layout.addWidget(
+            label(
+                tr(
+                    "Goniec shows the stations and measurements of an Obserwator "
+                    "service. Ask its operator for the address, or run a service of "
+                    "your own. One that asks for a password is added in the settings."
+                )
+            )
+        )
+        layout.addWidget(self.address)
+        layout.addWidget(self.fault)
+        layout.addLayout(buttons)
+        layout.addWidget(self.guide)
+        layout.addStretch()
+        return page
 
     # --- how it looks ---------------------------------------------------------
 
@@ -166,7 +215,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self._style = style
         self._body.setStyleSheet(style)
         self.settings_button.setIcon(look.line_icon("settings"))
-        look.colour_links(self.terms_text, self.strip.text)
+        look.colour_links(self.terms_text, self.strip.text, self.guide)
         for module in self.modules:
             module.restyle()
         self._show_name()
@@ -244,24 +293,58 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self._show_name()
 
     def connect_server(self) -> None:
-        """Ask the server in use what it serves; nothing else before its regulamin."""
+        """Connect to the server in use; without one ask for its address."""
+        if (connection := connections.current()) is None:
+            self._leave()
+            self._connection = None
+            self.pages.setCurrentWidget(self.start_page)
+        else:
+            self._connect(connection, is_new=False)
+
+    def _take_address(self) -> None:
+        """Try the address a person gave; it is kept once a service answers there."""
+        try:
+            address = document_address(self.address.text())
+        except ServerError as error:
+            self._show_fault(address_text(error))
+            return
+        name = urlsplit(address).netloc
+        self._connect(connections.Connection(name, address), is_new=True)
+
+    def _show_fault(self, text: str) -> None:
+        """Say under the address why it does not do."""
+        self.fault.setText(text)
+        self.fault.show()
+        self.pages.setCurrentWidget(self.start_page)
+
+    def _refuse(self, text: str) -> None:
+        """Say why a server cannot be shown, a new one where its address stands."""
+        if self._is_new:
+            self._leave()
+            self._connection = None
+            self._show_fault(text)
+        else:
+            self._say(text, has_ways=True)
+
+    def _connect(self, connection: connections.Connection, is_new: bool) -> None:
+        """Ask a server what it serves; nothing else before its regulamin."""
         self._leave()
-        connection = self._connection = connections.current()
+        self._connection, self._is_new = connection, is_new
         self._say(tr("Connecting to {name}…", name=connection.name))
         self._network = Network(connection.address, connection.authcfg)
         self._network.get_kept(connection.address, self._described)
 
     def _described(self, answer: Answer) -> None:
+        assert self._connection is not None
         if answer.error:
-            assert self._connection is not None
             name = self._connection.name
             text = tr("No connection to {name}: {why}", name=name, why=why(answer))
-            self._say(text, has_ways=True)
+            self._refuse(text)
             return
         try:
             server = read_server(answer.body, answer.url)
         except ServerError:
-            self._say(tr("This address is no server of a Nogat tool."), has_ways=True)
+            self._refuse(tr("This address is no server of a Nogat tool."))
             return
         if answer.kept_since is not None:
             self.notice.setText(not_answering(answer.kept_since))
@@ -272,10 +355,13 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
             if service.tool in self._kinds
         ]
         if not self._services:
-            self._say(
-                tr("This server has no service that Goniec knows."), has_ways=True
-            )
+            self._refuse(tr("This server has no service that Goniec knows."))
             return
+        if self._is_new:
+            self._is_new = False
+            self.fault.hide()
+            kept = [*connections.connections(), self._connection]
+            connections.keep(kept, self._connection.name)
         found = dict.fromkeys(each.terms for each, _ in self._services if each.terms)
         self._asked = [each for each in found if not connections.is_confirmed(each)]
         if self._asked:

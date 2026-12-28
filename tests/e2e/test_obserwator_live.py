@@ -2,8 +2,8 @@
 
     GONIEC_SERVER=<address> scripts/test-in-qgis.sh 3.44 -m live tests/e2e
 
-The server is Goniec's default connection unless GONIEC_SERVER names another. The test
-accepts its terms of service, as a person does, in settings of its own.
+The test accepts the server's terms of service, as a person does, in settings of its
+own. Without GONIEC_SERVER it is skipped.
 """
 
 from __future__ import annotations
@@ -19,18 +19,20 @@ from goniec.obserwator.panel import ObserwatorModule
 from goniec.obserwator.symbols import KIND_COLOURS
 from goniec.server import document_address
 from goniec.shell import connections
-from goniec.shell.connections import DEFAULT, Connection
+from goniec.shell.connections import Connection
 from goniec.shell.dock import GoniecDock
 from goniec.shell.plugin import KINDS
 
-pytestmark = pytest.mark.live
-
-ADDRESS = document_address(os.environ.get("GONIEC_SERVER") or DEFAULT.address)
+SERVER = os.environ.get("GONIEC_SERVER", "")
+pytestmark = [
+    pytest.mark.live,
+    pytest.mark.skipif(not SERVER, reason="GONIEC_SERVER names no server"),
+]
 
 
 @pytest.fixture
 def module(window: Window) -> Iterator[ObserwatorModule]:
-    connections.keep([Connection("Live", ADDRESS)], "Live")
+    connections.keep([Connection("Live", document_address(SERVER))], "Live")
     dock = GoniecDock(window, KINDS, lambda: None)
     dock.connect_server()
     until(lambda: dock.pages.currentWidget() is not dock.message_page, 60)

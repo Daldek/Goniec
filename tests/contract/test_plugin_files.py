@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import configparser
+import re
 import subprocess
 import zipfile
 from pathlib import Path
@@ -13,6 +14,8 @@ import translations
 
 ROOT = Path(__file__).parents[2]
 FOLDER = ROOT / "goniec"
+HOSTS = {"github.com", "www.w3.org", "creativecommons.org", "example.org"}
+"""Where an address in the plugin may lead: never to a server of an operator."""
 COMPILED = {".pyc", ".so", ".dll", ".dylib", ".pyd", ".exe"}
 
 
@@ -69,3 +72,22 @@ def test_the_zip_holds_the_folder_and_no_binary(tmp_path: Path) -> None:
     assert "goniec/metadata.txt" in names
     assert not [name for name in names if Path(name).suffix in COMPILED]
     assert path.stat().st_size < 25_000_000
+
+
+def test_the_plugin_names_no_server(tmp_path: Path) -> None:
+    path = build_zip.build(tmp_path)
+
+    hosts = set()
+    with zipfile.ZipFile(path) as packed:
+        for name in packed.namelist():
+            # the compiled translations hold their texts in UTF-16
+            if name == "goniec/LICENSE":
+                continue  # the GPL's own words
+            text = (
+                packed.read(name)
+                .replace(b"\0", b"")
+                .decode("latin-1")
+                .replace("\\.", ".")
+            )
+            hosts |= set(re.findall(r"https?://([A-Za-z0-9.-]*[A-Za-z0-9])", text))
+    assert hosts <= HOSTS

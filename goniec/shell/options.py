@@ -27,7 +27,7 @@ from qgis.PyQt.QtWidgets import (
 
 from goniec.server import ServerError, document_address
 from goniec.shell import connections
-from goniec.shell.connections import DEFAULT, Connection
+from goniec.shell.connections import Connection
 from goniec.shell.texts import tr
 
 PAGE = "goniecOptions"
@@ -69,7 +69,7 @@ class ConnectionDialog(QDialog):  # type: ignore[misc]
         self.connection = connection
         self.name = QLineEdit(connection.name if connection else "")
         self.address = QLineEdit(connection.address if connection else "")
-        self.address.setPlaceholderText("http://127.0.0.1:8001")
+        self.address.setPlaceholderText("https://example.org")
         self.address.setMinimumWidth(self.fontMetrics().averageCharWidth() * 48)
         self.authcfg = QgsAuthConfigSelect()
         if connection and connection.authcfg:
@@ -117,13 +117,14 @@ class OptionsPage(QgsOptionsPageWidget):  # type: ignore[misc]
         super().__init__(parent)
         self.setObjectName(PAGE)
         self._changed = changed
-        self._used = connections.current().name
-        self._own = connections.connections()[1:]
+        used = connections.current()
+        self._used = used.name if used else ""
+        self._own = connections.connections()
 
         about = QLabel(
             tr(
-                "Goniec reads the public server Latarnik and needs no settings. Add a "
-                "connection for a server of your own. The one marked is in use."
+                "Goniec reads an Obserwator service at the address you give. The "
+                "connection marked is in use."
             )
         )
         about.setWordWrap(True)
@@ -157,13 +158,10 @@ class OptionsPage(QgsOptionsPageWidget):  # type: ignore[misc]
         layout.addWidget(trust)
         self._show(self._used)
 
-    def _all(self) -> list[Connection]:
-        return [DEFAULT, *self._own]
-
     def _show(self, selected: str) -> None:
         self.list.blockSignals(True)
         self.list.clear()
-        for each in self._all():
+        for each in self._own:
             item = QTreeWidgetItem([each.name, each.address])
             item.setData(0, Qt.ItemDataRole.UserRole, each)
             is_used = each.name == self._used
@@ -177,15 +175,14 @@ class OptionsPage(QgsOptionsPageWidget):  # type: ignore[misc]
         self.list.blockSignals(False)
         self._selected()
 
-    def _connection(self) -> Connection:
+    def _connection(self) -> Connection | None:
         item = self.list.currentItem()
-        found: Connection = item.data(0, Qt.ItemDataRole.UserRole) if item else DEFAULT
-        return found
+        return item.data(0, Qt.ItemDataRole.UserRole) if item else None
 
     def _selected(self, *_: object) -> None:
-        own = self._connection() != DEFAULT
-        self.edit_button.setEnabled(own)
-        self.remove_button.setEnabled(own)
+        is_one = self._connection() is not None
+        self.edit_button.setEnabled(is_one)
+        self.remove_button.setEnabled(is_one)
 
     def _marked(self, item: QTreeWidgetItem, column: int) -> None:
         """Take the marked connection into use; exactly one stays marked."""
@@ -196,16 +193,17 @@ class OptionsPage(QgsOptionsPageWidget):  # type: ignore[misc]
         self._change(None)
 
     def _edit(self, *_: object) -> None:
-        if self._connection() != DEFAULT:
-            self._change(self._connection())
+        if former := self._connection():
+            self._change(former)
 
     def _change(self, former: Connection | None) -> None:
-        taken = [each.name for each in self._all() if each != former]
+        taken = [each.name for each in self._own if each != former]
         dialog = ConnectionDialog(taken, former, self)
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         if accepted and dialog.connection is not None:
             self._own = [each for each in self._own if each != former]
             self._own.append(dialog.connection)
+            self._own.sort(key=lambda each: each.name.lower())
             if former is None or former.name == self._used:
                 self._used = dialog.connection.name  # a new one is for use
             self._show(dialog.connection.name)
@@ -213,9 +211,10 @@ class OptionsPage(QgsOptionsPageWidget):  # type: ignore[misc]
 
     def _remove(self) -> None:
         former = self._connection()
+        assert former is not None
         self._own = [each for each in self._own if each != former]
         if former.name == self._used:
-            self._used = DEFAULT.name
+            self._used = self._own[0].name if self._own else ""
         self._show(self._used)
 
     def apply(self) -> None:

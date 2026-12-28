@@ -51,8 +51,8 @@ uv run scripts/build_zip.py          # the ZIP of goniec/ at HEAD, into dist/
 
 `test-in-qgis.sh` needs `micromamba` and about 3 GB for each version; its environments have
 Qt's `lrelease` too. Tests are offline, but those marked `live`, which run on request only:
-`GONIEC_SERVER=<address> scripts/test-in-qgis.sh 3.44 -m live tests/e2e` (without the
-variable, against the default connection). Coverage floor 80%.
+`GONIEC_SERVER=<address> scripts/test-in-qgis.sh 3.44 -m live tests/e2e` (skipped
+without the variable). Coverage floor 80%.
 
 ## Code map
 

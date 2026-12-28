@@ -2,15 +2,19 @@
 
 ## Connections
 
-The panel connects to „Latarnik”, the public server of the Nogat tools, as soon as you open
-it: there is nothing to set. For a server of your own open „Settings → Options → Goniec”,
-also by the cogwheel in the panel or „Web → Goniec → Settings…”. The connection you mark
-there is the one in use, a new one at once. „Add…” takes:
+The first time the panel asks for the address of an Obserwator service. Ask its operator for
+it, or [run a service of your own](https://github.com/Daldek/Obserwator/blob/main/docs/USAGE.md#deploying-an-instance-for-an-operator).
+Goniec keeps the address once a service answers there; from then on it connects by itself
+when you open the panel.
+
+For more connections, or a service that asks for a password, open „Settings → Options →
+Goniec”, also by the cogwheel in the panel or „Web → Goniec → Settings…”. The connection you
+mark there is the one in use, a new one at once. „Add…” takes:
 
 | Field | Value |
 |---|---|
 | Name | any name no other connection has |
-| Address | the server's address, such as `http://127.0.0.1:8001` for a server on your computer; the path `/api/v1/server` is added when it is missing |
+| Address | the server's address, such as `https://example.org`; the path `/api/v1/server` is added when it is missing |
 | Authentication | a configuration of QGIS's authentication manager, for a server that asks for one |
 
 Goniec keeps no password: QGIS's authentication manager does. The authentication is sent

@@ -3,8 +3,8 @@
 ## What it is
 
 Goniec is a QGIS plugin for people who work with water and weather data. It connects to
-a server of the [Nogat](https://github.com/Daldek/Nogat) ecosystem's tools, the public
-one or your own, and shows what the server serves: stations with their readings and
+a server of the [Nogat](https://github.com/Daldek/Nogat) ecosystem's tools, an operator's
+or your own, and shows what the server serves: stations with their readings and
 archive series, and current measurements when you ask for them. It only reads: it computes nothing and keeps no data of
 its own.
 
@@ -21,8 +21,9 @@ install plugins”, then either:
 
 ## First use
 
-1. Open the panel with Goniec's button, or with „Web → Goniec”. It connects to the public
-   server by itself.
+1. Open the panel with Goniec's button, or with „Web → Goniec”. Give the address
+   of an Obserwator service and click „Connect”. Ask its operator for it, or
+   [run one of your own](https://github.com/Daldek/Obserwator/blob/main/docs/USAGE.md#deploying-an-instance-for-an-operator).
 2. Read the server's terms of service and accept them; the stations then come.
 3. Search a station, or pick one on the map, to see its description and its series.
 4. Add the stations of a country to the map in „Layers”: they come with their symbols.

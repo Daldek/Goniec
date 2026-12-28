@@ -28,20 +28,18 @@ class Connection:
     authcfg: str = ""
 
 
-DEFAULT = Connection("Latarnik", "https://latarnik.example.org/api/v1/server")
-"""The public front's own address; always listed, never changed."""
-
-
 def connections() -> list[Connection]:
-    """Return the connections: the default one, then the person's by their names."""
+    """Return the person's connections by their names; none before the first use."""
     kept = json.loads(QgsSettings().value(_CONNECTIONS, "[]", type=str))
-    return [DEFAULT, *(Connection(**each) for each in kept)]
+    return [Connection(**each) for each in kept]
 
 
-def current() -> Connection:
-    """Return the connection in use: the default one until a person takes another."""
-    name = QgsSettings().value(_CHOSEN, DEFAULT.name, type=str)
-    return next((each for each in connections() if each.name == name), DEFAULT)
+def current() -> Connection | None:
+    """Return the connection in use, else the first one; None without any."""
+    name = QgsSettings().value(_CHOSEN, "", type=str)
+    found = connections()
+    first = found[0] if found else None
+    return next((each for each in found if each.name == name), first)
 
 
 def keep(own: Iterable[Connection], chosen: str) -> None:

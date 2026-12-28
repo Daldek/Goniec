@@ -148,7 +148,7 @@ class Server:
 def document_address(text: str) -> str:
     """Return the address of the document from what a person typed.
 
-    ``http://127.0.0.1:8001`` and the document's full address give the same.
+    ``https://example.org`` and the document's full address give the same.
 
     Raises
     ------

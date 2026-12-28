@@ -8,9 +8,9 @@ All notable changes to Goniec. The format follows
 
 ### Added
 
-- The plugin's shell for QGIS 3.44 to 4.x: a panel that connects to the public server by
-  itself once it is opened, and a page „Goniec” in QGIS's options for connections to other
-  servers of the Nogat tools, with QGIS's authentication for a private one. It reads
+- The plugin's shell for QGIS 3.44 to 4.x: a panel that asks once for the address of an
+  Obserwator service and then connects by itself, and a page „Goniec” in QGIS's options for
+  connections to more servers, with QGIS's authentication for a private one. It reads
   `nogat-server/1` at the address, shows the terms of service to accept once per server and
   version before any data are asked for, and says why it cannot show a service; one that
   still reads its data after a start opens by itself when they are there. In English and

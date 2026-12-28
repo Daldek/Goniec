@@ -52,6 +52,10 @@
             <translation>Adres</translation>
         </message>
         <message>
+            <source>Address of an Obserwator service</source>
+            <translation>Adres serwisu Obserwatora</translation>
+        </message>
+        <message>
             <source>Add…</source>
             <translation>Dodaj…</translation>
         </message>
@@ -150,6 +154,10 @@
         <message>
             <source>Commune</source>
             <translation>Gmina</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>Połącz</translation>
         </message>
         <message>
             <source>Connecting to {name}…</source>
@@ -304,8 +312,12 @@
             <translation>Podaj nazwę, której nie ma żadne inne połączenie.</translation>
         </message>
         <message>
-            <source>Goniec reads the public server Latarnik and needs no settings. Add a connection for a server of your own. The one marked is in use.</source>
-            <translation>Goniec czyta dane z publicznego serwera Latarnik i nie wymaga żadnych ustawień. Dodaj połączenie, jeśli masz własny serwer. Używane jest to zaznaczone.</translation>
+            <source>Goniec reads an Obserwator service at the address you give. The connection marked is in use.</source>
+            <translation>Goniec czyta dane z serwisu Obserwatora pod podanym adresem. Używane jest zaznaczone połączenie.</translation>
+        </message>
+        <message>
+            <source>Goniec shows the stations and measurements of an Obserwator service. Ask its operator for the address, or run a service of your own. One that asks for a password is added in the settings.</source>
+            <translation>Goniec pokazuje stacje i pomiary z serwisu Obserwatora. Adres poda operator serwisu; możesz też uruchomić własny. Serwis z hasłem dodaj w ustawieniach.</translation>
         </message>
         <message>
             <source>Groundwater body (JCWPd)</source>
@@ -338,6 +350,10 @@
         <message>
             <source>Hourly values</source>
             <translation>Wartości godzinowe</translation>
+        </message>
+        <message>
+            <source>How to run an Obserwator service of your own</source>
+            <translation>Jak uruchomić własny serwis Obserwatora</translation>
         </message>
         <message>
             <source>Hungary</source>
