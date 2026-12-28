@@ -690,6 +690,11 @@ def test_the_fields_of_a_file_are_told_in_the_servers_words(
         ("H_flag", "Flaga\nmissing: brak wartości", ""),
         ("Pathname, part A", "Rzeka", ""),
     ]
+    shown[0].show()
+    settle()
+    widths = [shown[0].table.columnWidth(number) for number in range(3)]
+    assert widths[1] > 3 * widths[2]  # the meaning has the room, not the unit
+    shown[0].hide()
     shown[0].copy_button.click()
     lines = QApplication.clipboard().text().splitlines()
     assert lines[2] == "H_flag\tFlaga; missing: brak wartości\t"
