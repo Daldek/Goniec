@@ -25,7 +25,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from goniec.server import ServerError, document_address
+from goniec.server import ServerError, document_address, is_private
 from goniec.shell import connections
 from goniec.shell.connections import Connection
 from goniec.shell.texts import tr
@@ -44,6 +44,15 @@ def address_text(error: ServerError) -> str:
         ),
         "address_query": tr("The address has no part after ? or #."),
     }[error.reason]
+
+
+def open_login_text() -> str:
+    """Return why a login does not go to an address of http."""
+    return tr(
+        "An address with http:// is not encrypted: others could read the login on its "
+        "way. Use one with https://; without it Goniec sends a login to this computer "
+        "only."
+    )
 
 
 class ConnectionDialog(QDialog):  # type: ignore[misc]
@@ -100,7 +109,11 @@ class ConnectionDialog(QDialog):  # type: ignore[misc]
         except ServerError as error:
             self.fault.setText(address_text(error))
             return
-        self.connection = Connection(name, address, self.authcfg.configId())
+        authcfg = self.authcfg.configId()
+        if authcfg and not is_private(address):
+            self.fault.setText(open_login_text())
+            return
+        self.connection = Connection(name, address, authcfg)
         super().accept()
 
 
@@ -151,11 +164,19 @@ class OptionsPage(QgsOptionsPageWidget):  # type: ignore[misc]
             )
         )
         trust.setWordWrap(True)
+        plain = QLabel(
+            tr(
+                "An address with http:// is for a server on your own network: what "
+                "goes there is not encrypted."
+            )
+        )
+        plain.setWordWrap(True)
         layout = QVBoxLayout(self)
         layout.addWidget(about)
         layout.addWidget(self.list, 1)
         layout.addLayout(buttons)
         layout.addWidget(trust)
+        layout.addWidget(plain)
         self._show(self._used)
 
     def _show(self, selected: str) -> None:

@@ -13,6 +13,7 @@ from goniec.server import (
     Server,
     ServerError,
     document_address,
+    is_private,
     origin,
     problem_detail,
     read_server,
@@ -196,6 +197,23 @@ def test_an_address_that_cannot_be_used_says_why(typed: str, reason: str) -> Non
         document_address(typed)
     assert error.value.reason == reason
     assert "secret" not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("address", "private"),
+    [
+        ("https://example.org/", True),
+        ("http://localhost:8001/", True),
+        ("http://127.0.0.1:8001/", True),
+        ("http://[::1]:8001/", True),
+        ("http://192.168.1.5/", False),
+        ("http://nas.local/", False),
+        ("http://127.0.0.1.example.org/", False),
+        ("http://localhost.example.org/", False),
+    ],
+)
+def test_a_login_goes_by_https_or_to_this_computer(address: str, private: bool) -> None:
+    assert is_private(address) is private
 
 
 def test_an_origin_is_the_scheme_the_host_and_the_port() -> None:

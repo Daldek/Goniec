@@ -88,6 +88,14 @@
             <translation>Stan alarmowy [cm]</translation>
         </message>
         <message>
+            <source>An address with http:// is for a server on your own network: what goes there is not encrypted.</source>
+            <translation>Adres z http:// nadaje się do serwera we własnej sieci: połączenie z nim nie jest szyfrowane.</translation>
+        </message>
+        <message>
+            <source>An address with http:// is not encrypted: others could read the login on its way. Use one with https://; without it Goniec sends a login to this computer only.</source>
+            <translation>Połączenie z adresem http:// nie jest szyfrowane: ktoś mógłby po drodze odczytać dane logowania. Podaj adres z https://; bez niego Goniec wysyła dane logowania tylko do serwera na tym komputerze.</translation>
+        </message>
+        <message>
             <source>Analyses version {version}, computed by {programs} on {when}.</source>
             <translation>Wersja analiz {version}, policzona {when}. Programy: {programs}.</translation>
         </message>

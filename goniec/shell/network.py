@@ -32,7 +32,7 @@ from qgis.PyQt.QtCore import (
 from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 
 from goniec.kept import Kept
-from goniec.server import origin, problem_detail
+from goniec.server import is_private, origin, problem_detail
 from goniec.shell.texts import language, tr
 
 _SERVER_ERRORS = (
@@ -282,7 +282,8 @@ class Network(QObject):  # type: ignore[misc]
     """The requests of one connection; closing it drops those still under way.
 
     The connection's authentication goes to its own address only (scheme, host and
-    port): what a server's document names elsewhere gets none.
+    port): what a server's document names elsewhere gets none. It goes encrypted or to
+    this computer: another address of http gets none either.
 
     Parameters
     ----------
@@ -295,7 +296,7 @@ class Network(QObject):  # type: ignore[misc]
     def __init__(self, address: str, authcfg: str = "") -> None:
         super().__init__()
         self._origin = origin(address)
-        self._authcfg = authcfg
+        self._authcfg = authcfg if is_private(address) else ""
         self._pending: dict[QNetworkReply, Callable[[Answer], None]] = {}
         self._downloads: set[_Download] = set()
         self._tasks: dict[_LayerRequest, Callable[[Answer], None]] = {}

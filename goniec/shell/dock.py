@@ -34,6 +34,7 @@ from goniec.server import (
     ServerError,
     Service,
     document_address,
+    is_private,
     read_server,
 )
 from goniec.shell import connections, layer_tree, look
@@ -41,7 +42,7 @@ from goniec.shell.feedback import ISSUES, FeedbackDialog, surroundings
 from goniec.shell.marks import Marks
 from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, Network, not_answering, why
-from goniec.shell.options import address_text
+from goniec.shell.options import address_text, open_login_text
 from goniec.shell.strip import LinesStrip
 from goniec.shell.terms_page import TermsPage
 from goniec.shell.texts import tr
@@ -396,6 +397,9 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self._leave()
         self._connection, self._is_new = connection, is_new
         self._asked_at = time.monotonic()
+        if connection.authcfg and not is_private(connection.address):
+            self._refuse(open_login_text())
+            return
         self._say(tr("Connecting to {name}…", name=connection.name))
         self._network = Network(connection.address, connection.authcfg)
         self._network.get_kept(connection.address, self._described)

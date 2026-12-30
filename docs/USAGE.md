@@ -20,7 +20,11 @@ connection you mark there is the one in use, a new one at once. „Add…” tak
 Goniec keeps no password: QGIS's authentication manager does. The authentication is sent
 to the connection's own address only (its scheme, host and port), not to the addresses the
 server names for its services. For a private service at another address, add a connection
-to that address.
+to that address. It needs an `https` address, or a server on your own computer: Goniec sends
+no login unencrypted.
+
+An `http` address without a login works too. It is for a server on your own network: what
+goes there is not encrypted.
 
 A server at an `https` address needs a certificate QGIS trusts. QGIS takes the authorities
 the operating system trusts. When the server's certificate comes from an authority of your

@@ -717,6 +717,29 @@ def test_the_form_takes_only_an_address_that_can_be_used(
     assert form.connection == Connection("Mine", "http://127.0.0.1:8001/api/v1/server")
 
 
+def test_a_login_is_not_sent_over_http(
+    dock: GoniecDock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    form = ConnectionDialog([])
+    form.name.setText("Mine")
+    monkeypatch.setattr(form.authcfg, "configId", lambda: "abc1234")
+    form.address.setText("http://nas.example.org")
+    form.accept()
+    assert "not encrypted" in form.fault.text()
+    assert form.connection is None
+    form.address.setText("https://nas.example.org")
+    form.accept()
+    assert form.connection is not None
+
+    address = "http://nas.example.org/api/v1/server"
+    assert Network(address, "abc1234").authcfg_for(address) == ""
+    # one kept in the settings all the same
+    connections.keep([Connection("Mine", address, "abc1234")], "Mine")
+    dock.connect_server()
+    assert says(dock, "not encrypted")()
+    assert dock._network is None
+
+
 @pytest.mark.parametrize("text", ["<b>a</b> & b\n  c", "a & b", "&lt;b&gt;", "a\nb"])
 def test_a_servers_text_is_itself_in_a_tooltip(text: str) -> None:
     label = QLabel(tip(text))  # it tells HTML from a text as a tooltip does

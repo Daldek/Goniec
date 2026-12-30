@@ -29,8 +29,8 @@ them applies to it (DEV §1). User documentation: [README.md](README.md). Nogat 
   measurement before „Live” is on in the project.
 - A layer gets its style once, as it is added; what is in a person's project is never
   changed or removed after that, except a live layer still as Goniec made it.
-- A connection's authentication goes to its own origin only; a secret is in QGIS's
-  authentication manager, never in the settings, a log or an error.
+- A connection's authentication goes to its own origin only, by https or to this computer;
+  a secret is in QGIS's authentication manager, never in the settings, a log or an error.
 - The layers and the stations come from the one OGC API point of the server the person
   chose, never from a tool's own when there is one: a collection's id says whose it is.
 - A text of a server is shown as text, never as HTML, in a tooltip through
