@@ -28,7 +28,11 @@ def station(provider: str, kind: str, code: str = "1", **more: object) -> Statio
 def test_the_registry_names_the_country_and_the_short_name_of_a_provider() -> None:
     body = (RECORDED / "datasets-providers.json").read_bytes()
     found = answers.read_providers(body)
-    assert found == {"IMGW": Provider("IMGW-PIB", "PL"), "CHMU": Provider("ČHMÚ", "CZ")}
+    assert {key: (each.name, each.country) for key, each in found.items()} == {
+        "IMGW": ("IMGW-PIB", "PL"),
+        "CHMU": ("ČHMÚ", "CZ"),
+    }
+    assert found["IMGW"].source_class == "state"
 
     changed = json.loads(body)
     changed["result"][0]["country"] = "XX"

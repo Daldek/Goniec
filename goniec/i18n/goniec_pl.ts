@@ -4,6 +4,22 @@
     <context>
         <name>Goniec</name>
         <message>
+            <source>10 days</source>
+            <translation>10 dób</translation>
+        </message>
+        <message>
+            <source>2 days</source>
+            <translation>2 doby</translation>
+        </message>
+        <message>
+            <source>3 days</source>
+            <translation>3 doby</translation>
+        </message>
+        <message>
+            <source>5 days</source>
+            <translation>5 dób</translation>
+        </message>
+        <message>
             <source>50-year flood</source>
             <translation>Woda 50-letnia</translation>
         </message>
@@ -68,6 +84,26 @@
             <translation>Stan alarmowy [cm]</translation>
         </message>
         <message>
+            <source>Analyses version {version}, computed by {programs} on {when}.</source>
+            <translation>Wersja analiz {version}, policzona {when}. Programy: {programs}.</translation>
+        </message>
+        <message>
+            <source>Analysis</source>
+            <translation>Analiza</translation>
+        </message>
+        <message>
+            <source>Annual cycle and harmonics</source>
+            <translation>Cykl roczny i harmoniki</translation>
+        </message>
+        <message>
+            <source>Annual mean temperature</source>
+            <translation>Średnia roczna temperatura</translation>
+        </message>
+        <message>
+            <source>Annual precipitation total</source>
+            <translation>Suma roczna opadu</translation>
+        </message>
+        <message>
             <source>Arable land</source>
             <translation>Grunt orny</translation>
         </message>
@@ -82,6 +118,10 @@
         <message>
             <source>Automatic measurement</source>
             <translation>Pomiar automatyczny</translation>
+        </message>
+        <message>
+            <source>Baseflow</source>
+            <translation>Przepływ podstawowy</translation>
         </message>
         <message>
             <source>Belarus</source>
@@ -108,6 +148,10 @@
             <translation>Kanały</translation>
         </message>
         <message>
+            <source>Cancel</source>
+            <translation>Przerwij</translation>
+        </message>
+        <message>
             <source>Catchment</source>
             <translation>Zlewnia</translation>
         </message>
@@ -122,6 +166,14 @@
         <message>
             <source>Character of the point</source>
             <translation>Charakter punktu</translation>
+        </message>
+        <message>
+            <source>Characteristic days of temperature</source>
+            <translation>Dni charakterystyczne temperatury</translation>
+        </message>
+        <message>
+            <source>Characteristic values</source>
+            <translation>Stany i przepływy charakterystyczne</translation>
         </message>
         <message>
             <source>Chemical analyses</source>
@@ -160,6 +212,10 @@
             <translation>Kolumny: {columns}</translation>
         </message>
         <message>
+            <source>Command of the program Obserwator</source>
+            <translation>Polecenie programu Obserwator</translation>
+        </message>
+        <message>
             <source>Commune</source>
             <translation>Gmina</translation>
         </message>
@@ -192,16 +248,36 @@
             <translation>Kopiuj tabelę</translation>
         </message>
         <message>
+            <source>Copy to Hydrolog</source>
+            <translation>Kopiuj do Hydrologa</translation>
+        </message>
+        <message>
             <source>Current measurements</source>
             <translation>Pomiary bieżące</translation>
+        </message>
+        <message>
+            <source>Current roses by depth</source>
+            <translation>Róże prądów według głębokości</translation>
         </message>
         <message>
             <source>Czechia</source>
             <translation>Czechy</translation>
         </message>
         <message>
+            <source>Daily regime</source>
+            <translation>Reżim dobowy</translation>
+        </message>
+        <message>
+            <source>Daily temperature range</source>
+            <translation>Amplituda dobowa temperatury</translation>
+        </message>
+        <message>
             <source>Data</source>
             <translation>Dane</translation>
+        </message>
+        <message>
+            <source>Dataset</source>
+            <translation>Zbiór danych</translation>
         </message>
         <message>
             <source>Date</source>
@@ -218,6 +294,22 @@
         <message>
             <source>Days</source>
             <translation>Dni</translation>
+        </message>
+        <message>
+            <source>Days beyond a level</source>
+            <translation>Dni poza progiem</translation>
+        </message>
+        <message>
+            <source>Days with precipitation</source>
+            <translation>Dni z opadem</translation>
+        </message>
+        <message>
+            <source>Days with precipitation ≥ 10 mm</source>
+            <translation>Dni z opadem ≥ 10 mm</translation>
+        </message>
+        <message>
+            <source>Degree days</source>
+            <translation>Stopniodni</translation>
         </message>
         <message>
             <source>Denmark</source>
@@ -264,6 +356,26 @@
             <translation>Pobierz</translation>
         </message>
         <message>
+            <source>Download cancelled.</source>
+            <translation>Przerwano pobieranie, pliku nie zapisano.</translation>
+        </message>
+        <message>
+            <source>Download the file</source>
+            <translation>Pobierz plik</translation>
+        </message>
+        <message>
+            <source>Downloading…</source>
+            <translation>Pobieram…</translation>
+        </message>
+        <message>
+            <source>Dry spells</source>
+            <translation>Okresy bezopadowe</translation>
+        </message>
+        <message>
+            <source>Duration curve</source>
+            <translation>Krzywa czasu trwania</translation>
+        </message>
+        <message>
             <source>EU identifier</source>
             <translation>Identyfikator UE</translation>
         </message>
@@ -286,6 +398,10 @@
         <message>
             <source>Estonia</source>
             <translation>Estonia</translation>
+        </message>
+        <message>
+            <source>Explanation</source>
+            <translation>Objaśnienie</translation>
         </message>
         <message>
             <source>Final depth [m below ground]</source>
@@ -316,12 +432,28 @@
             <translation>Linie spływu od {area}</translation>
         </message>
         <message>
+            <source>For those who have the program Obserwator on their computer: without --root the command reads its default data root.</source>
+            <translation>Dla osób, które mają program Obserwator na swoim komputerze: bez --root polecenie czyta jego domyślny katalog danych.</translation>
+        </message>
+        <message>
             <source>Forest</source>
             <translation>Las</translation>
         </message>
         <message>
+            <source>Format of the file</source>
+            <translation>Format pliku</translation>
+        </message>
+        <message>
             <source>France</source>
             <translation>Francja</translation>
+        </message>
+        <message>
+            <source>From the year</source>
+            <translation>Od roku</translation>
+        </message>
+        <message>
+            <source>Frost days (daily minimum &lt; 0 °C)</source>
+            <translation>Dni z przymrozkiem (minimum dobowe &lt; 0 °C)</translation>
         </message>
         <message>
             <source>Gaps: an empty line for each.</source>
@@ -368,8 +500,24 @@
             <translation>HEC-HMS przyjmuje jedną tabelę naraz: zostaw zaznaczone H albo Q, nie oba.</translation>
         </message>
         <message>
+            <source>Hand-off file</source>
+            <translation>Plik przekazania</translation>
+        </message>
+        <message>
+            <source>Hand-off to Hydrolog</source>
+            <translation>Przekazanie do Hydrologa</translation>
+        </message>
+        <message>
+            <source>Heavy precipitation</source>
+            <translation>Opady duże</translation>
+        </message>
+        <message>
             <source>Heavy precipitation (≥ 3.2 mm in 10 min)</source>
             <translation>Opad intensywny (≥ 3,2 mm w 10 min)</translation>
+        </message>
+        <message>
+            <source>Highest daily precipitation</source>
+            <translation>Maksymalny opad dobowy</translation>
         </message>
         <message>
             <source>Highest level [cm]</source>
@@ -386,6 +534,10 @@
         <message>
             <source>Highest level, last day</source>
             <translation>Najwyższy stan, ostatni dzień</translation>
+        </message>
+        <message>
+            <source>Homogeneity of the annual maxima</source>
+            <translation>Jednorodność maksimów rocznych</translation>
         </message>
         <message>
             <source>Hourly values</source>
@@ -424,6 +576,10 @@
             <translation>Hydrologiczne na żywo</translation>
         </message>
         <message>
+            <source>Hydrothermal coefficient</source>
+            <translation>Współczynnik hydrotermiczny</translation>
+        </message>
+        <message>
             <source>I accept the terms of service</source>
             <translation>Akceptuję regulamin</translation>
         </message>
@@ -458,6 +614,10 @@
         <message>
             <source>Institution, EDMO code</source>
             <translation>Instytucja, kod EDMO</translation>
+        </message>
+        <message>
+            <source>Intensity of the wet days</source>
+            <translation>Natężenie dni mokrych</translation>
         </message>
         <message>
             <source>International</source>
@@ -524,8 +684,16 @@
             <translation>Warstwy z twoim własnym stylem zostają w projekcie i nie są już odświeżane: {names}.</translation>
         </message>
         <message>
+            <source>Licence {licence}</source>
+            <translation>Licencja {licence}</translation>
+        </message>
+        <message>
             <source>Lines along which water runs down, computed from the terrain model, each from the place where it drains {area}. Computed, not surveyed: a line may be dry, or a ditch. The more a line drains, the wider it is.</source>
             <translation>Linie, którymi spływa woda, wyznaczone z numerycznego modelu terenu – każda od miejsca, w którym odwadnia {area}. To wynik obliczeń, nie pomiaru w terenie: linia może być sucha albo biec rowem. Im większy obszar odwadnia, tym jest grubsza.</translation>
+        </message>
+        <message>
+            <source>Listing the analyses of the station…</source>
+            <translation>Wczytuję listę analiz stacji…</translation>
         </message>
         <message>
             <source>Lithology</source>
@@ -542,6 +710,14 @@
         <message>
             <source>Location checked against the border</source>
             <translation>Położenie sprawdzone z granicą państwa</translation>
+        </message>
+        <message>
+            <source>Longest dry spell (daily precipitation &lt; 1 mm)</source>
+            <translation>Najdłuższy okres bezopadowy (opad dobowy &lt; 1 mm)</translation>
+        </message>
+        <message>
+            <source>Low-flow periods</source>
+            <translation>Niżówki</translation>
         </message>
         <message>
             <source>Lowest level [cm]</source>
@@ -564,8 +740,28 @@
             <translation>Dorzecze</translation>
         </message>
         <message>
+            <source>Mann–Kendall trend</source>
+            <translation>Trend Manna–Kendalla</translation>
+        </message>
+        <message>
+            <source>Maximum discharges of a given probability</source>
+            <translation>Przepływy maksymalne o danym prawdopodobieństwie</translation>
+        </message>
+        <message>
+            <source>Maximum precipitation of 1–10 days</source>
+            <translation>Opady maksymalne 1–10 dni</translation>
+        </message>
+        <message>
+            <source>Maximum precipitation of a given probability</source>
+            <translation>Opad maksymalny o danym prawdopodobieństwie</translation>
+        </message>
+        <message>
             <source>Meadow and pasture</source>
             <translation>Łąka, pastwisko</translation>
+        </message>
+        <message>
+            <source>Mean air temperatures and the normal</source>
+            <translation>Średnie temperatury powietrza i norma</translation>
         </message>
         <message>
             <source>Meaning</source>
@@ -584,8 +780,20 @@
             <translation>Meteorologiczne na żywo</translation>
         </message>
         <message>
+            <source>Minimum discharges of a given probability</source>
+            <translation>Przepływy minimalne o danym prawdopodobieństwie</translation>
+        </message>
+        <message>
             <source>Mode of the data</source>
             <translation>Tryb danych</translation>
+        </message>
+        <message>
+            <source>Monthly depth profiles of temperature, salinity and density</source>
+            <translation>Miesięczne profile temperatury, zasolenia i gęstości</translation>
+        </message>
+        <message>
+            <source>Monthly statistics</source>
+            <translation>Statystyki miesięczne</translation>
         </message>
         <message>
             <source>More on this form</source>
@@ -700,6 +908,10 @@
             <translation>Oceanograficzne na żywo</translation>
         </message>
         <message>
+            <source>Open Hydrolog</source>
+            <translation>Otwórz Hydrologa</translation>
+        </message>
+        <message>
             <source>Operating system</source>
             <translation>System operacyjny</translation>
         </message>
@@ -748,6 +960,10 @@
             <translation>Opad</translation>
         </message>
         <message>
+            <source>Precipitation totals and the normal</source>
+            <translation>Sumy opadów i norma</translation>
+        </message>
+        <message>
             <source>Profiles</source>
             <translation>Profile</translation>
         </message>
@@ -792,6 +1008,10 @@
             <translation>Wielkości mierzone teraz</translation>
         </message>
         <message>
+            <source>Rating curve</source>
+            <translation>Krzywa natężenia przepływu</translation>
+        </message>
+        <message>
             <source>Read from the provider</source>
             <translation>Odczytano od dostawcy</translation>
         </message>
@@ -800,12 +1020,24 @@
             <translation>Wczytywanie warstw…</translation>
         </message>
         <message>
+            <source>Reading the list of files…</source>
+            <translation>Wczytuję listę plików…</translation>
+        </message>
+        <message>
             <source>Reading…</source>
             <translation>Wczytywanie…</translation>
         </message>
         <message>
             <source>Refresh</source>
             <translation>Odśwież</translation>
+        </message>
+        <message>
+            <source>Regime and seasonality of precipitation</source>
+            <translation>Reżim i sezonowość opadów</translation>
+        </message>
+        <message>
+            <source>Regime type and Pardé's coefficients</source>
+            <translation>Typ reżimu i współczynniki Pardégo</translation>
         </message>
         <message>
             <source>Region</source>
@@ -836,6 +1068,10 @@
             <translation>Zabudowa mieszkaniowa</translation>
         </message>
         <message>
+            <source>Results of the analyses</source>
+            <translation>Wyniki analiz</translation>
+        </message>
+        <message>
             <source>River kilometre [km]</source>
             <translation>Kilometr rzeki [km]</translation>
         </message>
@@ -854,6 +1090,14 @@
         <message>
             <source>Rows: {count}</source>
             <translation>Wiersze: {count}</translation>
+        </message>
+        <message>
+            <source>Runoff volume</source>
+            <translation>Objętość odpływu</translation>
+        </message>
+        <message>
+            <source>Rybczyński's zones</source>
+            <translation>Strefy Rybczyńskiego</translation>
         </message>
         <message>
             <source>STAGE [m a.s.l., {datum}]</source>
@@ -884,6 +1128,10 @@
             <translation>Skala mapy</translation>
         </message>
         <message>
+            <source>Seasonality of the annual extremes</source>
+            <translation>Sezonowość ekstremów rocznych</translation>
+        </message>
+        <message>
             <source>Send</source>
             <translation>Wyślij</translation>
         </message>
@@ -902,6 +1150,14 @@
         <message>
             <source>Series</source>
             <translation>Szeregi</translation>
+        </message>
+        <message>
+            <source>Series to hand off</source>
+            <translation>Szereg</translation>
+        </message>
+        <message>
+            <source>Series version: {version}</source>
+            <translation>Wersja szeregu: {version}</translation>
         </message>
         <message>
             <source>Settings of Goniec</source>
@@ -936,6 +1192,10 @@
             <translation>Słowacja</translation>
         </message>
         <message>
+            <source>Snow cover</source>
+            <translation>Pokrywa śnieżna</translation>
+        </message>
+        <message>
             <source>Source of the details</source>
             <translation>Źródło szczegółów</translation>
         </message>
@@ -962,6 +1222,10 @@
         <message>
             <source>Stage</source>
             <translation>Stan wody</translation>
+        </message>
+        <message>
+            <source>Standardized precipitation index (SPI)</source>
+            <translation>Wskaźnik standaryzowanego opadu (SPI)</translation>
         </message>
         <message>
             <source>Start: {start} ({zone})</source>
@@ -992,12 +1256,20 @@
             <translation>Zlewnia cząstkowa</translation>
         </message>
         <message>
+            <source>Summer days (daily maximum &gt; 25 °C)</source>
+            <translation>Dni gorące (maksimum dobowe &gt; 25 °C)</translation>
+        </message>
+        <message>
             <source>Sweden</source>
             <translation>Szwecja</translation>
         </message>
         <message>
             <source>Switzerland</source>
             <translation>Szwajcaria</translation>
+        </message>
+        <message>
+            <source>Terms and disclaimer</source>
+            <translation>Warunki i wyłączenie odpowiedzialności</translation>
         </message>
         <message>
             <source>Terms of service</source>
@@ -1044,12 +1316,20 @@
             <translation>Nie udało się odczytać danych: mają nieznaną postać.</translation>
         </message>
         <message>
+            <source>The download failed.</source>
+            <translation>Nie udało się pobrać pliku.</translation>
+        </message>
+        <message>
             <source>The elevation has the gauge zero {zero} m a.s.l. If the zero was changed in the past, older values are off by the difference.</source>
             <translation>Rzędna zawiera zero wodowskazu {zero} m n.p.m. Jeśli zero kiedyś zmieniono, starsze wartości są przesunięte o tę różnicę.</translation>
         </message>
         <message>
             <source>The file was not saved: {why}</source>
             <translation>Pliku nie zapisano: {why}</translation>
+        </message>
+        <message>
+            <source>The hand-off is on the clipboard.</source>
+            <translation>Skopiowano przekazanie do schowka.</translation>
         </message>
         <message>
             <source>The heights of the terrain model in colours, with hill shading. It is an image: heights cannot be read from it.</source>
@@ -1092,6 +1372,10 @@
             <translation>Rzeki, kanały i rowy z bazy BDOT10k. Rowy widać dopiero w zbliżeniu.</translation>
         </message>
         <message>
+            <source>The same from the command line</source>
+            <translation>To samo z wiersza poleceń</translation>
+        </message>
+        <message>
             <source>The server cannot answer now. Try again later.</source>
             <translation>Serwer teraz nie działa. Spróbuj później.</translation>
         </message>
@@ -1108,8 +1392,44 @@
             <translation>Serwer nie ma danych: {name}.</translation>
         </message>
         <message>
+            <source>The server has no measurements of this station, so there is nothing to download. What is known of the station is in „Information on the station”.</source>
+            <translation>Serwis nie ma pomiarów tej stacji, więc nie ma czego pobrać. Podstawowe dane stacji są w karcie „Informacje o stacji”.</translation>
+        </message>
+        <message>
             <source>The server has nothing at this address.</source>
             <translation>Pod tym adresem serwer nic nie ma.</translation>
+        </message>
+        <message>
+            <source>The server holds no stored analyses of this station.</source>
+            <translation>Serwis nie ma zapisanych analiz tej stacji.</translation>
+        </message>
+        <message>
+            <source>The station's measurements</source>
+            <translation>Pomiary stacji</translation>
+        </message>
+        <message>
+            <source>The station's series for Hydrolog, the application for hydrological computations: the daily values of the whole period, or the annual maxima the flood frequency analysis used, with its result.
+
+In Hydrolog open „Statystyka przepływów”, in the panel „Dane” choose „Wczytaj szereg stacji”, then „Wklej ze schowka” or „Plik przekazania…”. An included result stands there beside its own, for comparison. The hand-off carries the provider's lines and terms.</source>
+            <translation>Szereg stacji dla Hydrologa, aplikacji do obliczeń hydrologicznych: wartości dobowe z całego okresu albo maksima roczne, których użyła analiza częstości przepływów, z jej wynikiem.
+
+W Hydrologu otwórz „Statystykę przepływów”, w panelu „Dane” wybierz „Wczytaj szereg stacji”, a tam „Wklej ze schowka” albo „Plik przekazania…”. Dołączony wynik stoi tam obok własnego, do porównania. Przekazanie zawiera wiersze ze źródłem danych i warunki dostawcy.</translation>
+        </message>
+        <message>
+            <source>The station's series of the whole period, in its current version, as CSV, JSON or Parquet: the date, the year and each variable with its unit and flag.
+
+The CSV is text for a spreadsheet (UTF-8, comma as separator, decimal point); JSON and Parquet have the same columns, Parquet also their types. Every file carries the provider's lines and terms: keep them when you use the data further.</source>
+            <translation>Szereg stacji z całego okresu, w bieżącej wersji, jako CSV, JSON albo Parquet: data, rok i każda zmienna z jednostką i flagą.
+
+CSV to tekst do arkusza kalkulacyjnego (UTF-8, przecinek jako separator, kropka dziesiętna); JSON i Parquet mają te same kolumny, a Parquet także ich typy. Każdy plik zawiera wiersze ze źródłem danych i warunki dostawcy: zachowaj je przy dalszym wykorzystaniu danych.</translation>
+        </message>
+        <message>
+            <source>The stored results of the station's analyses, computed with the default options: all of them in one file (JSON or CSV) or each analysis on its own.
+
+The CSV is a long table, one value of a result per row; the JSON also gives the computation's options and the versions of the program and of the series, needed to cite a result.</source>
+            <translation>Zapisane wyniki analiz stacji, policzone z domyślnymi opcjami: wszystkie w jednym pliku (JSON albo CSV) albo każda analiza osobno.
+
+CSV to długa tabela, wiersz na jedną wartość wyniku; JSON podaje też opcje obliczenia oraz wersje programu i szeregu, potrzebne do cytowania wyniku.</translation>
         </message>
         <message>
             <source>The storm sewers the operator of this server added: pipes, inlets, outlets and other nodes.</source>
@@ -1162,6 +1482,10 @@
         <message>
             <source>Time zone</source>
             <translation>Strefa czasowa</translation>
+        </message>
+        <message>
+            <source>To the year</source>
+            <translation>Do roku</translation>
         </message>
         <message>
             <source>Too many requests at once. Try again in {seconds} s.</source>
@@ -1276,6 +1600,14 @@
             <translation>Cieki</translation>
         </message>
         <message>
+            <source>Wave rose</source>
+            <translation>Róża fal</translation>
+        </message>
+        <message>
+            <source>Wet spells</source>
+            <translation>Okresy opadowe</translation>
+        </message>
+        <message>
             <source>What the fields are</source>
             <translation>Opis pól</translation>
         </message>
@@ -1296,6 +1628,14 @@
             <translation>Wiatr</translation>
         </message>
         <message>
+            <source>Wind rose</source>
+            <translation>Róża wiatrów</translation>
+        </message>
+        <message>
+            <source>Wind rose above the sea</source>
+            <translation>Róża wiatrów nad morzem</translation>
+        </message>
+        <message>
             <source>Zone of high levels</source>
             <translation>Strefa stanów wysokich</translation>
         </message>
@@ -1312,8 +1652,28 @@
             <translation>nad zerem wodowskazu [m]</translation>
         </message>
         <message>
+            <source>alert</source>
+            <translation>stan czujności</translation>
+        </message>
+        <message>
+            <source>all the analyses</source>
+            <translation>wszystkie analizy</translation>
+        </message>
+        <message>
+            <source>annual highest discharges</source>
+            <translation>największe przepływy roczne</translation>
+        </message>
+        <message>
+            <source>annual mean</source>
+            <translation>średnia roczna</translation>
+        </message>
+        <message>
             <source>buoy or moored station</source>
             <translation>boja lub stacja kotwiczona</translation>
+        </message>
+        <message>
+            <source>by season</source>
+            <translation>według pór roku</translation>
         </message>
         <message>
             <source>check all</source>
@@ -1336,12 +1696,20 @@
             <translation>nieczynna, z pomiarami</translation>
         </message>
         <message>
+            <source>danger</source>
+            <translation>stan zagrożenia</translation>
+        </message>
+        <message>
             <source>delayed</source>
             <translation>opóźniony</translation>
         </message>
         <message>
             <source>discharge</source>
             <translation>przepływ</translation>
+        </message>
+        <message>
+            <source>drought level</source>
+            <translation>próg suszy</translation>
         </message>
         <message>
             <source>elevation</source>
@@ -1358,6 +1726,18 @@
         <message>
             <source>hide the filters</source>
             <translation>ukryj filtry</translation>
+        </message>
+        <message>
+            <source>highest discharge</source>
+            <translation>największy przepływ</translation>
+        </message>
+        <message>
+            <source>highest water level</source>
+            <translation>najwyższy stan wody</translation>
+        </message>
+        <message>
+            <source>highest water temperature</source>
+            <translation>najwyższa temperatura wody</translation>
         </message>
         <message>
             <source>hydrogeological</source>
@@ -1378,6 +1758,38 @@
         <message>
             <source>in the catalog only</source>
             <translation>tylko w katalogu</translation>
+        </message>
+        <message>
+            <source>lowest discharge</source>
+            <translation>najmniejszy przepływ</translation>
+        </message>
+        <message>
+            <source>lowest water level</source>
+            <translation>najniższy stan wody</translation>
+        </message>
+        <message>
+            <source>lowest water temperature</source>
+            <translation>najniższa temperatura wody</translation>
+        </message>
+        <message>
+            <source>mean annual maximum</source>
+            <translation>średnie maksimum roczne</translation>
+        </message>
+        <message>
+            <source>mean annual minimum</source>
+            <translation>średnie minimum roczne</translation>
+        </message>
+        <message>
+            <source>mean discharge</source>
+            <translation>średni przepływ</translation>
+        </message>
+        <message>
+            <source>mean water level</source>
+            <translation>średni stan wody</translation>
+        </message>
+        <message>
+            <source>mean water temperature</source>
+            <translation>średnia temperatura wody</translation>
         </message>
         <message>
             <source>measured in the last 2 hours</source>
@@ -1424,6 +1836,10 @@
             <translation>oceanograficzna</translation>
         </message>
         <message>
+            <source>of the half-year characteristics</source>
+            <translation>z charakterystyk półrocznych</translation>
+        </message>
+        <message>
             <source>of the last 26 hours</source>
             <translation>z ostatnich 26 godzin</translation>
         </message>
@@ -1452,6 +1868,10 @@
             <translation>kod jakości {code}</translation>
         </message>
         <message>
+            <source>readiness</source>
+            <translation>stan gotowości</translation>
+        </message>
+        <message>
             <source>real time</source>
             <translation>czas rzeczywisty</translation>
         </message>
@@ -1468,8 +1888,16 @@
             <translation>źródło</translation>
         </message>
         <message>
+            <source>successive periods</source>
+            <translation>kolejne okresy</translation>
+        </message>
+        <message>
             <source>sum of several days</source>
             <translation>suma z kilku dni</translation>
+        </message>
+        <message>
+            <source>summer (V–X)</source>
+            <translation>lato (V–X)</translation>
         </message>
         <message>
             <source>synoptic</source>
@@ -1514,6 +1942,10 @@
         <message>
             <source>water temperature</source>
             <translation>temperatura wody</translation>
+        </message>
+        <message>
+            <source>winter (XI–IV)</source>
+            <translation>zima (XI–IV)</translation>
         </message>
         <message>
             <source>with measurements</source>
@@ -1572,8 +2004,16 @@
             <translation>{name} {version} jest starszy, niż wymaga ten Goniec: może go zaktualizować operator serwisu. (Serwis używa API w wersji {served}, Goniec w wersji {spoken}).</translation>
         </message>
         <message>
+            <source>{provider}'s terms</source>
+            <translation>Regulamin {provider}</translation>
+        </message>
+        <message>
             <source>{shown} of {total}</source>
             <translation>{shown} z {total}</translation>
+        </message>
+        <message>
+            <source>{variable}, daily values</source>
+            <translation>{variable}, wartości dobowe</translation>
         </message>
         <message>
             <source>{variable}: local time</source>

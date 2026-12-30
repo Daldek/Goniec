@@ -7,7 +7,9 @@ stamp and a HEC table are the server's.
 
 from __future__ import annotations
 
+import json
 import re
+import shlex
 import unicodedata
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -15,7 +17,7 @@ from datetime import datetime, timedelta
 from functools import cached_property
 from math import cos, hypot, radians
 from typing import Any
-from urllib.parse import unquote, urlencode, urljoin
+from urllib.parse import urlencode, urljoin
 
 from goniec.server import Lines, lines_of, reading
 
@@ -364,10 +366,16 @@ class Provider:
         Its short name, as it writes it.
     country : str
         Its country (ISO 3166-1 alpha-2); empty for one of no single country.
+    source_class : str
+        ``state`` for a state service, ``other`` for another source.
+    notice : str
+        Its terms, in a line.
     """
 
     name: str
     country: str
+    source_class: str = ""
+    notice: str = ""
 
 
 _NO_COUNTRY = ("EU", "XX")
@@ -382,6 +390,8 @@ def read_providers(body: bytes) -> dict[str, Provider]:
             each["id"]: Provider(
                 each["short_name"],
                 "" if each["country"] in _NO_COUNTRY else each["country"],
+                each.get("source_class") or "",
+                each.get("notice") or "",
             )
             for each in _result(document)
         }
@@ -408,6 +418,8 @@ class Dataset:
         Whether its records are half-years.
     is_model : bool
         Whether its values are a model's output, not observations.
+    licence : Licence or None
+        None of a server that gives none.
     """
 
     key: str
@@ -418,6 +430,16 @@ class Dataset:
     is_hourly: bool
     is_half_yearly: bool
     is_model: bool
+    licence: Licence | None = None
+
+
+@dataclass(frozen=True)
+class Licence:
+    """The licence of a dataset, and the page where its provider says more."""
+
+    id: str
+    url: str
+    terms_url: str | None
 
 
 def read_datasets(body: bytes) -> tuple[dict[str, Dataset], str | None]:
@@ -434,12 +456,17 @@ def read_datasets(body: bytes) -> tuple[dict[str, Dataset], str | None]:
                 is_hourly=each["time_unit"] == "hour",
                 is_half_yearly=each["time_unit"] == "half_year",
                 is_model=each.get("model_output") is True,
+                licence=_licence(each.get("license")),
             )
             for each in _result(document)
         }
         return found, (document.get("page") or {}).get("next_cursor")
 
     return reading(read, body)
+
+
+def _licence(data: Mapping[str, Any] | None) -> Licence | None:
+    return Licence(data["id"], data["url"], data.get("terms_url")) if data else None
 
 
 def read_variables(body: bytes) -> dict[str, Definition]:
@@ -456,6 +483,47 @@ def read_variables(body: bytes) -> dict[str, Definition]:
 
 
 @dataclass(frozen=True)
+class SeriesFile:
+    """A series that holds a station.
+
+    Attributes
+    ----------
+    version : str
+        Its current version.
+    time_unit : str
+        What a record is: ``day``, ``hour``, ``half_year`` …
+    spans : Mapping
+        The first and the last day or hour of each variable with a value.
+    """
+
+    key: str
+    version: str
+    time_unit: str
+    spans: Mapping[str, tuple[str, str]]
+
+    def hydro_years(self, variable: str) -> tuple[int, int] | None:
+        """Return the first and the last hydrological year of a variable.
+
+        Those of its statistics (``Q_max``) count; None without either.
+        """
+        spans = [
+            (hydro_year(first), hydro_year(last))
+            for name, (first, last) in self.spans.items()
+            if name == variable or name.startswith(f"{variable}_")
+        ]
+        return (
+            (min(first for first, _ in spans), max(last for _, last in spans))
+            if spans
+            else None
+        )
+
+
+def hydro_year(day: str) -> int:
+    """Return the hydrological year of a day, which begins in November."""
+    return int(day[:4]) + (day[5:7] >= "11")
+
+
+@dataclass(frozen=True)
 class Card:
     """What a station's card says of its series.
 
@@ -465,10 +533,16 @@ class Card:
         Whether ``series subdaily`` reads it.
     last_days : Mapping
         The day of the newest value of each dataset that holds it.
+    series : tuple of SeriesFile
+        The series that hold it, in the server's order.
+    has_profiles : bool
+        Whether the server holds depth profiles of it.
     """
 
     has_hours: bool = False
     last_days: Mapping[str, str] = field(default_factory=dict)
+    series: tuple[SeriesFile, ...] = ()
+    has_profiles: bool = False
 
 
 def read_card(body: bytes) -> Card:
@@ -476,12 +550,25 @@ def read_card(body: bytes) -> Card:
 
     def read(document: Any) -> Card:
         result = _result(document)
-        last_days = {}
+        last_days, series = {}, []
         for each in result["datasets"]:
-            days = [held["last"] for held in each["variables"].values() if held["last"]]
+            variables = each["variables"]
+            key = each["dataset"]
+            days = [held["last"] for held in variables.values() if held["last"]]
             if days:
-                last_days[each["dataset"]] = max(days)[:10]
-        return Card(result["subdaily"] is True, last_days)
+                last_days[key] = max(days)[:10]
+            spans = {
+                name: (held["first"], held["last"])
+                for name, held in variables.items()
+                if held.get("first") and held["last"]
+            }
+            series.append(SeriesFile(key, each["version"], each["time_unit"], spans))
+        return Card(
+            result["subdaily"] is True,
+            last_days,
+            tuple(series),
+            bool(result.get("profiles")),
+        )
 
     return reading(read, body)
 
@@ -530,7 +617,7 @@ class Selection:
         """
         is_hydrological = self.year_type == "hydrological"
         if last_day is not None:
-            year = int(last_day[:4]) + (is_hydrological and last_day[5:7] >= "11")
+            year = hydro_year(last_day) if is_hydrological else int(last_day[:4])
         elif self.years:
             year = max(self.years)
         else:
@@ -611,8 +698,8 @@ def read_series(body: bytes, variables: Sequence[str]) -> SeriesPage:
         for record in _result(document):
             measured = [record["measurements"].get(name) or {} for name in variables]
             tiers |= {each["tier"] for each in measured if each.get("tier")}
-            values = [each.get("value") for each in measured]
-            rows.append((_stamp(record), *(shown(value) for value in values)))
+            values = (shown(each.get("value")) for each in measured)
+            rows.append((_stamp(record), *values))
             remarks.append(tuple(_remarks(variables, measured)))
         page = document.get("page") or {}
         return SeriesPage(
@@ -653,6 +740,119 @@ def shown(value: object) -> str:
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     return str(value)
+
+
+@dataclass(frozen=True)
+class AnalysisFile:
+    """A stored analysis of a station, not its result.
+
+    Attributes
+    ----------
+    program : str
+        The program that computed it, with its version.
+    input_dataset : str or None
+        The series it read first.
+    """
+
+    id: str
+    version: str
+    computed_at: str
+    program: str
+    input_dataset: str | None
+
+
+def read_analyses(body: bytes) -> tuple[list[AnalysisFile], str | None]:
+    """Read a page of ``analyses list``: its analyses, and the next cursor."""
+
+    def read(document: Any) -> tuple[list[AnalysisFile], str | None]:
+        return [
+            AnalysisFile(
+                each["analysis"],
+                each["analyses_version"],
+                f"{each['computed_at'][:16].replace('T', ' ')} UTC",
+                f"{each['program']['name'].capitalize()} {each['program']['version']}",
+                each["inputs"][0]["dataset"] if each.get("inputs") else None,
+            )
+            for each in _result(document)
+        ], (document.get("page") or {}).get("next_cursor")
+
+    return reading(read, body)
+
+
+def read_handoff(body: bytes) -> tuple[str, str]:
+    """Read ``series handoff``: the name of the file and the document Hydrolog opens."""
+
+    def read(document: Any) -> tuple[str, str]:
+        result = _result(document)
+        if result["schema"] != "nogat-handoff/1":
+            raise ValueError(result["schema"])
+        subject = re.sub(r"[^a-z0-9]+", "-", folded(result["subject"])).strip("-")
+        name = "_".join(filter(None, (result["producer"]["tool"], "handoff", subject)))
+        return f"{name}.json", json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+
+    return reading(read, body)
+
+
+@dataclass(frozen=True)
+class File:
+    """A file the server makes.
+
+    Attributes
+    ----------
+    command : str
+        The command that makes it.
+    name : str
+        Its name, as the server gives it.
+    has_command_line : bool
+        Whether a person may want the command itself.
+    """
+
+    command: str
+    options: Mapping[str, object]
+    name: str
+    has_command_line: bool = True
+
+    def url(self, base: str) -> str:
+        """Return the address of the file."""
+        return query(base, self.command, **self.options)
+
+    def command_line(self) -> str:
+        """Return the command that makes the same file on a person's computer."""
+        words = ["obserwator", self.command]
+        for name, value in self.options.items():
+            if self.command == "series export" and (name, value) == ("format", "csv"):
+                continue  # its default; `analyses export` is shown with its own
+            words.append(f"--{name.replace('_', '-')} {shlex.quote(str(value))}")
+        return " ".join((*words, f"--output {shlex.quote(self.name)}"))
+
+
+def series_file(entry: SeriesFile, code: str, form: str, has_year_type: bool) -> File:
+    """Return the file of a whole series of a station.
+
+    Without the column ``year``, where the server can: it repeats one of the two beside
+    it. Hydrolog reads that of half-years, and JSON without it is another schema.
+    """
+    options = {"dataset": entry.key, "station": code}
+    if has_year_type and entry.time_unit != "half_year" and form != "json":
+        options["year_type"] = "both"
+    options["format"] = form
+    return File(
+        "series export", options, f"obserwator_series_{entry.key}_{code}.{form}"
+    )
+
+
+def analysis_file(code: str, analysis: str | None, form: str) -> File:
+    """Return the file of a stored analysis of a station, or of all of them."""
+    name = "_".join(filter(None, ("obserwator_analyses", code, analysis)))
+    options = {"station": code}
+    if analysis is not None and form == "json":
+        command, options["analysis"] = "analyses read", analysis
+    else:
+        command = "analyses export"
+        if analysis is not None:
+            options["analyses"] = analysis
+        options["format"] = form
+    return File(command, options, f"{name}.{form}", has_command_line=analysis is None)
 
 
 def tab_separated(header: Sequence[str], rows: Iterable[Sequence[str]]) -> str:
@@ -784,14 +984,3 @@ def read_commands(body: bytes) -> frozenset[str]:
         return frozenset(each["name"] for each in _result(document)["commands"])
 
     return reading(read, body)
-
-
-def file_name(disposition: str) -> str:
-    """Return the name of a file from ``Content-Disposition``, without a directory."""
-    if found := re.search(r"filename\*=UTF-8''([^;]+)", disposition, re.IGNORECASE):
-        name = unquote(found[1])
-    elif found := re.search(r'filename="([^"]*)"|filename=([^;\s]+)', disposition):
-        name = found[1] or found[2]
-    else:
-        name = ""
-    return re.split(r"[/\\]", name)[-1].lstrip(".") or "obserwator"

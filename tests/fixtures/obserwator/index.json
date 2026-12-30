@@ -359,5 +359,23 @@
    "Cache-Control": "private, max-age=86400"
   },
   "file": "series-read-precip.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/analyses/list?station=149190310",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "file": "analyses-list.json"
+ },
+ {
+  "host": "obserwator.example.org",
+  "path": "/api/v1/series/handoff",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "file": "series-handoff.json"
  }
 ]

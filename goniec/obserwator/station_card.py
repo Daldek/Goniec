@@ -85,6 +85,7 @@ class StationCard(QWidget):  # type: ignore[misc]
             card.body.addWidget(self.series)
             files = Card(tr("Download"), False)
             files.body.addWidget(self.series.files)
+            files.fold.toggled.connect(self.series.files.set_open)
             self.cards += [card, files]
 
         body = QWidget()
@@ -138,7 +139,19 @@ class StationCard(QWidget):  # type: ignore[misc]
         self._has_current = has_current
         self._ask_current()
         if self.series is not None:
-            self.series.set_station(station)
+            self.series.set_station(station, provider)
+
+    def set_provider(self, provider: Provider | None) -> None:
+        """Take the provider, whose registry came after the station was chosen."""
+        if self.series is not None:
+            self.series.files.set_provider(provider)
+
+    def leave_station(self) -> None:
+        """Drop what is under way, as a person goes back to the list."""
+        self.station = None
+        self._ask_current()
+        if self.series is not None:
+            self.series.leave_station()
 
     def set_live(self, is_live: bool) -> None:
         """Show the current measurements, or ask for none."""
@@ -175,7 +188,8 @@ class StationCard(QWidget):  # type: ignore[misc]
         if self.station is None:
             return
         self.about = described(
-            self.station, Registry(self._definitions, self._datasets)
+            self.station,
+            Registry(self._definitions, self._datasets),
         )
         while self._about.rowCount():
             self._about.removeRow(0)

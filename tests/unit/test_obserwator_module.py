@@ -10,12 +10,11 @@ import pytest
 
 from goniec.kept import Kept
 from goniec.obserwator.answers import (
-    Card,
     Hours,
     Remark,
     Selection,
+    SeriesFile,
     Station,
-    file_name,
     is_since,
     matching,
     nearest,
@@ -31,6 +30,7 @@ from goniec.obserwator.answers import (
     read_series,
     read_stations,
     read_variables,
+    series_file,
     shown,
     tab_separated,
     time_text,
@@ -327,25 +327,30 @@ def test_another_document_is_refused(read: Any, given: bytes) -> None:
         read(given)
 
 
-@pytest.mark.parametrize(
-    ("disposition", "name"),
-    [
-        ('attachment; filename="obserwator_a.csv"', "obserwator_a.csv"),
-        ("attachment; filename=a.zip", "a.zip"),
-        (
-            "attachment; filename=\"a.csv\"; filename*=UTF-8''stan%20wody.csv",
-            "stan wody.csv",
-        ),
-        ('attachment; filename="../../.bashrc"', "bashrc"),
-        ("attachment; filename*=UTF-8''..%2F..%2Fa.csv", "a.csv"),
-        ('attachment; filename="C:\\Windows\\a.csv"', "a.csv"),
-        ("", "obserwator"),
-    ],
-)
-def test_a_file_has_the_servers_name_and_no_directory(
-    disposition: str, name: str
-) -> None:
-    assert file_name(disposition) == name
+def test_a_series_is_handed_off_for_the_years_that_hold_the_variable() -> None:
+    (daily,) = read_card(body("card-imgw-hydro.json")).series
+    half_years = SeriesFile(
+        "pl.imgw.hydro_semiannual",
+        "1",
+        "half_year",
+        {
+            "Q_max": ("1950-11-01", "2020-10-31"),
+            "Q_min": ("1951-05-01", "2021-04-30"),
+            "H_max": ("1900-11-01", "2024-10-31"),
+        },
+    )
+
+    assert daily.hydro_years("H") == (2024, 2024)
+    assert daily.hydro_years("P") is None
+    assert half_years.hydro_years("Q") == (1951, 2021)
+    # Hydrolog reads the half-years by the column `year`
+    assert "year_type" not in series_file(half_years, RABA, "csv", True).options
+
+
+def test_an_older_server_gets_no_option_it_does_not_know() -> None:
+    (daily,) = read_card(body("card-imgw-hydro.json")).series
+
+    assert "year_type" not in series_file(daily, RABA, "parquet", False).options
 
 
 def test_a_kept_answer_is_the_last_one_byte_for_byte(tmp_path: Path) -> None:
@@ -387,8 +392,10 @@ def test_a_providers_doubt_of_a_value_is_told_and_not_of_a_missing_one() -> None
 
 
 def test_a_card_says_whether_there_are_hours_and_when_a_series_ends() -> None:
-    assert read_card(body("card-imgw-hydro.json")) == Card(
-        False, {"pl.imgw.hydro_daily": "2024-02-29"}
+    card = read_card(body("card-imgw-hydro.json"))
+    assert (card.has_hours, card.last_days) == (
+        False,
+        {"pl.imgw.hydro_daily": "2024-02-29"},
     )
     assert read_card(body("card-chmu-hydro.json")).has_hours
 

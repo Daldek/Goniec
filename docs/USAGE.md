@@ -70,7 +70,7 @@ the map on it. Its sections fold:
 | Information on the station | what the provider's catalog says of the station, in words; the datum of the gauge zero in the provider's name of it or with its EPSG code |
 | Current measurements | with „Live” on: the latest values with their units and times in UTC; „operational data, unverified” unless the provider verified them |
 | Measurement data | the station's series: choose the data, the variables and the days, then „Show” |
-| Download | the chosen series as files and for HEC-RAS and HEC-HMS |
+| Download | the files of the station, as on Obserwator's page: its whole series, the stored results of the analyses, the hand-off to Hydrolog; and the forms for HEC-RAS and HEC-HMS |
 
 A section is absent when the server does not serve its data. What only one provider says of
 its stations is there too: PIG-PIB's hydrogeology, Copernicus Marine's platforms. Keys that
@@ -106,7 +106,13 @@ When the server does not answer, the panel shows what it served last and says wh
 ## Taking values with you
 
 - „Copy” puts the rows shown on the clipboard, separated by tabs, with a decimal point.
-- „Save CSV…” saves the server's own file of the chosen days, sources and terms included.
+- „Save CSV…” under „Measurement data” saves the server's own file of the chosen days,
+  sources and terms included.
+- „The station's measurements” in „Download” saves a series of the station from its first day
+  to its last, whatever is chosen in „Measurement data”: CSV, JSON or Parquet, under the
+  name Obserwator gives the file. Its version, licence and terms stand below.
+- „The same from the command line” is the command that makes the same file with an Obserwator
+  of your own.
 - „What the fields are” beside a file lists its columns with their meaning and unit, in the
   server's words (Obserwator after 3.18). An older server has no such list and no link.
 - „Copy the table” gives water level (H) and discharge (Q) in the form HEC-RAS or HEC-HMS
@@ -120,6 +126,15 @@ When the server does not answer, the panel shows what it served last and says wh
   which is Polish winter time and an hour behind the clock in summer. The values are those of
   the same hours in either.
 - „Save HEC-DSS…” saves the same as a DSS file, where the server writes them.
+- „Results of the analyses” saves what the server has computed and stored, all in one file or
+  each analysis alone, as JSON or CSV. Goniec computes none.
+- „Hand-off to Hydrolog” copies or saves a series for Hydrolog, the daily values or the
+  annual highest discharges, for the years you choose. It is there for a gauge of a state
+  service on a server that has a Hydrolog too. The „i” beside the title says where Hydrolog
+  takes it.
+- QGIS works on while a file comes, and „Cancel” stops it. The file is in its place only when
+  it is whole: a download that fails, or that you stop, leaves the former file as it was.
+  Going back to the list or to another station stops it too.
 
 The clipboard holds the values only: name their sources, which the strip shows, where you
 use them.

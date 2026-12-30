@@ -267,10 +267,137 @@ def variable_words(name: str, definitions: Mapping[str, Definition]) -> str:
     return known or definition.first_words or name
 
 
+def variable_label(name: str, definitions: Mapping[str, Definition]) -> str:
+    """Return a variable's label inside a sentence; its name where nothing says more."""
+    words = variable_words(name, definitions)
+    return words[:1].lower() + words[1:] if words != name else name
+
+
 def variable_text(name: str, definitions: Mapping[str, Definition]) -> str:
     """Return a variable with its label as the page writes it: „H — water level”."""
-    words = variable_words(name, definitions)
-    return f"{name} — {words[:1].lower()}{words[1:]}" if words != name else name
+    words = variable_label(name, definitions)
+    return f"{name} — {words}" if words != name else name
+
+
+def _methods() -> dict[str, str]:
+    return {
+        "baseflow": tr("Baseflow"),
+        "characteristic": tr("Characteristic values"),
+        "current_rose": tr("Current roses by depth"),
+        "daily": tr("Daily regime"),
+        "duration_curve": tr("Duration curve"),
+        "flood_frequency": tr("Maximum discharges of a given probability"),
+        "harmonics": tr("Annual cycle and harmonics"),
+        "homogeneity": tr("Homogeneity of the annual maxima"),
+        "hydrothermal": tr("Hydrothermal coefficient"),
+        "low_flow": tr("Minimum discharges of a given probability"),
+        "low_flow_sequences": tr("Low-flow periods"),
+        "mann_kendall": tr("Mann–Kendall trend"),
+        "monthly": tr("Monthly statistics"),
+        "precipitation_days": tr("Days with precipitation"),
+        "precipitation_heavy": tr("Heavy precipitation"),
+        "precipitation_intensity": tr("Intensity of the wet days"),
+        "precipitation_maxima": tr("Maximum precipitation of 1–10 days"),
+        "precipitation_quantiles": tr("Maximum precipitation of a given probability"),
+        "precipitation_seasonality": tr("Regime and seasonality of precipitation"),
+        "precipitation_sums": tr("Precipitation totals and the normal"),
+        "profile_monthly": tr(
+            "Monthly depth profiles of temperature, salinity and density"
+        ),
+        "rating_curve": tr("Rating curve"),
+        "regime": tr("Regime type and Pardé's coefficients"),
+        "runoff_volume": tr("Runoff volume"),
+        "sea_wind_rose": tr("Wind rose above the sea"),
+        "seasonality": tr("Seasonality of the annual extremes"),
+        "snow": tr("Snow cover"),
+        "spells_dry": tr("Dry spells"),
+        "spells_wet": tr("Wet spells"),
+        "spi": tr("Standardized precipitation index (SPI)"),
+        "temperature_days": tr("Characteristic days of temperature"),
+        "temperature_degree_days": tr("Degree days"),
+        "temperature_means": tr("Mean air temperatures and the normal"),
+        "temperature_range": tr("Daily temperature range"),
+        "threshold_events": tr("Days beyond a level"),
+        "water_level_zones": tr("Rybczyński's zones"),
+        "wave_rose": tr("Wave rose"),
+        "wind_rose": tr("Wind rose"),
+    }
+
+
+def _statistics() -> dict[tuple[str, str], str]:
+    return {
+        ("H", "min"): tr("lowest water level"),
+        ("H", "mean"): tr("mean water level"),
+        ("H", "max"): tr("highest water level"),
+        ("Q", "min"): tr("lowest discharge"),
+        ("Q", "mean"): tr("mean discharge"),
+        ("Q", "max"): tr("highest discharge"),
+        ("T", "min"): tr("lowest water temperature"),
+        ("T", "mean"): tr("mean water temperature"),
+        ("T", "max"): tr("highest water temperature"),
+    }
+
+
+def _analysis_parts() -> dict[str, str]:
+    return {
+        "winter": tr("winter (XI–IV)"),
+        "summer": tr("summer (V–X)"),
+        "half_years": tr("of the half-year characteristics"),
+        "periods": tr("successive periods"),
+        "seasons": tr("by season"),
+        "swx": tr("mean annual maximum"),
+        "ssx": tr("annual mean"),
+        "snx": tr("mean annual minimum"),
+        "spa1": tr("alert"),
+        "spa2": tr("readiness"),
+        "spa3": tr("danger"),
+        "drought": tr("drought level"),
+        "q50": tr("50-year flood"),
+        "2d": tr("2 days"),
+        "3d": tr("3 days"),
+        "5d": tr("5 days"),
+        "10d": tr("10 days"),
+        # the annual series of a trend
+        "precipitation.days": tr("Days with precipitation ≥ 10 mm"),
+        "precipitation.maxima": tr("Highest daily precipitation"),
+        "precipitation.sums": tr("Annual precipitation total"),
+        "spells.dry": tr("Longest dry spell (daily precipitation < 1 mm)"),
+        "temperature.frost_days": tr("Frost days (daily minimum < 0 °C)"),
+        "temperature.means": tr("Annual mean temperature"),
+        "temperature.summer_days": tr("Summer days (daily maximum > 25 °C)"),
+    }
+
+
+def analysis_text(identifier: str, definitions: Mapping[str, Definition]) -> str:
+    """Return the name of a stored analysis as the page writes it.
+
+    Its identifier holds the method, then what it is of: ``mann_kendall.Q.winter.min``.
+    One of a method that is not known here stays as it is.
+    """
+    methods, tokens = _methods(), identifier.split(".")
+    for length in range(len(tokens), 0, -1):
+        if method := methods.get("_".join(tokens[:length])):
+            of = _analysed(tokens[length:], definitions)
+            return f"{method}: {of}" if of else method
+    return identifier
+
+
+def _analysed(tokens: list[str], definitions: Mapping[str, Definition]) -> str:
+    known = _analysis_parts()
+    if whole := known.get(".".join(tokens)):
+        return whole
+    parts = []
+    for name, extreme in _statistics().items():
+        if tokens[:1] == [name[0]] and name[1] in tokens[1:]:
+            parts.append(extreme)
+            tokens = [each for each in tokens[1:] if each != name[1]]
+    for token in tokens:
+        if degrees := re.fullmatch(r"(ge|lt)(\d+)", token):
+            sign = "≥" if degrees[1] == "ge" else "<"
+            parts.append(f"{sign} {degrees[2]} °C")
+        else:
+            parts.append(known.get(token) or variable_label(token, definitions))
+    return ", ".join(parts)
 
 
 def field_text(name: str, definitions: Mapping[str, Definition]) -> str:

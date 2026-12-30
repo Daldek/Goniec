@@ -46,6 +46,8 @@ class Context:
         QGIS's window and its map.
     show_lines : callable
         Shows the lines of what the module shows now.
+    hydrolog : str or None
+        The page of the server's Hydrolog, which takes a series; None without one.
     """
 
     server: str
@@ -55,6 +57,7 @@ class Context:
     network: Network
     iface: Any
     show_lines: Callable[[Lines], None]
+    hydrolog: str | None = None
 
 
 class Module(QWidget):  # type: ignore[misc]

@@ -1,21 +1,17 @@
-"""The series of a station: a table to read and copy, a CSV and HEC's forms to take."""
+"""The series of a station: a table to read, copy and save, and HEC's forms."""
 
 from __future__ import annotations
 
 import contextlib
-import os
 from collections.abc import Callable, Mapping, Sequence
-from pathlib import Path
 from typing import Any
 
-from qgis.core import QgsSettings
 from qgis.PyQt.QtCore import QDate, Qt
 from qgis.PyQt.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
     QDateEdit,
-    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -31,11 +27,12 @@ from goniec.obserwator.answers import (
     Dataset,
     Hec,
     Hours,
+    Provider,
     Remark,
     Selection,
     Station,
 )
-from goniec.obserwator.fields import FieldsDialog
+from goniec.obserwator.downloads import Downloads, FileTransfer, show_fields
 from goniec.obserwator.tables import fill, table
 from goniec.obserwator.words import datum_text, variable_text
 from goniec.server import AnswerError, Lines
@@ -47,15 +44,14 @@ from goniec.shell.texts import tr
 from goniec.shell.widgets import ElidedCheckBox, button, emptied, label
 
 PAGE = 1000
-_DIRECTORY = "goniec/directory"
 _DAY = "yyyy-MM-dd"
 _HEC = ("H", "Q")
 """The variables of HEC's forms: the stage comes first."""
 _VARIABLES = 6
 """The most variables shown at once; the others scroll."""
 _HOURS = "hours"
-_COLUMNS = "series columns"
 """The choice of a station's hours in place of a dataset, which the server names."""
+_COLUMNS = "series columns"
 
 
 def unverified_text() -> str:
@@ -139,8 +135,9 @@ class SeriesSection(QWidget):  # type: ignore[misc]
 
     Attributes
     ----------
-    files : QWidget
-        Its CSV and HEC's forms, which the module lays out in a section of their own.
+    files : Downloads
+        The files of the station and HEC's forms, which the module lays out in a
+        section of their own.
 
     Parameters
     ----------
@@ -150,7 +147,11 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         Takes the lines of the series shown.
     """
 
-    def __init__(self, context: Context, show_lines: Callable[[Lines], None]) -> None:
+    def __init__(
+        self,
+        context: Context,
+        show_lines: Callable[[Lines], None],
+    ) -> None:
         super().__init__()
         self._base = context.base
         # from 3.18 on `year_type=both` leaves the column `year` out of a file: it only
@@ -233,21 +234,22 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         self.dss_fields = button(tr("What the fields are"), "link", self._describe_dss)
         for each in (self.csv_fields, self.dss_fields):
             each.hide()
-        context.network.get(answers.query(self._base, "commands list"), self._listed)
         self.hec_text = label("", "muted")
         self.hec_text.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
         )
-        taking = QHBoxLayout()
-        taking.addWidget(self.hec_button)
-        taking.addWidget(self.dss_button)
+        self._csv_transfer = FileTransfer(context.network)
+        self._hec_transfer = FileTransfer(context.network)
         self.hec = QWidget()
         self._has_hec = "hec-table" in capabilities
         grows = QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
         form = QFormLayout(self.hec)
         form.setContentsMargins(0, 0, 0, 0)
         form.setFieldGrowthPolicy(grows)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         form.addRow(label(tr("Water level and discharge for HEC"), "strong"))
+        self.chosen = label("", "muted")
+        form.addRow(self.chosen)
         program = QHBoxLayout()
         program.addWidget(self.program, 1)
         program.addWidget(self.info_button)
@@ -257,8 +259,10 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         form.addRow(tr("Stage"), self.stage)
         form.addRow(self.zero_text)
         form.addRow(tr("Time zone"), self.zone)
-        form.addRow(taking)
+        form.addRow(self.hec_button)
+        form.addRow(self.dss_button)
         form.addRow(self.dss_fields)
+        form.addRow(self._hec_transfer)
         form.addRow(self.hec_text)
 
         choice = QFormLayout()
@@ -268,19 +272,9 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         choice.addRow(self._variables_area)
         choice.addRow(label(tr("Days")))
         choice.addRow(days)
-        self.files = QWidget()
-        self.chosen = label("", "muted")
         self.csv_text = label("", "muted")
-        files = QVBoxLayout(self.files)
-        files.setContentsMargins(0, 0, 0, 0)
-        files.addWidget(self.chosen)
-        saving = QHBoxLayout()
-        saving.addWidget(self.csv_button)
-        saving.addWidget(self.csv_fields)
-        saving.addStretch()
-        files.addLayout(saving)
-        files.addWidget(self.csv_text)
-        files.addWidget(self.hec)
+        self.files = Downloads(context, self.hec)
+        context.network.get(answers.query(self._base, "commands list"), self._listed)
         for edit in (self.start, self.end):
             edit.dateChanged.connect(self._show_choice)
         layout = QVBoxLayout(self)
@@ -290,6 +284,10 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         layout.addWidget(self.status)
         layout.addWidget(self.table, 1)
         layout.addWidget(self.more_button)
+        layout.addWidget(self.csv_button)
+        layout.addWidget(self.csv_fields)
+        layout.addWidget(self._csv_transfer)
+        layout.addWidget(self.csv_text)
         self._show_program()
         self.restyle()
         self._clear()
@@ -297,6 +295,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
     def restyle(self) -> None:
         """Draw the icon in the colour of the theme."""
         self.info_button.setIcon(look.line_icon("info"))
+        self.files.restyle()
 
     def _show_program(self) -> None:
         short, more = program_texts(self.program.currentData())
@@ -311,6 +310,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
     def set_datasets(self, datasets: Mapping[str, Dataset]) -> None:
         """Take the registry: the titles, the units and which data have HEC's forms."""
         self._datasets = datasets
+        self.files.set_datasets(datasets)
         for row in range(self.dataset.count()):
             self.dataset.setItemText(row, self._title(self.dataset.itemData(row)))
         self._show_choice()
@@ -319,6 +319,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
     def set_definitions(self, definitions: Mapping[str, answers.Definition]) -> None:
         """Take what each variable is, in the words of the server."""
         self._definitions = definitions
+        self.files.set_definitions(definitions)
         for name, box in self.variables.items():
             self._name_box(name, box)
 
@@ -332,15 +333,24 @@ class SeriesSection(QWidget):  # type: ignore[misc]
             return tr("Hourly values")
         return self._datasets[key].title if key in self._datasets else key
 
-    def set_station(self, station: Station) -> None:
+    def set_station(self, station: Station, provider: Provider | None = None) -> None:
         """Ask what series there are of a station; its first one is then chosen."""
         self._station = station
+        self.files.set_station(station, provider)
         self._offer_stages(station)
         self._offer_datasets(())
         self._clear()
         self.status.setText(tr("Reading…"))
         url = answers.query(self._base, "stations read", station=station.code)
         self._asking.get(url, self._carded)
+
+    def leave_station(self) -> None:
+        """Drop what is under way, as a person leaves the station."""
+        self._asking.drop()
+        self._taking.drop()
+        self.files.clear()
+        self._csv_transfer.clear()
+        self._hec_transfer.clear()
 
     def _offer_stages(self, station: Station) -> None:
         """Offer an elevation where the gauge has a zero, and choose it there."""
@@ -372,9 +382,15 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         """Offer the station's series; without its card those its collection names."""
         assert self._station is not None
         self._card = Card()
-        if not answer.error:
-            with contextlib.suppress(AnswerError):
+        error = ""
+        if answer.error:
+            error = why(answer)
+        else:
+            try:
                 self._card = answers.read_card(answer.body)
+            except AnswerError:
+                error = not_understood()
+        self.files.set_card(self._card, error)
         hours = (_HOURS,) if self._card.has_hours else ()
         self._offer_datasets((*self._station.datasets, *hours))
         self._dataset_chosen()
@@ -388,6 +404,8 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         self.status.clear()
         self.hec_text.clear()
         self.csv_text.clear()
+        self._csv_transfer.clear()
+        self._hec_transfer.clear()
         self._show_choice()
         self._show_lines(Lines())
         emptied(self._boxes)
@@ -592,7 +610,10 @@ class SeriesSection(QWidget):  # type: ignore[misc]
 
     def _save_csv(self) -> None:
         if url := self._csv_url("series export"):
-            self._taking.get(url, lambda answer: self._save(answer, self.csv_text))
+            assert self._station is not None
+            self._csv_transfer.save(
+                url, f"obserwator_series_{self._key}_{self._station.code}.csv"
+            )
 
     def _describe_csv(self) -> None:
         self._describe(self._csv_url(_COLUMNS), self.csv_text)
@@ -602,22 +623,10 @@ class SeriesSection(QWidget):  # type: ignore[misc]
 
     def _describe(self, url: str | None, status: QLabel) -> None:
         """Ask what the file is that the same choice would save, and show it."""
-
-        def answered(answer: Answer) -> None:
-            if answer.error:
-                status.setText(why(answer))
-                return
-            try:
-                found = answers.read_columns(answer.body)
-            except AnswerError:
-                status.setText(not_understood())
-                return
-            dialog = FieldsDialog(self, found)
-            dialog.exec()
-            dialog.deleteLater()
-
         if url:
-            self._taking.get(url, answered)
+            self._taking.get(
+                url, lambda answer: show_fields(self, answer, status.setText)
+            )
 
     def _listed(self, answer: Answer) -> None:
         """Offer the descriptions of the files where the server has them."""
@@ -627,6 +636,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
             has = _COLUMNS in answers.read_commands(answer.body)
             self.csv_fields.setVisible(has)
             self.dss_fields.setVisible(has and self._has_dss)
+            self.files.with_fields(has)
 
     def _hec_url(self, form: str, command: str = "series hec") -> str | None:
         options = self._options()
@@ -670,7 +680,10 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         QApplication.clipboard().setText(hec.table)
         parts = [
             tr("Copied for {program}.", program=self.program.currentText()),
-            tr("Columns: {columns}", columns=", ".join(hec_columns(hec))),
+            tr(
+                "Columns: {columns}",
+                columns=", ".join(hec_columns(hec)),
+            ),
             tr("Rows: {count}", count=hec.count),
             tr("Start: {start} ({zone})", start=hec.start, zone=hec.time_zone),
             tr("End: {end}", end=hec.end),
@@ -691,26 +704,8 @@ class SeriesSection(QWidget):  # type: ignore[misc]
 
     def _save_dss(self) -> None:
         if url := self._hec_url("dss"):
-            self.hec_text.setText(tr("Reading…"))
-            self._taking.get(url, lambda answer: self._save(answer, self.hec_text))
-
-    def _save(self, answer: Answer, status: QLabel) -> None:
-        """Save the bytes of an answer where the person says, under its own name."""
-        if answer.error:
-            status.setText(why(answer))
-            return
-        name = answers.file_name(answer.headers.get("content-disposition", ""))
-        directory = QgsSettings().value(_DIRECTORY, str(Path.home()), type=str)
-        path, _ = QFileDialog.getSaveFileName(
-            self, tr("Save as"), os.path.join(directory, name)
-        )
-        if not path:
-            status.clear()
-            return
-        try:
-            Path(path).write_bytes(answer.body)
-        except OSError as error:
-            status.setText(tr("The file was not saved: {why}", why=error.strerror))
-            return
-        QgsSettings().setValue(_DIRECTORY, str(Path(path).parent))
-        status.setText(tr("Saved: {path}", path=path))
+            assert self._station is not None
+            program = self.program.currentData()
+            self._hec_transfer.save(
+                url, f"obserwator_hec_{self._key}_{self._station.code}_{program}.zip"
+            )

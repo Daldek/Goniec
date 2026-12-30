@@ -8,6 +8,11 @@ All notable changes to Goniec. The format follows
 
 ### Added
 
+- „Download” offers what Obserwator's page does: each series of the station as CSV, JSON or
+  Parquet with its version, licence and terms, the stored results of the analyses, the
+  hand-off to Hydrolog, and the command that makes the same file. HEC's forms stand there
+  too. A download can be cancelled, and one that does not end leaves no half file. The
+  table and the CSV of the days chosen stay in „Measurement data”.
 - The plugin's shell for QGIS 3.44 to 4.x: a panel that asks once for the address of an
   Obserwator service and then connects by itself, and a page „Goniec” in QGIS's options for
   connections to more servers, with QGIS's authentication for a private one. It reads

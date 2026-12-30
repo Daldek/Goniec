@@ -46,12 +46,16 @@ those services as well.
 | `version` | shown when there is no such major |
 | `capabilities` | Obserwator's: `current`, `series`, `hec-table`, `hec-dss`. What is absent has no place in the panel; one Goniec does not know is left out |
 | `ogcapi` | the landing page of the collections |
-| `gui` | the service's page: a person's report goes to its `api/feedback`, as from the page itself; without one Goniec leads to its issues on GitHub |
+| `gui` | the service's page: a person's report goes to its `api/feedback`, as from the page itself; without one Goniec leads to its issues on GitHub. That of `hydrolog`: with one, the section „Download” of a gauge has the hand-off to Hydrolog |
 | `instance.title` | the name of the tab and of the group of layers, else the tool's |
 | `terms` | the terms of service to accept before the first request for data, for each service, and again for a new version |
 | `attribution`, `terms_notice` | the strip at the bottom, and the terms' page |
 | `state` | `unreachable`: the tab says that the service is unavailable |
 | `pending` | Obserwator's: it still reads its data, and the tab opens when they are there |
+
+The files of a station come from Obserwator's commands `series export`, `analyses list`,
+`analyses export`, `analyses read` and `series handoff`, saved as the server sends them; of
+the hand-off, the document in the answer. „What the fields are” needs `series columns`.
 
 An entry that cannot be read is left out, the others stay. References may be relative to the
 document; other schemes than `http` and `https` are not followed.

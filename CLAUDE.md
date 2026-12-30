@@ -69,7 +69,8 @@ goniec/obserwator/panel.py  # its part of the panel: what is asked for, „Live�
 goniec/obserwator/station_list.py  # the list of stations with its filters
 goniec/obserwator/station_card.py  # a station: its heading and its sections
 goniec/obserwator/current.py  # the section of the current measurements
-goniec/obserwator/series.py # the sections of the series, its files and HEC's tables
+goniec/obserwator/series.py # the section of the series, and HEC's forms
+goniec/obserwator/downloads.py  # the section „Download”: the server's files of a station
 goniec/obserwator/layer_list.py  # the map layers by country, to tick
 goniec/obserwator/layers.py # a kind of stations as QGIS's own OAPIF layer, its style
 goniec/obserwator/words.py  # the server's keys in words

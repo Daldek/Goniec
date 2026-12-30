@@ -153,7 +153,7 @@ class ObserwatorModule(Module):
             self.pages.setCurrentWidget(self.card if is_chosen else self.stations)
 
     def _to_list(self) -> None:
-        self.card.station = None
+        self.card.leave_station()
         for place in ("current", "series"):
             self._set_lines(place, Lines())
         self.pages.setCurrentWidget(self.stations)
@@ -167,6 +167,8 @@ class ObserwatorModule(Module):
         """Take the providers' countries; without them the stations have none."""
         self._providers = answers.read_providers(body)
         self._show_stations()
+        if self.card.station is not None:
+            self.card.set_provider(self._providers.get(self.card.station.provider))
 
     def _listed(self, body: bytes) -> None:
         """Ask for the stations of each provider."""

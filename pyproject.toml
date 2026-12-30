@@ -81,6 +81,7 @@ omit = [
     "goniec/hydrograf/words.py",
     "goniec/obserwator/attributes.py",
     "goniec/obserwator/current.py",
+    "goniec/obserwator/downloads.py",
     "goniec/obserwator/fields.py",
     "goniec/obserwator/layer_list.py",
     "goniec/obserwator/layers.py",

@@ -171,7 +171,8 @@ _SHEET = Template("""
 #goniec QPushButton[role="primary"]:disabled { background: ${surface2};
     color: ${muted}; border-color: ${line}; }
 #goniec QPushButton[role="link"] { background: transparent; border: 0; padding: 1px;
-    color: ${accent}; font-size: ${smallest}; text-decoration: underline; }
+    text-align: left; color: ${accent}; font-size: ${smallest};
+    text-decoration: underline; }
 #goniec QPushButton[role="link"]:disabled { color: ${muted}; text-decoration: none; }
 #goniec QPushButton[role="fold"] { background: transparent; border: 0;
     text-align: left; font-weight: 600; padding: 8px 12px; }
@@ -189,6 +190,9 @@ _SHEET = Template("""
     border: 1px solid ${lineStrong}; border-radius: 6px; padding: 4px 6px;
     selection-background-color: ${accent}; selection-color: ${onAccent}; }
 #goniec QLineEdit:focus { border-color: ${accent}; }
+#goniec QPlainTextEdit { background: ${surface2}; color: ${text};
+    border: 1px solid ${line}; border-radius: 6px;
+    selection-background-color: ${accent}; selection-color: ${onAccent}; }
 #goniec QListView, #goniec QTreeWidget, #goniec QTableWidget {
     background: ${surface}; alternate-background-color: ${surface2};
     color: ${text}; border: 0; gridline-color: ${line}; }

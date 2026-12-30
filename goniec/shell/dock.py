@@ -422,6 +422,8 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
 
     def _take(self, server: Server) -> None:
         """Show the services the server names now; what a person has open stays."""
+        pages = [each.gui for each in server.services if each.tool == "hydrolog"]
+        self._hydrolog = next(filter(None, pages), None)
         order = list(self._kinds)
         known = [each for each in server.services if each.tool in self._kinds]
         named: dict[tuple[str, str], Service] = {}
@@ -527,6 +529,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
             network=tab.network,
             iface=self._iface,
             show_lines=partial(self._show_lines, tab),
+            hydrolog=self._hydrolog,
         )
         tab.module = self._kinds[tab.service.tool](context)
         return tab.module

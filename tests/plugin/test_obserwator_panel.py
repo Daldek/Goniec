@@ -74,6 +74,13 @@ def use(address: str, authcfg: str = "") -> None:
     connections.keep([Connection("Front", address, authcfg)], "Front")
 
 
+@pytest.fixture(autouse=True)
+def no_dialog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Save each file at once: a dialog would wait for a person."""
+    place = str(tmp_path / "saved")
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (place, ""))
+
+
 @pytest.fixture
 def dock(replay: Replay, window: Window) -> Iterator[GoniecDock]:
     replay.load(RECORDED)
@@ -625,7 +632,7 @@ def test_a_saved_csv_is_the_servers_bytes_under_its_name(
     for edit, day in ((series.start, 1), (series.end, 10)):
         edit.setDate(edit.date().fromString(f"2024-09-{day:02d}", "yyyy-MM-dd"))
     series.csv_button.click()
-    until(lambda: offered)
+    until((tmp_path / "mine.csv").exists)
 
     saved = (tmp_path / "mine.csv").read_bytes()
     assert saved == (RECORDED / "series-export.csv").read_bytes()
