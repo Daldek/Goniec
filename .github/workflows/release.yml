@@ -6,7 +6,7 @@
 # The repository of plugins takes versions of a plugin it already has: the first
 # one is uploaded on plugins.qgis.org by hand, and there the plugin's page makes
 # the token of the secret QGIS_PLUGINS_TOKEN. Without the secret that job says so
-# and does nothing.
+# and does nothing. A prerelease does not go there.
 # Actions are pinned by commit SHA; Dependabot updates them (.github/dependabot.yml).
 name: Release
 
@@ -47,7 +47,7 @@ jobs:
             --title "Goniec ${TAG#v}" --notes-file dist/notes.md
 
   catalogue:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' && !github.event.release.prerelease
     name: plugins.qgis.org
     runs-on: ubuntu-latest
     timeout-minutes: 10
