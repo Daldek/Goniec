@@ -191,13 +191,15 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         buttons.addStretch()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(label(tr("Address of an Obserwator service"), "strong"))
+        layout.addWidget(label(tr("Address of a server"), "strong"))
         layout.addWidget(
             label(
                 tr(
-                    "Goniec shows the stations and measurements of an Obserwator "
-                    "service. Ask its operator for the address, or run a service of "
-                    "your own. One that asks for a password is added in the settings."
+                    "Goniec shows what a server of Nogat's tools has: for now the "
+                    "stations and measurements of Obserwator and the map layers of "
+                    "Hydrograf; more tools will follow. Ask the server's operator for "
+                    "the address, or run a service of your own. A server that asks for "
+                    "a password is added in the settings."
                 )
             )
         )

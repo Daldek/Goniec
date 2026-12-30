@@ -82,7 +82,7 @@ def offered(module: ObserwatorModule, code: str, **changes: Any) -> Downloads:
         card.fold.click()
     until(lambda: "Reading" not in files.status.text())
     told = files.results_status.text
-    until(lambda: files.results.isHidden() or "Listing" not in told())
+    until(lambda: files.results.isHidden() or "Reading" not in told())
     return files
 
 
@@ -464,7 +464,7 @@ def test_a_cancelled_download_says_so_and_another_can_begin(
     replay.put(SITE, "/api/v1/series/export", BYTES)
     files = offered(module, GAUGE).series_files
     files.save.click()
-    assert files.transfer.status.text() == "Downloading…"
+    assert files.transfer.file.text() == f"Downloading {files.name.text()}…"
 
     files.transfer.cancel.click()
     settle()
@@ -499,7 +499,7 @@ def test_the_files_fit_a_narrow_panel(
         assert not part.isHidden()
         part.info_button.click()
     files.series_files.fold.click()
-    files.series_files.transfer._say("", "/a/very/long/path/" + "x" * 200)
+    files.series_files.transfer._done("/a/very/long/path/" + "x" * 200, "")
 
     bar = files.style().pixelMetric(files.style().PixelMetric.PM_ScrollBarExtent)
     # the edges of the panel, the card's and the scroll bar

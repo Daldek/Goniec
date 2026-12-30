@@ -232,6 +232,6 @@ def _tile(name: str, value: str, time: str, days_old: int | None) -> QWidget:
         font.setStrikeOut(True)
         shown.setFont(font)
         shown.setProperty("state", "old")
-        layout.addWidget(label(tr("not current: {days} d ago", days=days_old), "small"))
+        layout.addWidget(label(words.old_text(days_old), "small"))
     layout.addStretch()
     return tile

@@ -14,6 +14,7 @@ from qgis.PyQt.QtWidgets import (
     QComboBox,
     QFileDialog,
     QHBoxLayout,
+    QLabel,
     QPlainTextEdit,
     QVBoxLayout,
     QWidget,
@@ -67,23 +68,30 @@ class FileTransfer(QWidget):  # type: ignore[misc]
         self._network = network
         self._cancel: Callable[[], None] | None = None
         self.status = label("", "muted")
-        self.saved = Elided("", "muted")
+        self.file = Elided("", "muted")
         self.cancel = button(tr("Cancel"), "", self._stop)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.status, 1)
-        layout.addWidget(self.saved, 1)
+        layout.addWidget(self.file, 1)
         layout.addWidget(self.cancel)
         self._say("")
 
-    def _say(self, text: str, path: str = "", busy: bool = False) -> None:
-        self.status.setText(text)
-        self.status.setVisible(bool(text))
-        self.saved.setText(tr("Saved: {path}", path=Path(path).name) if path else "")
-        self.saved.setToolTip(path)
-        self.saved.setVisible(bool(path))
+    def _say(self, text: str, busy: bool = False) -> None:
+        """Say something in as many lines as it needs."""
+        self._show(self.status, text, busy)
+
+    def _name(self, text: str, path: str, busy: bool = False) -> None:
+        """Say something with the name of a file, in one line."""
+        self.file.setToolTip(tip(path))
+        self._show(self.file, text, busy)
+
+    def _show(self, line: QLabel, text: str, busy: bool) -> None:
+        for each in (self.status, self.file):
+            each.setText(text if each is line else "")
+            each.setVisible(each is line)
         self.cancel.setVisible(busy)
-        self.setVisible(bool(text or path))
+        self.setVisible(bool(text))
 
     def _stop(self) -> None:
         self.clear()
@@ -105,9 +113,11 @@ class FileTransfer(QWidget):  # type: ignore[misc]
 
     def _done(self, path: str, error: str) -> None:
         self._cancel = None
-        if path:
-            QgsSettings().setValue(_DIRECTORY, str(Path(path).parent))
-        self._say(error, path)
+        if error:
+            self._say(error)
+            return
+        QgsSettings().setValue(_DIRECTORY, str(Path(path).parent))
+        self._name(tr("Saved: {path}", path=Path(path).name), path)
 
     def save(self, url: str, name: str) -> None:
         """Save an answer untouched where a person says, a name suggested.
@@ -115,13 +125,14 @@ class FileTransfer(QWidget):  # type: ignore[misc]
         They are asked first: an answer that waits for them would run out of time.
         """
         if self._cancel is None and (path := self._path(name)):
-            self._say(tr("Downloading…"), busy=True)
+            text = tr("Downloading {name}…", name=Path(path).name)
+            self._name(text, path, busy=True)
             self._cancel = self._network.download(url, path, self._done)
 
     def handoff(self, url: str, is_copied: bool) -> None:
         """Take the bare hand-off document out of the API's envelope."""
         if self._cancel is None:
-            self._say(tr("Downloading…"), busy=True)
+            self._say(tr("Downloading the hand-off…"), busy=True)
             self._cancel = self._network.get_cancellable(
                 url, lambda answer: self._handed(answer, is_copied)
             )
@@ -605,7 +616,7 @@ class Downloads(QWidget):  # type: ignore[misc]
         self.results_version.setVisible(bool(found))
         text = ""
         if found is None:
-            text = tr("Listing the analyses of the station…")
+            text = tr("Reading the list of the analyses…")
         elif not found:
             text = tr("The server holds no stored analyses of this station.")
         else:
@@ -678,10 +689,11 @@ class _Handoff(_Part):
                 "The station's series for Hydrolog, the application for hydrological "
                 "computations: the daily values of the whole period, or the annual "
                 "maxima the flood frequency analysis used, with its result.\n\n"
-                "In Hydrolog open „Statystyka przepływów”, in the panel „Dane” choose "
-                "„Wczytaj szereg stacji”, then „Wklej ze schowka” or „Plik "
-                "przekazania…”. An included result stands there beside its own, for "
-                "comparison. The hand-off carries the provider's lines and terms."
+                "Hydrolog's page is in Polish. Open there „Statystyka przepływów”, in "
+                "the panel „Dane” choose „Wczytaj szereg stacji”, then „Wklej ze "
+                "schowka” or „Plik przekazania…”. An included result stands there "
+                "beside its own, for comparison. The hand-off carries the provider's "
+                "lines and terms."
             ),
         )
         self._base = context.base

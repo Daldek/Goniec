@@ -56,7 +56,7 @@ class LayerList(QWidget):  # type: ignore[misc]
             label(
                 tr(
                     "The layers go into the group „Obserwator” of your project, by "
-                    "country, with the symbols of this page."
+                    "country, with the symbols of Obserwator's map."
                 ),
                 "muted",
             )

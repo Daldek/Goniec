@@ -2,8 +2,9 @@
 
 ## Connections
 
-The first time the panel asks for the address of an Obserwator service. Ask its operator for
-it, or [run a service of your own](https://github.com/Daldek/Obserwator/blob/main/docs/USAGE.md#deploying-an-instance-for-an-operator).
+The first time the panel asks for the address of a server. Goniec knows Obserwator and
+Hydrograf for now; more tools will follow. Ask the server's operator for the address, or
+[run an Obserwator of your own](https://github.com/Daldek/Obserwator/blob/main/docs/USAGE.md#deploying-an-instance-for-an-operator).
 Goniec keeps the address once a service answers there; from then on it connects by itself
 when you open the panel.
 

@@ -34,7 +34,12 @@ from goniec.obserwator.answers import (
 )
 from goniec.obserwator.downloads import Downloads, FileTransfer, show_fields
 from goniec.obserwator.tables import fill, table
-from goniec.obserwator.words import datum_text, level_heading, variable_text
+from goniec.obserwator.words import (
+    datum_text,
+    known_datum,
+    level_heading,
+    variable_text,
+)
 from goniec.server import AnswerError, Lines
 from goniec.shell import look
 from goniec.shell.modules import Context
@@ -115,11 +120,20 @@ def stage_text(hec: Hec, source_datum: str | None) -> str:
                 "The water level is already an elevation in {datum}.",
                 datum=source_datum,
             )
+        offset = answers.shown(hec.zero)
+        datum = known_datum({"gauge_zero_datum": hec.datum})
+        if datum is None:
+            return tr(
+                "The elevation is in an unknown height system: the server added the "
+                "correction of {offset} m to the one in {source}.",
+                offset=offset,
+                source=source_datum,
+            )
         return tr(
             "The elevation is in {datum}: the server added the correction of "
             "{offset} m to the one in {source}.",
-            datum=datum_text({"gauge_zero_datum": hec.datum}),
-            offset=answers.shown(hec.zero),
+            datum=datum,
+            offset=offset,
             source=source_datum,
         )
     if hec.stage != "elevation":
@@ -402,7 +416,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
             )
             return
         if zero is None:
-            self.stage.addItem(tr("elevation"), "elevation")
+            self.stage.addItem(tr("elevation [m a.s.l.]"), "elevation")
             self.stage.model().item(0).setEnabled(False)
             text = tr("No elevation: the source gives no gauge zero.")
         else:

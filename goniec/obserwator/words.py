@@ -146,11 +146,11 @@ def property_text(name: str) -> str:
         "river_km": tr("River kilometre [km]"),
         "hydrographic_code": tr("Hydrographic code"),
         "catchment_area_km2": tr("Catchment area [km²]"),
-        "gauge_zero_m": tr("Gauge zero [m]"),
+        "gauge_zero_m": tr("Gauge zero [m a.s.l.]"),
         "gauge_zero_datum": tr("Datum of the gauge zero"),
         "gauge_zero_vertical_crs": tr("Datum of the gauge zero"),
         "level_datum": tr("Height system of the water level"),
-        "elevation_m": tr("Elevation [m]"),
+        "elevation_m": tr("Elevation [m a.s.l.]"),
         "active": tr("Active"),
         "established_year": tr("Established"),
         "province": tr("Province"),
@@ -239,12 +239,24 @@ def property_text(name: str) -> str:
     }.get(name, name)
 
 
-def datum_text(properties: Mapping[str, object]) -> str:
-    """Return the height system of a gauge zero in the provider's word."""
+def known_datum(properties: Mapping[str, object]) -> str | None:
+    """Return the height system of a gauge zero in the provider's word, if any."""
     for name in ("gauge_zero_datum", "gauge_zero_vertical_crs"):
         if properties.get(name):
             return value_text(name, properties[name])
-    return tr("unknown height system")
+    return None
+
+
+def datum_text(properties: Mapping[str, object]) -> str:
+    """Return the height system of a gauge zero as a word of its own in a list."""
+    return known_datum(properties) or tr("unknown height system")
+
+
+def old_text(days: int) -> str:
+    """Return for how many days a value is no current one any more, in words."""
+    if days == 1:
+        return tr("not current: 1 d ago")
+    return tr("not current: {days} d ago", days=days)
 
 
 def level_heading() -> str:
@@ -594,12 +606,18 @@ def _as_elevation(
     system to another; None for one that says nothing more.
     """
     if name == "gauge_zero_m":
-        other = datum_text(flat)
-        if other == datum:
+        zero = known_datum(flat)
+        if zero == datum:
             return None
-        return tr(
-            "Correction from {datum} to {other} [m]", datum=datum, other=other
-        ), row[1]
+        if zero is None:
+            title = tr(
+                "Correction from {datum} to an unknown height system [m]", datum=datum
+            )
+        else:
+            title = tr(
+                "Correction from {datum} to {other} [m]", datum=datum, other=zero
+            )
+        return title, row[1]
     if name in ("gauge_zero_datum", "gauge_zero_vertical_crs"):
         return None
     if found := _ZERO.fullmatch(name):
@@ -609,6 +627,6 @@ def _as_elevation(
         return tr(
             "Correction from {datum} to {other} [cm]", datum=datum, other=other
         ), row[1]
-    if title := _elevations().get(name):
-        return title, level_value(answers.level_metres(flat[name]), datum)
+    if level := _elevations().get(name):
+        return level, level_value(answers.level_metres(flat[name]), datum)
     return row

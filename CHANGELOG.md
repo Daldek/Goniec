@@ -17,8 +17,8 @@ All notable changes to Goniec. The format follows
 - Where a provider's water level is an elevation already (Obserwator's `level_datum`), the
   station shows it as one, in metres with its height system, and calls the correction to
   another system no gauge zero. Files, HEC's tables and layers keep the server's values.
-- The plugin's shell for QGIS 3.44 to 4.x: a panel that asks once for the address of an
-  Obserwator service and then connects by itself, and a page „Goniec” in QGIS's options for
+- The plugin's shell for QGIS 3.44 to 4.x: a panel that asks once for the address of a
+  server and then connects by itself, and a page „Goniec” in QGIS's options for
   connections to more servers, with QGIS's authentication for a private one. It reads
   `nogat-server/1` at the address, shows the terms of service to accept once per server and
   version before any data are asked for, and says why it cannot show a service; one that

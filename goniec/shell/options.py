@@ -136,8 +136,8 @@ class OptionsPage(QgsOptionsPageWidget):  # type: ignore[misc]
 
         about = QLabel(
             tr(
-                "Goniec reads an Obserwator service at the address you give. The "
-                "connection marked is in use."
+                "Goniec reads the server at the address you give. The connection "
+                "marked is in use."
             )
         )
         about.setWordWrap(True)

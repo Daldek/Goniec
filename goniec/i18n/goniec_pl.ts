@@ -4,6 +4,10 @@
     <context>
         <name>Goniec</name>
         <message>
+            <source>1 station</source>
+            <translation>stacje: 1</translation>
+        </message>
+        <message>
             <source>10 days</source>
             <translation>10 dób</translation>
         </message>
@@ -33,7 +37,7 @@
         </message>
         <message>
             <source>A server with a certificate of its own authority: add the authority in Authentication → Manage Certificates → Authorities.</source>
-            <translation>Serwer z certyfikatem własnego urzędu: dodaj ten urząd w Uwierzytelnianie → Zarządzaj certyfikatami → Urzędy certyfikacji.</translation>
+            <translation>Serwer z certyfikatem własnego urzędu: dodaj ten urząd w Uwierzytelnianie → Zarządzanie certyfikatami → Urzędy.</translation>
         </message>
         <message>
             <source>A table of one column: water level or discharge.</source>
@@ -68,8 +72,8 @@
             <translation>Adres</translation>
         </message>
         <message>
-            <source>Address of an Obserwator service</source>
-            <translation>Adres serwisu Obserwatora</translation>
+            <source>Address of a server</source>
+            <translation>Adres serwera</translation>
         </message>
         <message>
             <source>Add…</source>
@@ -264,6 +268,10 @@
             <translation>Kopiuj do Hydrologa</translation>
         </message>
         <message>
+            <source>Correction from {datum} to an unknown height system [m]</source>
+            <translation>Poprawka z układu {datum} do nieznanego [m]</translation>
+        </message>
+        <message>
             <source>Correction from {datum} to {other} [cm]</source>
             <translation>Poprawka z układu {datum} do {other} [cm]</translation>
         </message>
@@ -384,8 +392,12 @@
             <translation>Pobierz plik</translation>
         </message>
         <message>
-            <source>Downloading…</source>
-            <translation>Pobieram…</translation>
+            <source>Downloading the hand-off…</source>
+            <translation>Pobieranie przekazania…</translation>
+        </message>
+        <message>
+            <source>Downloading {name}…</source>
+            <translation>Pobieranie: {name}…</translation>
         </message>
         <message>
             <source>Dry spells</source>
@@ -404,7 +416,7 @@
             <translation>Zmień…</translation>
         </message>
         <message>
-            <source>Elevation [m]</source>
+            <source>Elevation [m a.s.l.]</source>
             <translation>Wysokość [m n.p.m.]</translation>
         </message>
         <message>
@@ -484,7 +496,7 @@
             <translation>Luki: niedozwolone, wybierz dni bez luk. Tylko stan wody może skończyć się przed przepływem.</translation>
         </message>
         <message>
-            <source>Gauge zero [m]</source>
+            <source>Gauge zero [m a.s.l.]</source>
             <translation>Zero wodowskazu [m n.p.m.]</translation>
         </message>
         <message>
@@ -504,12 +516,12 @@
             <translation>Podaj nazwę, której nie ma żadne inne połączenie.</translation>
         </message>
         <message>
-            <source>Goniec reads an Obserwator service at the address you give. The connection marked is in use.</source>
-            <translation>Goniec czyta dane z serwisu Obserwatora pod podanym adresem. Używane jest zaznaczone połączenie.</translation>
+            <source>Goniec reads the server at the address you give. The connection marked is in use.</source>
+            <translation>Goniec czyta dane z serwera pod podanym adresem. Używane jest zaznaczone połączenie.</translation>
         </message>
         <message>
-            <source>Goniec shows the stations and measurements of an Obserwator service. Ask its operator for the address, or run a service of your own. One that asks for a password is added in the settings.</source>
-            <translation>Goniec pokazuje stacje i pomiary z serwisu Obserwatora. Adres poda operator serwisu; możesz też uruchomić własny. Serwis z hasłem dodaj w ustawieniach.</translation>
+            <source>Goniec shows what a server of Nogat's tools has: for now the stations and measurements of Obserwator and the map layers of Hydrograf; more tools will follow. Ask the server's operator for the address, or run a service of your own. A server that asks for a password is added in the settings.</source>
+            <translation>Goniec pokazuje dane z serwera narzędzi Nogatu: na razie stacje i pomiary Obserwatora oraz warstwy mapy Hydrografa; dojdą kolejne narzędzia. Adres poda operator serwera; możesz też uruchomić własny serwis. Serwer z hasłem dodaj w ustawieniach.</translation>
         </message>
         <message>
             <source>Groundwater body (JCWPd)</source>
@@ -722,10 +734,6 @@
         <message>
             <source>Lines along which water runs down, computed from the terrain model, each from the place where it drains {area}. Computed, not surveyed: a line may be dry, or a ditch. The more a line drains, the wider it is.</source>
             <translation>Linie, którymi spływa woda, wyznaczone z numerycznego modelu terenu – każda od miejsca, w którym odwadnia {area}. To wynik obliczeń, nie pomiaru w terenie: linia może być sucha albo biec rowem. Im większy obszar odwadnia, tym jest grubsza.</translation>
-        </message>
-        <message>
-            <source>Listing the analyses of the station…</source>
-            <translation>Wczytuję listę analiz stacji…</translation>
         </message>
         <message>
             <source>Lithology</source>
@@ -1057,7 +1065,11 @@
         </message>
         <message>
             <source>Reading the list of files…</source>
-            <translation>Wczytuję listę plików…</translation>
+            <translation>Wczytywanie listy plików…</translation>
+        </message>
+        <message>
+            <source>Reading the list of the analyses…</source>
+            <translation>Wczytywanie listy analiz…</translation>
         </message>
         <message>
             <source>Reading…</source>
@@ -1360,6 +1372,10 @@
             <translation>Rzędna zawiera zero wodowskazu {zero} m n.p.m. Jeśli zero kiedyś zmieniono, starsze wartości są przesunięte o tę różnicę.</translation>
         </message>
         <message>
+            <source>The elevation is in an unknown height system: the server added the correction of {offset} m to the one in {source}.</source>
+            <translation>Rzędna jest w nieznanym układzie wysokości: do podanej w układzie {source} serwer dodał poprawkę {offset} m.</translation>
+        </message>
+        <message>
             <source>The elevation is in {datum}: the server added the correction of {offset} m to the one in {source}.</source>
             <translation>Rzędna jest w układzie {datum}: do podanej w układzie {source} serwer dodał poprawkę {offset} m.</translation>
         </message>
@@ -1385,11 +1401,11 @@
         </message>
         <message>
             <source>The layers go into the group „Hydrograf” of your project, under your points, lines and areas.</source>
-            <translation>Warstwy trafiają do grupy „Hydrograf” w projekcie, pod Twoje punkty, linie i obszary.</translation>
+            <translation>Warstwy trafiają do grupy „Hydrograf” w projekcie, pod twoje punkty, linie i obszary.</translation>
         </message>
         <message>
-            <source>The layers go into the group „Obserwator” of your project, by country, with the symbols of this page.</source>
-            <translation>Warstwy trafią do grupy „Obserwator” w twoim projekcie, według krajów i z symbolami jak na stronie.</translation>
+            <source>The layers go into the group „Obserwator” of your project, by country, with the symbols of Obserwator's map.</source>
+            <translation>Warstwy trafiają do grupy „Obserwator” w projekcie, według krajów, z symbolami z mapy Obserwatora.</translation>
         </message>
         <message>
             <source>The numbers have a decimal point: set the program to it.</source>
@@ -1470,7 +1486,7 @@
         <message>
             <source>The station's series for Hydrolog, the application for hydrological computations: the daily values of the whole period, or the annual maxima the flood frequency analysis used, with its result.
 
-In Hydrolog open „Statystyka przepływów”, in the panel „Dane” choose „Wczytaj szereg stacji”, then „Wklej ze schowka” or „Plik przekazania…”. An included result stands there beside its own, for comparison. The hand-off carries the provider's lines and terms.</source>
+Hydrolog's page is in Polish. Open there „Statystyka przepływów”, in the panel „Dane” choose „Wczytaj szereg stacji”, then „Wklej ze schowka” or „Plik przekazania…”. An included result stands there beside its own, for comparison. The hand-off carries the provider's lines and terms.</source>
             <translation>Szereg stacji dla Hydrologa, aplikacji do obliczeń hydrologicznych: wartości dobowe z całego okresu albo maksima roczne, których użyła analiza częstości przepływów, z jej wynikiem.
 
 W Hydrologu otwórz „Statystykę przepływów”, w panelu „Dane” wybierz „Wczytaj szereg stacji”, a tam „Wklej ze schowka” albo „Plik przekazania…”. Dołączony wynik stoi tam obok własnego, do porównania. Przekazanie zawiera wiersze ze źródłem danych i warunki dostawcy.</translation>
@@ -1784,12 +1800,12 @@ CSV to długa tabela, wiersz na jedną wartość wyniku; JSON podaje też opcje 
             <translation>próg suszy</translation>
         </message>
         <message>
-            <source>elevation</source>
-            <translation>rzędna (m n.p.m.)</translation>
-        </message>
-        <message>
             <source>elevation [m a.s.l., {datum}]</source>
             <translation>rzędna [m n.p.m., układ {datum}]</translation>
+        </message>
+        <message>
+            <source>elevation [m a.s.l.]</source>
+            <translation>rzędna [m n.p.m.]</translation>
         </message>
         <message>
             <source>filters</source>
@@ -1894,6 +1910,10 @@ CSV to długa tabela, wiersz na jedną wartość wyniku; JSON podaje też opcje 
         <message>
             <source>no current measurement</source>
             <translation>brak aktualnego pomiaru</translation>
+        </message>
+        <message>
+            <source>not current: 1 d ago</source>
+            <translation>nieaktualne: sprzed 1 dnia</translation>
         </message>
         <message>
             <source>not current: {days} d ago</source>

@@ -381,7 +381,7 @@ def _value(variable: str) -> str:
 
 
 def _age(variable: str) -> str:
-    """Return the expression of how old a value is, in words."""
+    """Return the expression of how old a value is, in words for a map tip."""
     hours = _hours_old(variable)
     ways = (
         (f"{hours} < 1", tr("{count} min ago", count="@"), f"round(60 * {hours})"),
@@ -390,6 +390,7 @@ def _age(variable: str) -> str:
             tr("{count} h ago", count="@"),
             f"floor({hours})",
         ),
+        (f"{hours} < 48", words.old_text(1), "1"),
     )
     found = "CASE "
     for when, text, count in ways:

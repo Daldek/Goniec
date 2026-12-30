@@ -318,7 +318,7 @@ def test_a_search_narrows_the_list(module: ObserwatorModule) -> None:
     module.stations.search.setText("spindl")
 
     assert [each.code for each in module.stations.model.stations] == [SPINDLER]
-    assert module.stations.count.text() == "1 stations"
+    assert module.stations.count.text() == "1 station"
 
 
 def test_the_filters_leave_a_kind_a_country_and_the_stations_in_operation(
@@ -448,7 +448,7 @@ def test_the_datum_of_a_gauge_is_one_row_under_its_old_and_new_name(
     station = Station("1", "IMGW", None, {"gauge_zero_m": 184.806, **served})
 
     assert described(station, Registry()) == [
-        ("Gauge zero [m]", "184.806"),
+        ("Gauge zero [m a.s.l.]", "184.806"),
         ("Datum of the gauge zero", told),
     ]
 
@@ -1361,7 +1361,7 @@ def test_the_thresholds_of_a_gauge_are_columns_with_a_unit(
         assert shown[at + 1] == "Threshold of flood degree 2 (readiness): H [cm]"
         assert "50-year flood: Q [m³/s]" in shown
         # neither the text it came as, nor what no station of the layer has
-        assert not {"Thresholds", "Elevation [m]", "Profiles"} & set(shown)
+        assert not {"Thresholds", "Elevation [m a.s.l.]", "Profiles"} & set(shown)
         found = {each["station_code"]: each for each in layer.getFeatures()}
         gauge = found[SPINDLER]
         assert gauge["threshold_h_spa1_cm"] == 120
@@ -1719,6 +1719,8 @@ def test_a_live_layer_tells_how_old_a_value_is(
     first.setAttribute("H_time", QDateTime.currentDateTime().addDays(-3))
     assert class_of(layer, first) == "no current measurement"
     assert "not current: 3 d ago" in evaluated(layer, layer.mapTipTemplate(), first)
+    first.setAttribute("H_time", QDateTime.currentDateTime().addSecs(-30 * 3600))
+    assert "not current: 1 d ago" in evaluated(layer, layer.mapTipTemplate(), first)
 
     def label() -> str:
         expression = layer.labeling().settings().fieldName

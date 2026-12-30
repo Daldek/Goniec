@@ -413,7 +413,9 @@ class StationList(QWidget):  # type: ignore[misc]
         found = answers.matching(left, self.search.text())
         self.model.show(found)
         located = sum(each.point is not None for each in found)
-        text = tr("{count} stations", count=len(found))
+        text = tr("1 station")
+        if len(found) != 1:
+            text = tr("{count} stations", count=len(found))
         if located < len(found):
             text += " · " + tr("no coordinates: {count}", count=len(found) - located)
         self.count.setText(text)
