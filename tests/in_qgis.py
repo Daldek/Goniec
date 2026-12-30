@@ -156,8 +156,11 @@ class Window:
 
 
 @pytest.fixture
-def window() -> Window:
-    return Window()
+def window() -> Iterator[Window]:
+    shown = Window()
+    yield shown
+    # left open, a window ends QGIS 3.44 with a crash after the last test
+    shown.window.close()
 
 
 @pytest.fixture
