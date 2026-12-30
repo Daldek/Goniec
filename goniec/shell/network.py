@@ -20,7 +20,14 @@ from qgis.core import (
     QgsTask,
     QgsVectorLayer,
 )
-from qgis.PyQt.QtCore import QCoreApplication, QObject, QStandardPaths, QUrl
+from qgis.PyQt.QtCore import (
+    QCoreApplication,
+    QIODevice,
+    QObject,
+    QSaveFile,
+    QStandardPaths,
+    QUrl,
+)
 from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 
 from goniec.kept import Kept
@@ -120,14 +127,86 @@ def _answer(reply: QNetworkReply) -> Answer:
     return Answer(
         url=reply.url().toString(),
         status=status,
-        headers={
-            bytes(name).decode("latin-1").lower(): bytes(value).decode("latin-1")
-            for name, value in reply.rawHeaderPairs()
-        },
+        headers=_headers(reply),
         body=bytes(reply.readAll()),
         error=_failure(reply) if failed else "",
         is_down=failed and (status is None or reply.error() in _SERVER_ERRORS),
     )
+
+
+def _headers(reply: QNetworkReply) -> dict[str, str]:
+    return {
+        bytes(name).decode("latin-1").lower(): bytes(value).decode("latin-1")
+        for name, value in reply.rawHeaderPairs()
+    }
+
+
+def written(path: str, content: bytes) -> tuple[str, str]:
+    """Write a whole file; return its path, or none and why it was not written."""
+    file = QSaveFile(path)
+    if (
+        file.open(QIODevice.OpenModeFlag.WriteOnly)
+        and file.write(content) == len(content)
+        and file.commit()
+    ):
+        return path, ""
+    return "", _not_saved(file)
+
+
+def _not_saved(file: QSaveFile) -> str:
+    return tr("The file was not saved: {why}", why=file.errorString())
+
+
+_PROBLEM = 64 * 1024
+"""The most bytes read of an answer that is an error's document."""
+
+
+class _Download:
+    """An answer on its way into a file, which is there only once it is whole."""
+
+    def __init__(
+        self, reply: QNetworkReply, file: QSaveFile, done: Callable[[str, str], None]
+    ) -> None:
+        self._reply = reply
+        self._file: QSaveFile | None = file
+        self._done = done
+        self._problem = b""
+        reply.readyRead.connect(self._receive)
+        reply.finished.connect(self._receive)
+
+    def cancel(self) -> None:
+        """Stop, and leave the place of the file as it was."""
+        self._finish("", "")
+
+    def _finish(self, path: str, error: str) -> None:
+        if self._file is None:
+            return
+        # Qt drops what was written of a file that is not committed
+        self._file = None
+        self._reply.abort()
+        self._reply.deleteLater()
+        self._done(path, error)
+
+    def _receive(self) -> None:
+        file, reply = self._file, self._reply
+        if file is None:
+            return
+        data = reply.readAll()
+        status = reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute)
+        failed = reply.error() != QNetworkReply.NetworkError.NoError
+        if failed or status != 200:
+            self._problem += bytes(data)[: _PROBLEM - len(self._problem)]
+            if reply.isFinished():
+                error = _failure(reply) if failed else tr("The download failed.")
+                url, headers = reply.url().toString(), _headers(reply)
+                answer = Answer(url, status, headers, self._problem, error)
+                self._finish("", why(answer))
+        elif file.write(data) != data.size() or (
+            reply.isFinished() and not file.commit()
+        ):
+            self._finish("", _not_saved(file))
+        elif reply.isFinished():
+            self._finish(file.fileName(), "")
 
 
 class _LayerRequest(QgsNetworkContentFetcherTask):  # type: ignore[misc]
@@ -192,6 +271,7 @@ class Network(QObject):  # type: ignore[misc]
         self._origin = origin(address)
         self._authcfg = authcfg
         self._pending: dict[QNetworkReply, Callable[[Answer], None]] = {}
+        self._downloads: set[_Download] = set()
         self._tasks: dict[_LayerRequest, Callable[[Answer], None]] = {}
         self._layers: dict[_LayerTask, Callable[[QgsVectorLayer], None]] = {}
         place = QStandardPaths.StandardLocation.CacheLocation
@@ -216,7 +296,46 @@ class Network(QObject):  # type: ignore[misc]
 
     def get(self, url: str, then: Callable[[Answer], None]) -> None:
         """Ask for an address and give the answer to `then`, unless closed before."""
-        self._wait_for(QgsNetworkAccessManager.instance().get(self._request(url)), then)
+        self.get_cancellable(url, then)
+
+    def get_cancellable(
+        self, url: str, then: Callable[[Answer], None]
+    ) -> Callable[[], None]:
+        """Ask for an address; return a way to stop, after which `then` gets nothing."""
+        reply = QgsNetworkAccessManager.instance().get(self._request(url))
+        self._wait_for(reply, then)
+
+        def cancel() -> None:
+            if self._pending.pop(reply, None) is not None:
+                reply.abort()
+
+        return cancel
+
+    def download(
+        self, url: str, path: str, then: Callable[[str, str], None]
+    ) -> Callable[[], None] | None:
+        """Put an answer into a file as it arrives, untouched and only whole.
+
+        `then` gets its path, or none and why there is no file. Return a way to stop,
+        after which `then` gets neither; None where the file cannot be written.
+        """
+        file = QSaveFile(path)
+        if not file.open(QIODevice.OpenModeFlag.WriteOnly):
+            then("", _not_saved(file))
+            return None
+        request = self._request(url)
+        request.setAttribute(QNetworkRequest.Attribute.CacheSaveControlAttribute, False)
+
+        def done(path: str, error: str) -> None:
+            if transfer in self._downloads:
+                self._downloads.remove(transfer)
+                if path or error:
+                    then(path, error)
+
+        reply = QgsNetworkAccessManager.instance().get(request)
+        transfer = _Download(reply, file, done)
+        self._downloads.add(transfer)
+        return transfer.cancel
 
     def post(
         self, url: str, document: Mapping[str, object], then: Callable[[Answer], None]
@@ -288,6 +407,9 @@ class Network(QObject):  # type: ignore[misc]
         pending = list(self._pending)
         tasks: list[QgsTask] = [*self._tasks, *self._layers]
         self._pending.clear()
+        downloads, self._downloads = self._downloads, set()
+        for transfer in downloads:
+            transfer.cancel()
         self._tasks.clear()
         self._layers.clear()
         for task in tasks:
