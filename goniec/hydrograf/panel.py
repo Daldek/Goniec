@@ -100,8 +100,8 @@ class HydrografModule(Module):
         count = self.tree.topLevelItemCount()
         return [self.tree.topLevelItem(row) for row in range(count)]
 
-    def _listed(self, body: bytes) -> None:
-        collections = answers.read_collections(body)
+    def _listed(self, answer: Answer) -> None:
+        collections = answers.read_collections(answer.body)
         if not collections:
             self.say(tr("This server has no map layers."))
             return

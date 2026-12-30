@@ -24,7 +24,7 @@ from qgis.PyQt.QtCore import QTimer
 from qgis.PyQt.QtWidgets import QCheckBox, QHBoxLayout, QStackedWidget, QVBoxLayout
 
 from goniec.obserwator import answers, catalog
-from goniec.obserwator.answers import Collection, Dataset, Provider, Station
+from goniec.obserwator.answers import Collection, Dataset, Pages, Provider, Station
 from goniec.obserwator.catalog import Offer
 from goniec.obserwator.layer_list import LayerList, layer_name
 from goniec.obserwator.layers import furnish, keep_fresh, layer_uri, leave_as_is
@@ -118,7 +118,7 @@ class ObserwatorModule(Module):
             )
             self._ask_collections()
         if "series" in capabilities:
-            self._ask_datasets(None)
+            self._ask_datasets(Pages(), None)
         url = answers.query(context.base, "variables list")
         context.network.get(url, self._defined)
 
@@ -163,16 +163,16 @@ class ObserwatorModule(Module):
     def _ask_collections(self) -> None:
         self.ask_kept(f"{self.context.ogcapi}collections", self._listed)
 
-    def _provided(self, body: bytes) -> None:
+    def _provided(self, answer: Answer) -> None:
         """Take the providers' countries; without them the stations have none."""
-        self._providers = answers.read_providers(body)
+        self._providers = answers.read_providers(answer.body)
         self._show_stations()
         if self.card.station is not None:
             self.card.set_provider(self._providers.get(self.card.station.provider))
 
-    def _listed(self, body: bytes) -> None:
+    def _listed(self, answer: Answer) -> None:
         """Ask for the stations of each provider."""
-        collections = answers.read_collections(body)
+        collections = answers.read_collections(answer.body)
         has_stations = "stations" in self.context.service.capabilities
         if not collections and has_stations and self._tries:
             # a front lists them a moment after it learns that they are there
@@ -185,20 +185,22 @@ class ObserwatorModule(Module):
         for each in collections:
             if each.kind is None:
                 self._stations[each.id] = []
-                self.ask_kept(
-                    f"{self._items(each)}?limit={answers.STATION_PAGE}",
-                    partial(self._add_stations, each.id),
-                )
+                url = f"{self._items(each)}?limit={answers.STATION_PAGE}"
+                self.ask_kept(url, partial(self._add_stations, each.id, Pages(url)))
 
     def _items(self, collection: Collection) -> str:
         return f"{self.context.ogcapi}collections/{collection.id}/items"
 
-    def _add_stations(self, collection: str, body: bytes) -> None:
-        page = answers.read_stations(body)
+    def _add_stations(self, collection: str, pages: Pages, answer: Answer) -> None:
+        page = answers.read_stations(answer.body, answer.url)
         self._stations[collection] += page.stations
         self._set_lines("stations", self._lines["stations"] | page.lines)
-        if page.next:
-            self.ask_kept(page.next, partial(self._add_stations, collection))
+        if following := pages.next(page.next):
+            self.ask_kept(following, partial(self._add_stations, collection, pages))
+        elif page.next:
+            self.say(
+                tr("The server's list of stations has no end: Goniec reads no further.")
+            )
         self._show_stations()
 
     def _show_stations(self) -> None:
@@ -211,13 +213,13 @@ class ObserwatorModule(Module):
             self._collections, self._stations, self._providers, is_live
         )
 
-    def _ask_datasets(self, cursor: str | None) -> None:
+    def _ask_datasets(self, pages: Pages, cursor: str | None) -> None:
         url = answers.query(
             self.context.base, "datasets list", limit=1000, cursor=cursor
         )
-        self.context.network.get(url, self._registered)
+        self.context.network.get(url, partial(self._registered, pages))
 
-    def _registered(self, answer: Answer) -> None:
+    def _registered(self, pages: Pages, answer: Answer) -> None:
         """Take the titles and the units; without them the keys are shown."""
         if answer.error:
             self.say(why(answer))
@@ -228,10 +230,10 @@ class ObserwatorModule(Module):
             self.say(not_understood())
             return
         self._datasets |= datasets
-        if cursor is None:
-            self.card.set_datasets(self._datasets)
+        if following := pages.next(cursor):
+            self._ask_datasets(pages, following)
         else:
-            self._ask_datasets(cursor)
+            self.card.set_datasets(self._datasets)
 
     def _defined(self, answer: Answer) -> None:
         """Take what each variable is; without it the names stand alone."""
@@ -510,7 +512,7 @@ class ObserwatorModule(Module):
         ogcapi = self.context.ogcapi
         assert ogcapi is not None
         try:
-            page = answers.read_stations(answer.body)
+            page = answers.read_stations(answer.body, answer.url)
         except AnswerError:
             self._drop(offer, not_understood())
             return

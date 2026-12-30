@@ -33,7 +33,10 @@ them applies to it (DEV §1). User documentation: [README.md](README.md). Nogat 
   authentication manager, never in the settings, a log or an error.
 - The layers and the stations come from the one OGC API point of the server the person
   chose, never from a tool's own when there is one: a collection's id says whose it is.
-- A text of a server is shown as text, never as HTML; only `http(s)` addresses are opened.
+- A text of a server is shown as text, never as HTML, in a tooltip through
+  `goniec.shell.widgets.tip`; in an expression QGIS's own functions quote it. An address of
+  a server goes through `goniec.server.reference`, a name of a file through
+  `goniec.obserwator.answers.file_name`.
 - Qt only through `qgis.PyQt`, its enums in full (`Qt.ItemDataRole.UserRole`): Qt 5 and 6
   run the same code. Syntax and library of Python 3.9.
 - A text for a person is a literal in `tr("…")`, its Polish in `goniec/i18n/goniec_pl.ts`;

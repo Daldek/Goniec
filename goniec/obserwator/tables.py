@@ -11,6 +11,8 @@ from qgis.PyQt.QtWidgets import (
     QTableWidgetItem,
 )
 
+from goniec.shell.widgets import tip
+
 _WIDEST = 14
 """The most characters of a line in the first column of a table that wraps."""
 
@@ -45,7 +47,7 @@ def fill(
     for row, cells in enumerate(rows):
         for column, cell in enumerate(cells):
             item = QTableWidgetItem(cell)
-            item.setToolTip(cell)  # the whole text of a cell too narrow for it
+            item.setToolTip(tip(cell))  # the whole text of a cell too narrow for it
             made.setItem(row, column, item)
     made.resizeColumnsToContents()
     if made.wordWrap() and header:

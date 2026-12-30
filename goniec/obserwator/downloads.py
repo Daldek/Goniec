@@ -7,7 +7,6 @@ from functools import partial
 from html import escape
 from pathlib import Path
 from typing import Optional
-from urllib.parse import urlsplit
 
 from qgis.core import QgsSettings
 from qgis.PyQt.QtWidgets import (
@@ -28,17 +27,26 @@ from goniec.obserwator.answers import (
     Definition,
     File,
     Licence,
+    Pages,
     Provider,
     SeriesFile,
     Station,
 )
 from goniec.obserwator.fields import FieldsDialog
-from goniec.server import AnswerError
+from goniec.server import AnswerError, is_address
 from goniec.shell import look
 from goniec.shell.modules import Context
 from goniec.shell.network import Answer, Latest, Network, not_understood, why, written
 from goniec.shell.texts import tr
-from goniec.shell.widgets import Elided, Flow, LinkedText, Segments, button, label
+from goniec.shell.widgets import (
+    Elided,
+    Flow,
+    LinkedText,
+    Segments,
+    button,
+    label,
+    tip,
+)
 
 _DIRECTORY = "goniec/directory"
 _SERIES_FORMATS = ("CSV", "JSON", "Parquet")
@@ -143,7 +151,7 @@ def _choice(name: str) -> QComboBox:
         QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
     )
     box.setMinimumContentsLength(12)
-    box.currentTextChanged.connect(box.setToolTip)
+    box.currentTextChanged.connect(lambda text: box.setToolTip(tip(text)))
     return box
 
 
@@ -164,18 +172,8 @@ def _row(title: str, box: QComboBox) -> QWidget:
 
 
 def _link(url: str | None, text: str) -> str:
-    if url:
-        try:
-            parts = urlsplit(url)
-        except ValueError:
-            pass
-        else:
-            if (
-                parts.scheme in ("https", "http")
-                and parts.hostname
-                and not parts.username
-            ):
-                return f'<a href="{escape(url, quote=True)}">{escape(text)}</a>'
+    if url and is_address(url):
+        return f'<a href="{escape(url)}">{escape(text)}</a>'
     return escape(text)
 
 
@@ -556,16 +554,18 @@ class Downloads(QWidget):  # type: ignore[misc]
         if is_open and not self._is_asked and not self.results.isHidden():
             self._is_asked = True
             self._show_analyses()
-            self._ask_analyses(None, [])
+            self._ask_analyses(Pages(), None, [])
 
-    def _ask_analyses(self, cursor: str | None, found: list[AnalysisFile]) -> None:
+    def _ask_analyses(
+        self, pages: Pages, cursor: str | None, found: list[AnalysisFile]
+    ) -> None:
         assert self._station is not None
         url = answers.query(
             self._base, "analyses list", station=self._station.code, cursor=cursor
         )
-        self._asking.get(url, lambda answer: self._listed(answer, found))
+        self._asking.get(url, lambda answer: self._listed(pages, answer, found))
 
-    def _listed(self, answer: Answer, found: list[AnalysisFile]) -> None:
+    def _listed(self, pages: Pages, answer: Answer, found: list[AnalysisFile]) -> None:
         if answer.status == 404:  # the server has no analyses of this provider
             self._analyses = []
             self._show_analyses()
@@ -582,8 +582,8 @@ class Downloads(QWidget):  # type: ignore[misc]
             self.results_status.setText(error)
             return
         found += page
-        if cursor is not None:
-            self._ask_analyses(cursor, found)
+        if following := pages.next(cursor):
+            self._ask_analyses(pages, following, found)
             return
         self._analyses = found
         self._show_analyses()

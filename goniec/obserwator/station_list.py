@@ -38,7 +38,15 @@ from goniec.obserwator.words import country_text, kind_text, kinds_text
 from goniec.shell import look
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
-from goniec.shell.widgets import Elided, ElidedCheckBox, button, emptied, frame, label
+from goniec.shell.widgets import (
+    Elided,
+    ElidedCheckBox,
+    button,
+    emptied,
+    frame,
+    label,
+    tip,
+)
 
 _ACTIVE = "goniec/active_only"
 _FILTERS = "goniec/filters_open"
@@ -339,7 +347,7 @@ class StationList(QWidget):  # type: ignore[misc]
                 chip.setCheckable(True)
                 chip.setChecked(key in self._groups)
                 chip.setIcon(_icon(kind, chip))
-                chip.setToolTip(f"{country_text(country)}: {kinds_text(kind)}")
+                chip.setToolTip(tip(f"{country_text(country)}: {kinds_text(kind)}"))
                 row.addWidget(chip)
                 self.chips[key] = chip
             self._chips.addWidget(line)

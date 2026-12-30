@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 import pytest
@@ -11,10 +11,13 @@ import pytest
 from goniec.kept import Kept
 from goniec.obserwator.answers import (
     Hours,
+    Pages,
     Remark,
     Selection,
     SeriesFile,
     Station,
+    analysis_file,
+    file_name,
     is_since,
     level_metres,
     matching,
@@ -24,6 +27,7 @@ from goniec.obserwator.answers import (
     read_collections,
     read_current,
     read_datasets,
+    read_handoff,
     read_hec,
     read_hours,
     read_landing,
@@ -41,6 +45,7 @@ from goniec.server import AnswerError
 
 RECORDED = Path(__file__).parents[1] / "fixtures" / "obserwator"
 RABA = "149190310"
+ITEMS = "https://latarnik.example.org/ogcapi/collections/stations-imgw/items"
 
 
 def body(name: str) -> bytes:
@@ -54,8 +59,8 @@ def changed(name: str, change: Any) -> bytes:
 
 
 def stations() -> tuple[Station, ...]:
-    imgw = read_stations(body("items-stations-imgw.json")).stations
-    return imgw + read_stations(body("items-stations-chmu.json")).stations
+    imgw = read_stations(body("items-stations-imgw.json"), ITEMS).stations
+    return imgw + read_stations(body("items-stations-chmu.json"), ITEMS).stations
 
 
 def test_only_obserwators_collections_of_the_point_are_taken() -> None:
@@ -75,7 +80,7 @@ def test_only_obserwators_collections_of_the_point_are_taken() -> None:
 
 
 def test_a_station_is_its_catalogs_entry() -> None:
-    page = read_stations(body("items-stations-imgw.json"))
+    page = read_stations(body("items-stations-imgw.json"), ITEMS)
     raba = next(each for each in page.stations if each.code == RABA)
 
     assert (raba.name, raba.river, raba.kind) == ("Raba Górna", "Raba", "hydro")
@@ -89,13 +94,87 @@ def test_a_station_is_its_catalogs_entry() -> None:
 
 
 def test_a_page_names_the_next_one() -> None:
-    page = read_stations(body("items-stations-imgw-first-page.json"))
+    page = read_stations(body("items-stations-imgw-first-page.json"), ITEMS)
 
     assert len(page.stations) == 2
-    assert page.next == (
-        "https://latarnik.example.org/ogcapi/collections/stations-imgw/items"
-        "?limit=2&offset=2"
-    )
+    assert page.next == f"{ITEMS}?limit=2&offset=2"
+
+
+def next_is(address: str) -> bytes:
+    return json.dumps(
+        {"features": [], "links": [{"rel": "next", "href": address}]}
+    ).encode()
+
+
+def test_the_next_page_is_at_the_same_server() -> None:
+    assert read_stations(next_is("?offset=2"), ITEMS).next == f"{ITEMS}?offset=2"
+    for address in (
+        "https://elsewhere.example.org/items",
+        "https://latarnik.example.org:8443/items",
+        "http://latarnik.example.org/items",
+        "https://a:b@latarnik.example.org/items",
+        "file:///etc/passwd",
+    ):
+        with pytest.raises(AnswerError):
+            read_stations(next_is(address), ITEMS)
+
+
+def test_a_list_that_goes_on_for_ever_ends() -> None:
+    pages = Pages(ITEMS)
+    assert pages.next(None) is None
+    assert pages.next("a") == "a"
+    assert pages.next("a") is None
+    assert pages.next(ITEMS) is None
+
+    read = 0
+    while pages.next(str(read)):
+        read += 1
+    assert read == Pages.MOST - 2
+
+
+@pytest.mark.parametrize(
+    "part",
+    [
+        "/tmp/pwn",
+        "../../escaped",
+        "..\\..\\escaped",
+        "C:evil",
+        "con",
+        "nul.txt",
+        "a\nb\0c",
+        "a<b>|?*\"'",
+        "\u202egnp",
+        "x" * 500,
+    ],
+)
+def test_a_name_from_a_server_is_a_bare_one_on_every_system(part: str) -> None:
+    handoff = {
+        "schema": "nogat-handoff/1",
+        "producer": {"tool": part},
+        "subject": part,
+    }
+    result = {"schema": "obserwator-result/1", "result": handoff}
+    names = [
+        file_name(part, "csv"),
+        series_file(SeriesFile(part, "1", "day", {}), part, "csv", True).name,
+        analysis_file(part, part, "json").name,
+        read_handoff(json.dumps(result).encode())[0],
+    ]
+
+    for name in names:
+        assert PureWindowsPath(name).name == Path(name).name == name
+        assert not set(name) & set('<>:"/\\|?*\n\0\u202e')
+        assert name[0] not in ".-" and len(name) < 200
+        assert name.partition(".")[0].lower() not in ("con", "nul")
+
+
+def test_no_command_is_shown_for_a_code_no_station_has() -> None:
+    entry = SeriesFile("pl.imgw.hydro_daily", "1", "day", {})
+
+    assert series_file(entry, RABA, "csv", True).has_command_line
+    for code in ("1&calc.exe", "1 2", "$(id)", "-x", ""):
+        assert not series_file(entry, code, "csv", True).has_command_line
+        assert not analysis_file(code, None, "csv").has_command_line
 
 
 @pytest.mark.parametrize(
@@ -313,7 +392,7 @@ def test_hecs_table_is_the_servers_with_what_the_editor_asks_for() -> None:
     [
         read_collections,
         lambda given: read_landing(given, "https://example.org/ogcapi/"),
-        read_stations,
+        lambda given: read_stations(given, ITEMS),
         read_current,
         read_datasets,
         read_variables,

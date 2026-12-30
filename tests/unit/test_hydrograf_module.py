@@ -76,6 +76,17 @@ def test_each_collection_goniec_knows_has_its_place() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    "name", ["x/../../../admin/secret?", "x%2f..", "x#", "x y", "", "-", "x\n"]
+)
+def test_an_id_that_leads_elsewhere_is_no_layer(name: str) -> None:
+    def rename(document: Any) -> None:
+        for each in document["collections"]:
+            each["id"] = f"hydrograf-{name}"
+
+    assert read_collections(changed(LISTED, rename)) == []
+
+
 def test_a_collection_without_tiles_is_no_layer() -> None:
     def features_only(document: Any) -> None:
         ids = [each["id"] for each in document["collections"]]

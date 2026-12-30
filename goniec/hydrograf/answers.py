@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -9,6 +10,8 @@ from typing import Any
 from goniec.server import Lines, reading
 
 _PREFIX = "hydrograf-"
+_ID = re.compile(r"hydrograf-[a-z0-9]+(?:-[a-z0-9]+)*")
+"""An id of a collection: it becomes a part of the address of its tiles."""
 _TILE_SETS = "http://www.opengis.net/def/rel/ogc/1.0/tilesets-"
 _KINDS = ("vector", "map")
 _STREAMS = "streams-"
@@ -87,7 +90,7 @@ def read_collections(body: bytes) -> list[Collection]:
         found = []
         for each in document["collections"]:
             kinds = {link["rel"].rpartition(_TILE_SETS)[2] for link in each["links"]}
-            if not each["id"].startswith(_PREFIX) or kinds.isdisjoint(_KINDS):
+            if not _ID.fullmatch(each["id"]) or kinds.isdisjoint(_KINDS):
                 continue
             title = each.get("title") or each["id"]
             description = each.get("description") or ""

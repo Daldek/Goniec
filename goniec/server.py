@@ -12,6 +12,7 @@ import contextlib
 import json
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from ipaddress import ip_address
 from typing import Any, TypeVar
 from urllib.parse import urljoin, urlsplit
 
@@ -179,6 +180,35 @@ def document_address(text: str) -> str:
     return f"{parts.scheme}://{parts.netloc}{path}"
 
 
+def is_address(text: str) -> bool:
+    """Tell whether Goniec asks or opens an address: http(s), without a login in it."""
+    try:
+        parts = urlsplit(text)
+        port = parts.port
+    except ValueError:
+        return False
+    return (
+        parts.scheme in _PORTS
+        and bool(parts.hostname)
+        and port != 0
+        and "@" not in parts.netloc
+    )
+
+
+def is_private(address: str) -> bool:
+    """Tell whether nobody on the way reads what goes to an http(s) address.
+
+    It is encrypted, or does not leave this computer.
+    """
+    parts = urlsplit(address)
+    if parts.scheme == "https" or parts.hostname == "localhost":
+        return True
+    try:
+        return ip_address(parts.hostname or "").is_loopback
+    except ValueError:  # a name
+        return False
+
+
 def origin(address: str) -> tuple[str, str, int]:
     """Return the scheme, the host and the port of an http(s) address."""
     parts = urlsplit(address)
@@ -232,14 +262,14 @@ def _service(entry: Mapping[str, Any], address: str) -> Service:
         tool=_text(entry["tool"]),
         version=_text(entry["version"]),
         api={
-            str(int(major)): _reference(address, base).rstrip("/")
+            str(int(major)): reference(address, base).rstrip("/")
             for major, base in entry["api"].items()
         },
         capabilities=frozenset(_texts(entry["capabilities"])),
-        ogcapi=_reference(address, ogcapi).rstrip("/") + "/" if ogcapi else None,
-        gui=_reference(address, gui).rstrip("/") + "/" if gui else None,
+        ogcapi=reference(address, ogcapi).rstrip("/") + "/" if ogcapi else None,
+        gui=reference(address, gui).rstrip("/") + "/" if gui else None,
         title=_text(title) if title else None,
-        terms=Terms(_reference(address, terms["url"]), _text(terms["version"]))
+        terms=Terms(reference(address, terms["url"]), _text(terms["version"]))
         if terms
         else None,
         lines=lines_of(entry),
@@ -278,10 +308,18 @@ def _texts(value: Any) -> tuple[str, ...]:
     return tuple(_text(each) for each in value)
 
 
-def _reference(address: str, value: Any) -> str:
-    """Return a reference as an absolute http(s) address: no other scheme is opened."""
+def reference(address: str, value: Any) -> str:
+    """Return what a document at an address refers to, as an absolute address.
+
+    Raises
+    ------
+    ValueError
+        When it is no address for Goniec (`is_address`), or one of http in a document
+        that came by https.
+    """
     found = urljoin(address, _text(value))
-    parts = urlsplit(found)
-    if parts.scheme not in _PORTS or not parts.hostname:
-        raise ValueError(f"{value!r} is no http(s) address")
+    if not is_address(found):
+        raise ValueError("a reference to no http(s) address")
+    if (urlsplit(address).scheme, urlsplit(found).scheme) == ("https", "http"):
+        raise ValueError("a reference from https to http")
     return found

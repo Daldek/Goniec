@@ -1448,6 +1448,10 @@
             <translation>Serwer przysłał pusty plik.</translation>
         </message>
         <message>
+            <source>The server's list of stations has no end: Goniec reads no further.</source>
+            <translation>Lista stacji na serwerze nie ma końca: Goniec dalej jej nie czyta.</translation>
+        </message>
+        <message>
             <source>The station's measurements</source>
             <translation>Pomiary stacji</translation>
         </message>

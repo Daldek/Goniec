@@ -104,7 +104,7 @@ class Module(QWidget):  # type: ignore[misc]
         self.status.setText(text)
         self.status.setVisible(bool(text))
 
-    def ask_kept(self, url: str, then: Callable[[bytes], None]) -> None:
+    def ask_kept(self, url: str, then: Callable[[Answer], None]) -> None:
         """Ask for an address whose last answer serves while the server cannot."""
 
         def answered(answer: Answer) -> None:
@@ -114,7 +114,7 @@ class Module(QWidget):  # type: ignore[misc]
             if answer.kept_since is not None:
                 self.say(not_answering(answer.kept_since))
             try:
-                then(answer.body)
+                then(answer)
             except AnswerError:
                 self.say(not_understood())
 

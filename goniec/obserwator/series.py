@@ -41,7 +41,7 @@ from goniec.shell.modules import Context
 from goniec.shell.network import Answer, Latest, not_understood, why
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
-from goniec.shell.widgets import ElidedCheckBox, button, emptied, label
+from goniec.shell.widgets import ElidedCheckBox, button, emptied, label, tip
 
 PAGE = 1000
 _DAY = "yyyy-MM-dd"
@@ -354,7 +354,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
             else variable_text(name, self._definitions)
         )
         definition = self._definitions.get(name)
-        box.setToolTip(definition.text if definition else name)
+        box.setToolTip(tip(definition.text if definition else name))
 
     def _title(self, key: str) -> str:
         if key == _HOURS:
@@ -671,9 +671,8 @@ class SeriesSection(QWidget):  # type: ignore[misc]
     def _save_csv(self) -> None:
         if url := self._csv_url("series export"):
             assert self._station is not None
-            self._csv_transfer.save(
-                url, f"obserwator_series_{self._key}_{self._station.code}.csv"
-            )
+            name = f"obserwator_series_{self._key}_{self._station.code}"
+            self._csv_transfer.save(url, answers.file_name(name, "csv"))
 
     def _describe_csv(self) -> None:
         self._describe(self._csv_url(_COLUMNS), self.csv_text)
@@ -766,6 +765,5 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         if url := self._hec_url("dss"):
             assert self._station is not None
             program = self.program.currentData()
-            self._hec_transfer.save(
-                url, f"obserwator_hec_{self._key}_{self._station.code}_{program}.zip"
-            )
+            name = f"obserwator_hec_{self._key}_{self._station.code}_{program}"
+            self._hec_transfer.save(url, answers.file_name(name, "zip"))

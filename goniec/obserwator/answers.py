@@ -18,9 +18,9 @@ from decimal import Decimal
 from functools import cached_property
 from math import cos, hypot, radians
 from typing import Any
-from urllib.parse import urlencode, urljoin
+from urllib.parse import urlencode
 
-from goniec.server import Lines, lines_of, reading
+from goniec.server import Lines, lines_of, origin, reading, reference
 
 RESULT = "obserwator-result/1"
 STATION_PAGE = 10_000
@@ -47,10 +47,38 @@ def read_landing(body: bytes, address: str) -> list[str]:
     def read(document: Any) -> list[str]:
         links = document["links"]
         return [
-            urljoin(address, link["href"]) for link in links if link["rel"] in _FOLLOWED
+            reference(address, link["href"])
+            for link in links
+            if link["rel"] in _FOLLOWED
         ]
 
     return reading(read, body)
+
+
+class Pages:
+    """The pages of one list that were asked for: no server has it go on for ever.
+
+    Parameters
+    ----------
+    first : str
+        The address of the first page, where the others are given by theirs.
+    """
+
+    MOST = 100
+    """The most pages of a list; a page has a thousand entries or more."""
+
+    def __init__(self, first: str = "") -> None:
+        self._asked = {first}
+
+    def next(self, page: str | None) -> str | None:
+        """Return the address or the cursor of a page to ask for now.
+
+        None after the last page, for one asked for before and for one too many.
+        """
+        if page is None or page in self._asked or len(self._asked) >= self.MOST:
+            return None
+        self._asked.add(page)
+        return page
 
 
 @dataclass(frozen=True)
@@ -166,15 +194,18 @@ class Station:
 
 @dataclass(frozen=True)
 class StationPage:
-    """A page of a collection of stations, and the address of the next one."""
+    """A page of a collection of stations, and the address of the next one.
+
+    That is at the same server: QGIS takes a layer's authentication along to it.
+    """
 
     stations: tuple[Station, ...]
     next: str | None
     lines: Lines
 
 
-def read_stations(body: bytes) -> StationPage:
-    """Read a page of a collection of stations."""
+def read_stations(body: bytes, address: str) -> StationPage:
+    """Read a page of a collection of stations, answered at an address."""
 
     def read(document: Any) -> StationPage:
         stations = []
@@ -186,10 +217,14 @@ def read_stations(body: bytes) -> StationPage:
                 Station(str(feature["id"]), properties["provider"], point, properties)
             )
         links = document.get("links", [])
-        following = [link["href"] for link in links if link["rel"] == "next"]
-        return StationPage(
-            tuple(stations), next(iter(following), None), lines_of(document)
+        following = next(
+            (link["href"] for link in links if link["rel"] == "next"), None
         )
+        if following is not None:
+            following = reference(address, following)
+            if origin(following) != origin(address):
+                raise ValueError("the next page is at another server")
+        return StationPage(tuple(stations), following, lines_of(document))
 
     return reading(read, body)
 
@@ -806,6 +841,29 @@ def read_analyses(body: bytes) -> tuple[list[AnalysisFile], str | None]:
     return reading(read, body)
 
 
+_NOT_IN_NAMES = re.compile(r"(?:[^A-Za-z0-9._-]|\.\.)+")
+_RESERVED = re.compile(r"(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)", re.IGNORECASE)
+"""What Windows takes for a device, whatever stands after a point."""
+_LONGEST = 150
+"""The most characters of a name, so that its path fits every system."""
+
+
+def file_name(name: str, form: str) -> str:
+    """Return a name of a file that is a bare name on Linux, Windows and macOS.
+
+    Parameters
+    ----------
+    name : str
+        The name without its extension; a server may have written parts of it.
+    form : str
+        The extension.
+    """
+    name = _NOT_IN_NAMES.sub("_", name).strip("._-")[:_LONGEST]
+    if _RESERVED.match(name):
+        name = f"_{name}"
+    return f"{name}.{form}"
+
+
 def read_handoff(body: bytes) -> tuple[str, str]:
     """Read ``series handoff``: the name of the file and the document Hydrolog opens."""
 
@@ -815,7 +873,8 @@ def read_handoff(body: bytes) -> tuple[str, str]:
             raise ValueError(result["schema"])
         subject = re.sub(r"[^a-z0-9]+", "-", folded(result["subject"])).strip("-")
         name = "_".join(filter(None, (result["producer"]["tool"], "handoff", subject)))
-        return f"{name}.json", json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+        text = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+        return file_name(name, "json"), text
 
     return reading(read, body)
 
@@ -853,6 +912,11 @@ class File:
         return " ".join((*words, f"--output {shlex.quote(self.name)}"))
 
 
+_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+"""A station's code or a dataset's key as Obserwator has them. The command of another
+one is not shown: no shell of a person is to read it."""
+
+
 def series_file(entry: SeriesFile, code: str, form: str, has_year_type: bool) -> File:
     """Return the file of a whole series of a station.
 
@@ -864,7 +928,10 @@ def series_file(entry: SeriesFile, code: str, form: str, has_year_type: bool) ->
         options["year_type"] = "both"
     options["format"] = form
     return File(
-        "series export", options, f"obserwator_series_{entry.key}_{code}.{form}"
+        "series export",
+        options,
+        file_name(f"obserwator_series_{entry.key}_{code}", form),
+        has_command_line=bool(_KEY.fullmatch(entry.key) and _KEY.fullmatch(code)),
     )
 
 
@@ -879,7 +946,8 @@ def analysis_file(code: str, analysis: str | None, form: str) -> File:
         if analysis is not None:
             options["analyses"] = analysis
         options["format"] = form
-    return File(command, options, f"{name}.{form}", has_command_line=analysis is None)
+    has_command_line = analysis is None and _KEY.fullmatch(code) is not None
+    return File(command, options, file_name(name, form), has_command_line)
 
 
 def tab_separated(header: Sequence[str], rows: Iterable[Sequence[str]]) -> str:

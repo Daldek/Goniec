@@ -9,12 +9,14 @@ from __future__ import annotations
 
 from base64 import b64encode
 from collections.abc import Iterable, Mapping, Sequence
+from html import escape
 from zlib import crc32
 
 from qgis.core import (
     Qgis,
     QgsCategorizedSymbolRenderer,
     QgsDataSourceUri,
+    QgsExpression,
     QgsFeatureRequest,
     QgsMarkerSymbol,
     QgsPalLayerSettings,
@@ -62,6 +64,8 @@ _PIXEL = 25.4 / 96
 _FRESH_HOURS = 2
 """The age up to which a reading's symbol is full."""
 _CURRENT_HOURS = int(CURRENT.total_seconds() // 3600)
+_column = QgsExpression.quotedColumnRef
+_literal = QgsExpression.quotedString
 
 
 def layer_uri(offer: Offer, ogcapi: str, authcfg: str = "") -> str:
@@ -77,7 +81,7 @@ def layer_uri(offer: Offer, ogcapi: str, authcfg: str = "") -> str:
     uri.setParam("pageSize", str(STATION_PAGE))
     if not offer.is_only:
         # QGIS sends it to a server whose definition names `kind`, else filters itself
-        uri.setParam("filter", f"\"kind\" = '{offer.kind}'")
+        uri.setParam("filter", f'"kind" = {_literal(offer.kind)}')
     if authcfg:
         uri.setAuthConfigId(authcfg)
     text: str = uri.uri(False)
@@ -273,14 +277,18 @@ def _state_classes() -> _Classes:
 def _variables(fields: Sequence[str]) -> list[str]:
     """Return the variables of a layer of latest readings, which have a time each.
 
-    The precipitation comes first: it gives a meteorological station its colour.
+    The precipitation comes first: it gives a meteorological station its colour. A name
+    that is no plain word is none: „%]” ends an expression of a map tip also in quotes,
+    and one that fails stands there as it is written.
     """
-    found = [name for name in fields if f"{name}_time" in fields]
+    found = [
+        name for name in fields if f"{name}_time" in fields and name.isidentifier()
+    ]
     return sorted(found, key=lambda name: name != "P")
 
 
 def _hours_old(variable: str) -> str:
-    return f'(epoch(now()) - epoch("{variable}_time")) / 3600000'
+    return f"(epoch(now()) - epoch({_column(f'{variable}_time')})) / 3600000"
 
 
 def _rain_class(fields: Sequence[str]) -> str:
@@ -312,7 +320,7 @@ def _age_classes(kind: str) -> _Classes:
 def _age_class(fields: Sequence[str]) -> str:
     """Return the class of the newest reading's age."""
     ages = [
-        f'if("{name}" IS NULL, 1e9, coalesce({_hours_old(name)}, 1e9))'
+        f"if({_column(name)} IS NULL, 1e9, coalesce({_hours_old(name)}, 1e9))"
         for name in _variables(fields)
     ]
     age = f"array_min(array({', '.join(ages)}))"
@@ -359,17 +367,17 @@ def _labels(variables: Sequence[str], has_names: bool) -> QgsVectorLayerSimpleLa
 
 def _reading(variable: str) -> str:
     """Return the expression of a value with its hour, or its day when it is old."""
-    time = f'"{variable}_time"'
+    time = _column(f"{variable}_time")
     form = f"if({_hours_old(variable)} > {_CURRENT_HOURS}, 'dd.MM.yyyy', 'HH:mm')"
     return f"{_value(variable)} || ' · ' || format_date({time}, {form})"
 
 
 def _value(variable: str) -> str:
     """Return the expression of a value with its unit as a person writes it."""
-    unit = f'"{variable}_unit"'
+    unit = _column(f"{variable}_unit")
     for served, text in UNITS.items():
         unit = f"replace({unit}, '{served}', '{text}')"
-    return f"to_string(\"{variable}\") || coalesce(' ' || {unit}, '')"
+    return f"to_string({_column(variable)}) || coalesce(' ' || {unit}, '')"
 
 
 def _age(variable: str) -> str:
@@ -390,15 +398,15 @@ def _age(variable: str) -> str:
     return f"{found}ELSE replace({old}, '@', floor({hours} / 24)) END"
 
 
-def _escaped(field: str) -> str:
+def _escaped(expression: str) -> str:
     """Return the expression of a server's text that a map tip shows as text."""
-    return f"replace(replace(\"{field}\", '&', '&amp;'), '<', '&lt;')"
+    return f"replace(replace({expression}, '&', '&amp;'), '<', '&lt;')"
 
 
 def _quoted(text: str) -> str:
     """Return a text as an expression's literal, for a map tip."""
-    text = text.replace("&", "&amp;").replace("<", "&lt;").replace("'", "''")
-    return f"'{text}'"
+    # „%]” ends an expression of a map tip also in quotes
+    return str(_literal(escape(text).replace("]", "&#93;")))
 
 
 def _tip(
@@ -409,34 +417,34 @@ def _tip(
     def line(*parts: str) -> str:
         return f"[% coalesce({' || '.join(parts)}, '') %]"
 
-    name, code = _escaped("name"), _escaped("station_code")
+    name, code = _escaped('"name"'), _escaped('"station_code"')
     kind = _quoted(words.kind_text(offer.kind))
     lines = [f"<b>[% coalesce({name}, {code}) %]</b>"]
     if "river" in fields:
-        lines.append(line("'<br>'", _escaped("river")))
+        lines.append(line("'<br>'", _escaped('"river"')))
     dot = "' · '"
-    lines.append(line("'<br>'", code, dot, _escaped("provider"), dot, kind))
+    lines.append(line("'<br>'", code, dot, _escaped('"provider"'), dot, kind))
     if "first_year" in fields:
         series = _quoted(tr("series {years}", years=""))
         lines.append(
             line(
                 f"if({_HAS_YEARS}, '<br>', NULL)",
                 series,
-                '"first_year"',
+                _escaped('"first_year"'),
                 "'–'",
-                '"last_year"',
+                _escaped('"last_year"'),
             ),
         )
     for name in _variables(fields):
         text = _quoted(words.field_text(name, definitions))
         # QGIS gives a time in the computer's zone, so the age stands beside it
-        when = f"format_date(\"{name}_time\", 'dd.MM.yyyy, HH:mm')"
+        when = f"format_date({_column(f'{name}_time')}, 'dd.MM.yyyy, HH:mm')"
         lines.append(
             line(
                 "'<br>'",
                 text,
                 "': <b>'",
-                _value(name),
+                _escaped(_value(name)),
                 "'</b>, '",
                 when,
                 "', '",

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from functools import partial
+from html import escape
 
 from qgis.PyQt.QtCore import QPoint, QRect, QSize, Qt
 from qgis.PyQt.QtGui import QPaintEvent
@@ -34,6 +35,13 @@ def label(text: str = "", role: str = "") -> QLabel:
     made.setWordWrap(role != "chip")
     made.setProperty("role", role)
     return made
+
+
+def tip(text: str) -> str:
+    """Return a text of a server for a tooltip, where Qt takes a text for HTML."""
+    if "<" not in text and "&" not in text:
+        return text
+    return f'<p style="white-space: pre-wrap">{escape(text)}</p>'
 
 
 class LinkedText(QLabel):  # type: ignore[misc]
@@ -70,7 +78,7 @@ class Elided(QLabel):  # type: ignore[misc]
         super().__init__(text)
         self.setTextFormat(Qt.TextFormat.PlainText)
         self.setProperty("role", role)
-        self.setToolTip(text)
+        self.setToolTip(tip(text))
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802
         """Return a height alone: any width does."""

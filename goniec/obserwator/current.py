@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta, timezone
+from functools import partial
 
 from qgis.PyQt.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from goniec.obserwator import answers, symbols, words
-from goniec.obserwator.answers import Current, Reading, Station
+from goniec.obserwator.answers import Current, Pages, Reading, Station
 from goniec.obserwator.series import unverified_text
 from goniec.server import AnswerError, Lines
 from goniec.shell import look
@@ -186,15 +187,15 @@ class CurrentValues(QWidget):  # type: ignore[misc]
             self._show_state()
             return
         self._states = {}
-        self._ask_states_from(None)
+        self._ask_states_from(Pages(), None)
 
-    def _ask_states_from(self, cursor: str | None) -> None:
+    def _ask_states_from(self, pages: Pages, cursor: str | None) -> None:
         url = answers.query(
             self._base, "current hydro-states", limit=1000, cursor=cursor
         )
-        self._asking_states.get(url, self._states_answered)
+        self._asking_states.get(url, partial(self._states_answered, pages))
 
-    def _states_answered(self, answer: Answer) -> None:
+    def _states_answered(self, pages: Pages, answer: Answer) -> None:
         """Take the states; the values stand without them."""
         if answer.error:
             return
@@ -203,8 +204,8 @@ class CurrentValues(QWidget):  # type: ignore[misc]
         except AnswerError:
             return
         self._states |= states
-        if cursor is not None:
-            self._ask_states_from(cursor)
+        if following := pages.next(cursor):
+            self._ask_states_from(pages, following)
             return
         self._states_at = datetime.now(timezone.utc)
         self._show_state()

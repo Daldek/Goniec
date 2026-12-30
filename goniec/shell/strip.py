@@ -16,7 +16,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from goniec.server import Lines, Terms
+from goniec.server import Lines, Terms, is_address
 from goniec.shell.scroll import scrolled
 from goniec.shell.texts import tr
 from goniec.shell.widgets import LinkedText, button
@@ -31,6 +31,8 @@ def linked(line: str) -> str:
     """Return a server's line as HTML: its addresses as links, the rest as it is."""
     html, end = "", 0
     for found in _ADDRESS.finditer(line):
+        if not is_address(found[0]):
+            continue
         address = escape(found[0])
         html += escape(line[end : found.start()])
         html += f'<a href="{address}">{address}</a>'
@@ -45,7 +47,9 @@ def _short(line: str | Shared) -> str:
 
     def link(text: str, address: str | None) -> str:
         shown = escape(text)
-        return f'<a href="{escape(address)}">{shown}</a>' if address else shown
+        if address is None or not is_address(address):
+            return shown
+        return f'<a href="{escape(address)}">{shown}</a>'
 
     licence = link(line.licence, line.address)
     names = ", ".join(link(name, address) for name, address in line.sources)

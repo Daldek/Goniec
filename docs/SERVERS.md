@@ -58,14 +58,20 @@ The files of a station come from Obserwator's commands `series export`, `analyse
 the hand-off, the document in the answer. „What the fields are” needs `series columns`.
 
 An entry that cannot be read is left out, the others stay. References may be relative to the
-document; other schemes than `http` and `https` are not followed.
+document. An entry is left out too when one of them has another scheme than `http` and
+`https`, a user name or a password in it, or leads from a document at `https` to `http`: a
+service behind a proxy that ends TLS must know its public address.
+
+The pages of a collection of stations follow its `next` links, at the server that answered
+and at most 100 of them. A file comes from the address asked: Goniec follows a redirect to
+the same origin only, and takes neither an empty answer nor `text/html` for a file.
 
 Of the collections of the OGC API:
 
 | Tool | Collections | As |
 |---|---|---|
 | Obserwator | `stations-<provider>`, `latest-<provider>-<kind>` | features (OAPIF) |
-| Hydrograf | `hydrograf-…` with a tile set of `WebMercatorQuad` | vector tiles, or images for a map |
+| Hydrograf | `hydrograf-…`, in lower-case letters, digits and hyphens, with a tile set of `WebMercatorQuad` | vector tiles, or images for a map |
 
 ## Versions
 

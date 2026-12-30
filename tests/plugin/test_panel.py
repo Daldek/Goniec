@@ -20,7 +20,7 @@ from qgis.core import (
     QgsSettings,
 )
 from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator
-from qgis.PyQt.QtGui import QColor, QDesktopServices, QPalette
+from qgis.PyQt.QtGui import QColor, QDesktopServices, QPalette, QTextDocument
 from qgis.PyQt.QtNetwork import QNetworkReply
 from qgis.PyQt.QtWidgets import QApplication, QDialog, QLabel
 from replay import Replay
@@ -37,7 +37,7 @@ from goniec.shell.options import PAGE, ConnectionDialog, OptionsPage
 from goniec.shell.strip import linked
 from goniec.shell.terms_page import TermsPage
 from goniec.shell.texts import CONTEXT
-from goniec.shell.widgets import LinkedText
+from goniec.shell.widgets import LinkedText, tip
 
 FRONT = "latarnik.example.org"
 SITE = "obserwator.example.org"
@@ -717,6 +717,16 @@ def test_the_form_takes_only_an_address_that_can_be_used(
     assert form.connection == Connection("Mine", "http://127.0.0.1:8001/api/v1/server")
 
 
+@pytest.mark.parametrize("text", ["<b>a</b> & b\n  c", "a & b", "&lt;b&gt;", "a\nb"])
+def test_a_servers_text_is_itself_in_a_tooltip(text: str) -> None:
+    label = QLabel(tip(text))  # it tells HTML from a text as a tooltip does
+    document = QTextDocument()
+    document.setHtml(label.text())
+
+    assert label.text() == text or document.toPlainText() == text
+    assert "<b>" not in label.text()
+
+
 def test_a_line_of_a_server_is_text_and_only_its_addresses_are_links() -> None:
     line = 'Terms <img src="x">: https://example.org/a?b=1&c=2.'
 
@@ -725,6 +735,8 @@ def test_a_line_of_a_server_is_text_and_only_its_addresses_are_links() -> None:
         '<a href="https://example.org/a?b=1&amp;c=2">'
         "https://example.org/a?b=1&amp;c=2</a>."
     )
+    # what stands before the @ is not where it leads
+    assert "href" not in linked("https://example.org@elsewhere.example.org/")
 
 
 @pytest.mark.parametrize(

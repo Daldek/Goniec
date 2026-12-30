@@ -17,10 +17,12 @@ from qgis.core import (
     QgsAuthMethodConfig,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransformContext,
+    QgsDataSourceUri,
     QgsExpression,
     QgsExpressionContext,
     QgsExpressionContextUtils,
     QgsFeature,
+    QgsField,
     QgsLayerTree,
     QgsNetworkAccessManager,
     QgsPointXY,
@@ -30,16 +32,17 @@ from qgis.core import (
     QgsVectorLayer,
 )
 from qgis.gui import QgsMapToolPan
-from qgis.PyQt.QtCore import QCoreApplication, QDateTime, Qt
+from qgis.PyQt.QtCore import QCoreApplication, QDateTime, QMetaType, Qt
 from qgis.PyQt.QtWidgets import QApplication, QFileDialog, QLabel, QScrollArea
 from replay import Asked, Replay
 
 from goniec.obserwator import panel
-from goniec.obserwator.answers import Definition, Station
+from goniec.obserwator.answers import Collection, Definition, Station
 from goniec.obserwator.attributes import set_fields
+from goniec.obserwator.catalog import Offer
 from goniec.obserwator.current import CurrentValues
 from goniec.obserwator.fields import FieldsDialog
-from goniec.obserwator.layers import _rain_class
+from goniec.obserwator.layers import _rain_class, _tip, layer_uri
 from goniec.obserwator.panel import ObserwatorModule
 from goniec.obserwator.series import SeriesSection
 from goniec.obserwator.symbols import KINDS
@@ -286,6 +289,29 @@ def test_every_page_of_a_collection_is_read(dock: GoniecDock, replay: Replay) ->
 
     codes = [each.code for each in module._all()]
     assert len(codes) == len(set(codes)) == 13
+
+
+@pytest.mark.parametrize(
+    ("host", "told"), [(FRONT, "has no end"), (SITE, "could not be read")]
+)
+def test_a_list_of_stations_ends_where_its_next_page_is_none(
+    dock: GoniecDock, replay: Replay, host: str, told: str
+) -> None:
+    path = "/ogcapi/collections/stations-imgw/items?limit=10000"
+    page = json.loads((RECORDED / "items-stations-imgw.json").read_bytes())
+    page["links"].append({"rel": "next", "href": f"https://{host}{path}"})
+    replay.put(FRONT, path, json.dumps(page))
+    dock.connect_server()
+    until(lambda: dock.modules)
+    module = dock.modules[0]
+    assert isinstance(module, ObserwatorModule)
+    until(lambda: told in module.status.text())
+    settle()
+
+    asked_for = [each.host for each in replay.asked() if each.path == path]
+    assert asked_for == [FRONT]
+    codes = [each.code for each in module._all()]
+    assert len(codes) == len(set(codes))
 
 
 def test_a_search_narrows_the_list(module: ObserwatorModule) -> None:
@@ -1265,6 +1291,43 @@ def test_a_station_has_the_symbol_the_names_and_the_tip_of_the_page(
     aliases = [layer.attributeAlias(n) for n in range(len(layer.fields()))]
     assert "River or lake" in aliases
     assert not [alias for alias in aliases if alias in layer.fields().names()]
+
+
+def test_a_servers_text_is_no_html_and_no_expression_in_a_layer(qgis_app: Any) -> None:
+    evil = "<img src=x>"
+    values = {
+        "name": evil,
+        "station_code": evil,
+        "provider": evil,
+        "kind": "meteo",
+        "first_year": "1950",
+        "last_year": evil,
+        "H": "12",
+        "H_unit": evil,
+        "H_time": "2026-12-30T10:00:00Z",
+        f"y{evil}": "13",  # without a unit its expression fails
+        f"y{evil}_time": "2026-12-30T10:00:00Z",
+        f"z %]{evil}": "14",
+        f"z %]{evil}_time": "2026-12-30T10:00:00Z",
+    }
+    layer = QgsVectorLayer("Point", "", "memory")
+    text = QMetaType.Type.QString
+    layer.dataProvider().addAttributes([QgsField(name, text) for name in values])
+    layer.updateFields()
+    feature = QgsFeature(layer.fields())
+    feature.setAttributes(list(values.values()))
+    collection = Collection("stations-imgw", "", "IMGW", None)
+    offer = Offer(collection, "hydro' OR '1'='1", "PL", False)
+    said = {"H": Definition("", "x\\' %][% \"name\" %][% 'y")}
+
+    tip = evaluated(layer, _tip(offer, list(values), said), feature)
+
+    assert "<img" not in tip
+    assert "[% coalesce" not in tip
+    assert "<b>12 &lt;img" in tip
+    only = QgsExpression(QgsDataSourceUri(layer_uri(offer, "")).param("filter"))
+    assert only.evaluate(context_of(layer, feature)) == 0
+    assert not only.hasEvalError()
 
 
 def columns(layer: QgsVectorLayer) -> list[str]:

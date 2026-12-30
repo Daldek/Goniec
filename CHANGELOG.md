@@ -50,3 +50,6 @@ All notable changes to Goniec. The format follows
   operator adds appears in an open panel by itself, one in a break opens when it is back, and
   one taken away leaves its layers in the project, with a sign beside them. A server that
   changes its public name keeps its layers, while the connection's address still answers.
+- What a server sends is not trusted: its texts are shown as text, also in map tips, its names
+  of files stay in the folder chosen, and a server at `https` cannot lead to `http`. A login
+  is sent by `https` or to a server on the same computer only; `http` without a login works.

@@ -128,8 +128,18 @@ def test_another_answer_is_no_server(body: bytes) -> None:
 
 
 @pytest.mark.parametrize("field", ["api", "ogcapi", "terms"])
-@pytest.mark.parametrize("address", ["file:///etc/passwd", "javascript:alert(1)"])
-def test_a_service_with_a_reference_of_another_scheme_is_left_out(
+@pytest.mark.parametrize(
+    "address",
+    [
+        "file:///etc/passwd",
+        "javascript:alert(1)",
+        "http://obserwator.example.org/a",  # the document came by https
+        "HTTP://obserwator.example.org/a",
+        "https://person:secret@obserwator.example.org/a",
+        "https://obserwator.example.org:99999/a",
+    ],
+)
+def test_a_service_with_a_reference_goniec_does_not_follow_is_left_out(
     field: str, address: str
 ) -> None:
     document = recorded("front.json")
