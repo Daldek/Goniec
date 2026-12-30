@@ -92,6 +92,10 @@ class Module(QWidget):  # type: ignore[misc]
         self.status = label("", "notice")
         self.status.hide()
 
+    def shown_station(self) -> str | None:
+        """Return the code of the station a person is on, if the module has any."""
+        return None
+
     def say(self, text: str) -> None:
         """Say something to a person; nothing when it is empty."""
         self.status.setText(text)

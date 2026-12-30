@@ -22,7 +22,7 @@ install plugins”, then either:
 
 ## First use
 
-1. Open the panel with Goniec's button, or with „Web → Goniec”. Give the address
+1. Open the panel with Goniec's button, or with „Plugins → Goniec”. Give the address
    of an Obserwator service and click „Connect”. Ask its operator for it, or
    [run one of your own](https://github.com/Daldek/Obserwator/blob/main/docs/USAGE.md#deploying-an-instance-for-an-operator).
 2. Read the server's terms of service and accept them; the stations then come.

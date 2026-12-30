@@ -1,4 +1,4 @@
-"""Requests of the panel: GET through QGIS's own network manager.
+"""Requests of the panel through QGIS's own network manager: GET, and a person's report.
 
 QGIS's proxy, its authentication and its disk cache apply: a fresh answer comes from the
 cache, another is asked for again with its ETag. The cache knows no ``Vary``, so every
@@ -7,6 +7,7 @@ request names one language.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
@@ -215,7 +216,18 @@ class Network(QObject):  # type: ignore[misc]
 
     def get(self, url: str, then: Callable[[Answer], None]) -> None:
         """Ask for an address and give the answer to `then`, unless closed before."""
-        reply = QgsNetworkAccessManager.instance().get(self._request(url))
+        self._wait_for(QgsNetworkAccessManager.instance().get(self._request(url)), then)
+
+    def post(
+        self, url: str, document: Mapping[str, object], then: Callable[[Answer], None]
+    ) -> None:
+        """Send a document that a person wants sent, and give the answer to `then`."""
+        request = self._request(url)
+        request.setRawHeader(b"Content-Type", b"application/json")
+        body = json.dumps(document, ensure_ascii=False).encode()
+        self._wait_for(QgsNetworkAccessManager.instance().post(request, body), then)
+
+    def _wait_for(self, reply: QNetworkReply, then: Callable[[Answer], None]) -> None:
         self._pending[reply] = then
         reply.finished.connect(lambda: self._finished(reply))
 

@@ -8,8 +8,8 @@ Goniec keeps the address once a service answers there; from then on it connects 
 when you open the panel.
 
 For more connections, or a service that asks for a password, open „Settings → Options →
-Goniec”, also by the cogwheel in the panel or „Web → Goniec → Settings…”. The connection you
-mark there is the one in use, a new one at once. „Add…” takes:
+Goniec”, also by the cogwheel in the panel or „Plugins → Goniec → Settings…”. The
+connection you mark there is the one in use, a new one at once. „Add…” takes:
 
 | Field | Value |
 |---|---|
@@ -77,9 +77,9 @@ its stations is there too: PIG-PIB's hydrogeology, Copernicus Marine's platforms
 only the server uses are left out. ČHMÚ's flood degrees are its own for the gauge:
 1 vigilance, 2 readiness, 3 danger.
 
-A variable stands with its first words of explanation, such as „H – Water level”; point at
-one in „Measurement data” to read the whole. With many variables the list scrolls: untick those you
-do not need.
+A variable has the name Obserwator's page gives it, such as „H — water level”; point at one
+in „Measurement data” to read what it is. With many variables the list scrolls: untick those
+you do not need.
 
 „Measurement data” opens on the year of the station's newest value. The line above the table says when
 the values are unverified, or the output of a model and not observations. The column
@@ -224,13 +224,23 @@ in QGIS's list of layers while the panel is open; point at it to read why. It wo
 when the service is back. The layers of stations are read as the project is opened: when the
 service was away then, open the project again.
 
+## Reporting a bug or an idea
+
+The speech bubble at the top of the panel, or „Plugins → Goniec → Send feedback…”, opens a
+form as on Obserwator's page. The report goes to the operator of the service shown. With
+your text go the versions of Goniec and QGIS, the operating system, the coordinate system,
+the scale and Goniec's layers of the map, and the open station; the form shows them all.
+Where no service takes reports, the button opens the
+[issues on GitHub](https://github.com/Daldek/Goniec/issues).
+
 ## Requests
 
-Goniec sends `GET` requests only, through QGIS's network settings (its proxy, its timeout
-and its disk cache). An answer still fresh comes from the cache; another is asked for again
-with its `ETag`. Answers come in Polish when QGIS is in Polish, else in English.
+Goniec sends `GET` requests, and one `POST` when you send a report, through QGIS's network
+settings (its proxy, its timeout and its disk cache). An answer still fresh comes from the
+cache; another is asked for again with its `ETag`. Answers come in Polish when QGIS is in
+Polish, else in English.
 
 ## Tested with
 
-QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested. Obserwator 3.13 to 3.19, whose
+QGIS 3.44 and 4.4 on Linux. Windows and macOS are untested. Obserwator 3.13 to 3.20, whose
 new names of fields Goniec reads beside the old ones, and Hydrograf 0.15 and 0.16.

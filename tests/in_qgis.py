@@ -18,7 +18,7 @@ from qgis.core import (
     QgsRectangle,
     QgsSettings,
 )
-from qgis.gui import QgsLayerTreeView, QgsMapCanvas
+from qgis.gui import QgsLayerTreeView, QgsMapCanvas, QgsMessageBar
 from qgis.PyQt.QtCore import QCoreApplication, QEvent, QSize, Qt
 from qgis.PyQt.QtGui import QColor, QImage
 from qgis.PyQt.QtWidgets import QMainWindow
@@ -106,6 +106,7 @@ class Window:
         self.window = QMainWindow()
         self.canvas = QgsMapCanvas(self.window)
         self.layers = QgsLayerTreeView(self.window)
+        self.bar = QgsMessageBar(self.window)
         self.icons: list[Any] = []
         self.menu: list[Any] = []
         self.docks: list[Any] = []
@@ -117,6 +118,9 @@ class Window:
 
     def mapCanvas(self) -> QgsMapCanvas:  # noqa: N802
         return self.canvas
+
+    def messageBar(self) -> QgsMessageBar:  # noqa: N802
+        return self.bar
 
     def layerTreeView(self) -> QgsLayerTreeView:  # noqa: N802
         return self.layers
@@ -135,10 +139,10 @@ class Window:
     def removeToolBarIcon(self, action: Any) -> None:  # noqa: N802
         self.icons.remove(action)
 
-    def addPluginToWebMenu(self, name: str, action: Any) -> None:  # noqa: N802
+    def addPluginToMenu(self, name: str, action: Any) -> None:  # noqa: N802
         self.menu.append(action)
 
-    def removePluginWebMenu(self, name: str, action: Any) -> None:  # noqa: N802
+    def removePluginMenu(self, name: str, action: Any) -> None:  # noqa: N802
         self.menu.remove(action)
 
     def registerOptionsWidgetFactory(self, factory: Any) -> None:  # noqa: N802

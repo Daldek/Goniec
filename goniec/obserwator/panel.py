@@ -331,6 +331,10 @@ class ObserwatorModule(Module):
             self.say("")
         return shown
 
+    def shown_station(self) -> str | None:
+        """Return the code of the station whose card is open."""
+        return self.card.station.code if self.card.station else None
+
     def _to_map(self, inverse: bool = False) -> QgsCoordinateTransform:
         """Return the way from longitude and latitude to the map, or back."""
         crs = self.context.iface.mapCanvas().mapSettings().destinationCrs()

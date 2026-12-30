@@ -14,14 +14,15 @@ from urllib.parse import urlsplit
 import pytest
 from in_qgis import FIXTURES, Window, colours, settle, until
 from qgis.core import (
+    Qgis,
     QgsApplication,
     QgsAuthMethodConfig,
     QgsSettings,
 )
 from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator
-from qgis.PyQt.QtGui import QColor, QPalette
+from qgis.PyQt.QtGui import QColor, QDesktopServices, QPalette
 from qgis.PyQt.QtNetwork import QNetworkReply
-from qgis.PyQt.QtWidgets import QApplication, QDialog
+from qgis.PyQt.QtWidgets import QApplication, QDialog, QLabel
 from replay import Replay
 
 import goniec
@@ -102,6 +103,92 @@ def says(panel: GoniecDock, text: str) -> Callable[[], bool]:
     )
 
 
+def opened(dock: GoniecDock) -> GoniecDock:
+    """Show the panel and accept the terms of its service."""
+    dock.show()
+    until(asks_terms(dock))
+    terms(dock).accept_button.click()
+    until(lambda: dock.modules)
+    return dock
+
+
+def test_a_report_goes_to_the_service_with_what_the_form_shows(
+    dock: GoniecDock, window: Window, replay: Replay, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = "/api/feedback"
+    monkeypatch.setattr(Stub, "shown_station", lambda self: "149190310")
+    opened(dock).feedback_button.click()
+    form = dock.feedback
+    assert form is not None
+    assert not form.send_button.isEnabled()  # an empty text is no report
+    form.message.setPlainText("  Stacje znikają  ")
+
+    refusal = json.dumps({"detail": "Za dużo zgłoszeń."})
+    replay.put(SITE, path, refusal, 429, {"Retry-After": "30"})
+    form.send_button.click()
+    assert not form.send_button.isEnabled()  # not twice
+    until(lambda: not form.fault.isHidden())
+    assert "30 s" in form.fault.text()
+    assert form.message.toPlainText() == "  Stacje znikają  "
+
+    replay.put(SITE, path, '{"id": 21, "status": "ok"}')
+    form.send_button.click()
+    until(lambda: window.bar.currentItem() is not None)
+    assert not form.isVisible()
+
+    sent = [each for each in replay.asked() if each.method == "POST"][-1]
+    assert (sent.host, sent.path) == (SITE, path)
+    assert sent.headers["content-type"] == "application/json"
+    report = json.loads(sent.body)
+    assert report["message"] == "Stacje znikają"
+    # Latarnik refuses any other field
+    assert set(report) == {"message", "context"}
+    context = report["context"]
+    assert set(context) == {"view", "station", "parameters"}
+    assert (context["view"], context["station"]) == ("goniec", "149190310")
+    shown = [each.text() for each in form.findChildren(QLabel)]
+    assert all((value or "—") in shown for value in context["parameters"].values())
+    assert context["parameters"]["qgis"] == Qgis.QGIS_VERSION
+
+
+def test_a_text_too_long_for_the_service_cannot_be_sent(
+    dock: GoniecDock, replay: Replay
+) -> None:
+    opened(dock).feedback_button.click()
+    form = dock.feedback
+    assert form is not None
+
+    form.message.setPlainText("a" * 5001)
+    assert not form.send_button.isEnabled()
+    form.message.setPlainText("a" * 5000)
+    assert form.send_button.isEnabled()
+    form.reject()
+
+
+@pytest.mark.parametrize("has_server", [True, False])
+def test_without_a_page_of_the_service_a_report_goes_to_the_issues(
+    dock: GoniecDock,
+    replay: Replay,
+    monkeypatch: pytest.MonkeyPatch,
+    has_server: bool,
+) -> None:
+    led: list[str] = []
+    monkeypatch.setattr(
+        QDesktopServices, "openUrl", lambda url: led.append(url.toString())
+    )
+    if has_server:
+        served = document()
+        for each in served["services"]:
+            each["gui"] = None
+        replay.put(FRONT, SERVER, json.dumps(served))
+        opened(dock)
+
+    dock.feedback_button.click()
+
+    assert led == ["https://github.com/Daldek/Goniec/issues"]
+    assert dock.feedback is None
+
+
 def test_the_plugin_adds_its_panel_and_takes_all_of_it_back(window: Window) -> None:
     plugin = goniec.classFactory(window)
 
@@ -109,7 +196,11 @@ def test_the_plugin_adds_its_panel_and_takes_all_of_it_back(window: Window) -> N
     (panel,) = window.docks
     assert panel.isHidden()  # it opens when a person asks, and asks no server
     assert window.icons == [plugin.action]
-    assert window.menu == [plugin.action, plugin.settings_action]
+    assert window.menu == [
+        plugin.action,
+        plugin.settings_action,
+        plugin.feedback_action,
+    ]
     assert not plugin.action.icon().isNull()
     (factory,) = window.options
     assert isinstance(factory.createWidget(), OptionsPage)

@@ -20,7 +20,8 @@ them applies to it (DEV §1). User documentation: [README.md](README.md). Nogat 
   `scripts/test-in-qgis.sh` in both versions.
 - GPL-2.0-or-later ([ADR-0001](docs/decisions/0001-licence.md)); no library beside QGIS's
   own and no compiled code in `goniec/`.
-- Goniec computes nothing and only sends `GET`: a number a person sees or saves is the
+- Goniec computes nothing and only sends `GET`, but for the report a person sends
+  (`goniec/shell/feedback.py`, DEV-15.12): a number a person sees or saves is the
   server's. A missing number is a change of the tool, never a formula here.
 - Every request of the panel goes through `goniec/shell/network.py`: never `urllib`,
   `requests` or a request that waits.
@@ -84,7 +85,8 @@ goniec/shell/modules.py     # the framework of the modules; plugin.py lists them
 goniec/shell/look.py        # the tokens of Nogat's pages as a style sheet, light and dark
 goniec/shell/widgets.py     # the parts of the pages made of Qt's widgets
 goniec/shell/layer_tree.py  # the groups of the project a layer goes into
-goniec/shell/network.py     # GET through QGIS's network manager
+goniec/shell/feedback.py    # „Send feedback”: the form and what goes with it
+goniec/shell/network.py     # requests through QGIS's network manager
 goniec/shell/connections.py # connections and accepted terms in QGIS's settings
 goniec/shell/strip.py       # the lines of what is shown
 goniec/i18n/                # Polish texts

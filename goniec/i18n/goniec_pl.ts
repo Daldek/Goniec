@@ -176,6 +176,10 @@
             <translation>Połączenie</translation>
         </message>
         <message>
+            <source>Coordinate system of the project</source>
+            <translation>Układ współrzędnych projektu</translation>
+        </message>
+        <message>
             <source>Copied for {program}.</source>
             <translation>Skopiowano dla {program}.</translation>
         </message>
@@ -232,6 +236,14 @@
             <translation>Głębokości pomiarów [m]</translation>
         </message>
         <message>
+            <source>Describe a bug or an idea. The report goes to the operator of {name}.</source>
+            <translation>Opisz błąd lub pomysł. Zgłoszenie trafi do operatora serwisu {name}.</translation>
+        </message>
+        <message>
+            <source>Describe what happened or what could be better…</source>
+            <translation>Opisz, co się stało lub co można poprawić…</translation>
+        </message>
+        <message>
             <source>Discharge</source>
             <translation>Przepływ</translation>
         </message>
@@ -242,6 +254,10 @@
         <message>
             <source>Ditches</source>
             <translation>Rowy</translation>
+        </message>
+        <message>
+            <source>Do not enter personal data.</source>
+            <translation>Nie wpisuj danych osobowych.</translation>
         </message>
         <message>
             <source>Download</source>
@@ -500,6 +516,10 @@
             <translation>Warstwy</translation>
         </message>
         <message>
+            <source>Layers of Goniec</source>
+            <translation>Warstwy Gońca</translation>
+        </message>
+        <message>
             <source>Layers with your own style stay in the project and are not read again: {names}.</source>
             <translation>Warstwy z twoim własnym stylem zostają w projekcie i nie są już odświeżane: {names}.</translation>
         </message>
@@ -680,6 +700,10 @@
             <translation>Oceanograficzne na żywo</translation>
         </message>
         <message>
+            <source>Operating system</source>
+            <translation>System operacyjny</translation>
+        </message>
+        <message>
             <source>Other</source>
             <translation>Inne</translation>
         </message>
@@ -800,6 +824,10 @@
             <translation>Usuń</translation>
         </message>
         <message>
+            <source>Report on GitHub instead, in public</source>
+            <translation>Zgłoś zamiast tego publicznie, na GitHubie</translation>
+        </message>
+        <message>
             <source>Research monitoring</source>
             <translation>Monitoring badawczy</translation>
         </message>
@@ -850,6 +878,26 @@
         <message>
             <source>Saved: {path}</source>
             <translation>Zapisano: {path}</translation>
+        </message>
+        <message>
+            <source>Scale of the map</source>
+            <translation>Skala mapy</translation>
+        </message>
+        <message>
+            <source>Send</source>
+            <translation>Wyślij</translation>
+        </message>
+        <message>
+            <source>Send feedback</source>
+            <translation>Zgłoś uwagę</translation>
+        </message>
+        <message>
+            <source>Send feedback…</source>
+            <translation>Zgłoś uwagę…</translation>
+        </message>
+        <message>
+            <source>Sent with the report:</source>
+            <translation>Do zgłoszenia zostanie dołączone:</translation>
         </message>
         <message>
             <source>Series</source>
@@ -920,6 +968,10 @@
             <translation>Początek: {start} ({zone})</translation>
         </message>
         <message>
+            <source>Station</source>
+            <translation>Stacja</translation>
+        </message>
+        <message>
             <source>Stations</source>
             <translation>Stacje</translation>
         </message>
@@ -966,6 +1018,10 @@
         <message>
             <source>Terrain model</source>
             <translation>Numeryczny model terenu (NMT)</translation>
+        </message>
+        <message>
+            <source>Thank you! The report has been saved.</source>
+            <translation>Dziękujemy! Zgłoszenie zostało zapisane.</translation>
         </message>
         <message>
             <source>The address has no part after ? or #.</source>
@@ -1026,6 +1082,10 @@
         <message>
             <source>The project already has these layers: they stay as they are.</source>
             <translation>Te warstwy już są w projekcie i zostają bez zmian.</translation>
+        </message>
+        <message>
+            <source>The report was not sent. {why}</source>
+            <translation>Nie udało się wysłać zgłoszenia. {why}</translation>
         </message>
         <message>
             <source>The rivers, canals and ditches of the topographic database BDOT10k. The ditches appear as you zoom in.</source>
@@ -1158,6 +1218,14 @@
         <message>
             <source>Variables</source>
             <translation>Zmienne</translation>
+        </message>
+        <message>
+            <source>Version of Goniec</source>
+            <translation>Wersja Gońca</translation>
+        </message>
+        <message>
+            <source>Version of QGIS</source>
+            <translation>Wersja QGIS</translation>
         </message>
         <message>
             <source>WMO code</source>
@@ -1462,6 +1530,10 @@
         <message>
             <source>{count} min ago</source>
             <translation>{count} min temu</translation>
+        </message>
+        <message>
+            <source>{count} of {most} characters</source>
+            <translation>{count} z {most} znaków</translation>
         </message>
         <message>
             <source>{count} stations</source>

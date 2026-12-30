@@ -14,8 +14,8 @@ from urllib.parse import urlsplit
 
 from qgis.core import QgsProject
 from qgis.gui import QgsDockWidget
-from qgis.PyQt.QtCore import QEvent, Qt, QTimer
-from qgis.PyQt.QtGui import QShowEvent
+from qgis.PyQt.QtCore import QEvent, Qt, QTimer, QUrl
+from qgis.PyQt.QtGui import QDesktopServices, QShowEvent
 from qgis.PyQt.QtWidgets import (
     QApplication,
     QHBoxLayout,
@@ -37,6 +37,7 @@ from goniec.server import (
     read_server,
 )
 from goniec.shell import connections, layer_tree, look
+from goniec.shell.feedback import ISSUES, FeedbackDialog, surroundings
 from goniec.shell.marks import Marks
 from goniec.shell.modules import Context, Module
 from goniec.shell.network import Answer, Network, not_answering, why
@@ -119,10 +120,15 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self.settings_button = QToolButton()
         self.settings_button.setToolTip(tr("Settings of Goniec"))
         self.settings_button.clicked.connect(lambda: open_settings())
+        self.feedback_button = QToolButton()
+        self.feedback_button.setToolTip(tr("Send feedback"))
+        self.feedback_button.clicked.connect(lambda: self.give_feedback())
+        self.feedback: FeedbackDialog | None = None
         head = QHBoxLayout()
         head.addWidget(self._mark)
         head.addWidget(self.name)
         head.addStretch()
+        head.addWidget(self.feedback_button)
         head.addWidget(self.settings_button)
 
         self.notice = label("", "notice")
@@ -233,6 +239,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self._style = style
         self._body.setStyleSheet(style)
         self.settings_button.setIcon(look.line_icon("settings"))
+        self.feedback_button.setIcon(look.line_icon("feedback"))
         self.strip.text.restyle()
         self.guide.restyle()
         for tab in self._tabs:
@@ -280,6 +287,31 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
     def has_failed(self) -> bool:
         """Tell whether the panel says what is wrong in place of the server's data."""
         return self.pages.currentWidget() is self.message_page
+
+    # --- a person's report ----------------------------------------------------
+
+    def give_feedback(self) -> None:
+        """Open the form of a report; without a service that takes one, the tracker."""
+        shown = self._current()
+        tabs = [shown, *self._tabs] if shown else []
+        tab = next((each for each in tabs if each.service.gui), None)
+        if tab is None or self._network is None or self._connection is None:
+            QDesktopServices.openUrl(QUrl(ISSUES))
+            return
+        self.feedback = FeedbackDialog(
+            self,
+            tab.service.name,
+            tab.module.shown_station() if tab.module else None,
+            surroundings(self._iface, self._connection.address),
+            partial(self._network.post, f"{tab.service.gui}api/feedback"),
+        )
+        self.feedback.accepted.connect(self._thank)
+        self.feedback.open()
+
+    def _thank(self) -> None:
+        self._iface.messageBar().pushSuccess(
+            "Goniec", tr("Thank you! The report has been saved.")
+        )
 
     # --- a server -------------------------------------------------------------
 

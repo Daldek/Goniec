@@ -46,6 +46,7 @@ those services as well.
 | `version` | shown when there is no such major |
 | `capabilities` | Obserwator's: `current`, `series`, `hec-table`, `hec-dss`. What is absent has no place in the panel; one Goniec does not know is left out |
 | `ogcapi` | the landing page of the collections |
+| `gui` | the service's page: a person's report goes to its `api/feedback`, as from the page itself; without one Goniec leads to its issues on GitHub |
 | `instance.title` | the name of the tab and of the group of layers, else the tool's |
 | `terms` | the terms of service to accept before the first request for data, for each service, and again for a new version |
 | `attribution`, `terms_notice` | the strip at the bottom, and the terms' page |

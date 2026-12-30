@@ -90,6 +90,8 @@ class Service:
         The base of each served major, without a slash at its end.
     ogcapi : str or None
         The landing page of its OGC API, with a slash at its end.
+    gui : str or None
+        Its page in the browser, with a slash at its end.
     lines : Lines
         Those of every provider it serves.
     state : str
@@ -104,6 +106,7 @@ class Service:
     api: Mapping[str, str]
     capabilities: frozenset[str] = frozenset()
     ogcapi: str | None = None
+    gui: str | None = None
     title: str | None = None
     terms: Terms | None = None
     lines: Lines = Lines()
@@ -223,6 +226,7 @@ def read_server(body: bytes, address: str) -> Server:
 def _service(entry: Mapping[str, Any], address: str) -> Service:
     terms = entry.get("terms")
     ogcapi = entry.get("ogcapi")
+    gui = entry.get("gui")
     title = entry.get("instance", {}).get("title")
     return Service(
         tool=_text(entry["tool"]),
@@ -233,6 +237,7 @@ def _service(entry: Mapping[str, Any], address: str) -> Service:
         },
         capabilities=frozenset(_texts(entry["capabilities"])),
         ogcapi=_reference(address, ogcapi).rstrip("/") + "/" if ogcapi else None,
+        gui=_reference(address, gui).rstrip("/") + "/" if gui else None,
         title=_text(title) if title else None,
         terms=Terms(_reference(address, terms["url"]), _text(terms["version"]))
         if terms

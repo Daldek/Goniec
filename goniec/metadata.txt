@@ -14,7 +14,6 @@ tracker=https://github.com/Daldek/Goniec/issues
 repository=https://github.com/Daldek/Goniec
 license=GPL-2.0-or-later
 changelog=https://github.com/Daldek/Goniec/blob/main/CHANGELOG.md
-category=Web
 icon=icon.png
 tags=hydrology,meteorology,ogc api,stations,time series,water level,discharge,Poland
 experimental=True

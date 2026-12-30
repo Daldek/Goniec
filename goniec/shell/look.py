@@ -66,6 +66,7 @@ _ICONS = {
     '<circle cx="10" cy="8" r="2"/>',
     "info": '<circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.8M10 6.2v.3"/>',
     "offline": '<circle cx="10" cy="10" r="7.5"/><path d="M4.7 4.7l10.6 10.6"/>',
+    "feedback": '<path d="M3 4h14v10H8.5L5 17v-3H3z"/>',
     "settings": '<circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v2.4M10 14.8v2.4'
     "M2.8 10h2.4M14.8 10h2.4M4.9 4.9l1.7 1.7M13.4 13.4l1.7 1.7M4.9 15.1l1.7-1.7"
     'M13.4 6.6l1.7-1.7"/>',

@@ -30,6 +30,7 @@ class Asked:
     method: str
     path: str
     headers: Mapping[str, str]
+    body: str
 
 
 class Replay:
@@ -105,11 +106,13 @@ def _serve(directory: Path, hosts: list[str]) -> None:
                 pass
 
             def answer(self) -> None:
+                length = int(self.headers["Content-Length"] or 0)
                 asked = {
                     "host": host,
                     "method": self.command,
                     "path": self.path,
                     "headers": {k.lower(): v for k, v in self.headers.items()},
+                    "body": self.rfile.read(length).decode("utf-8"),
                 }
                 with lock, (directory / "requests.jsonl").open("a") as log:
                     log.write(json.dumps(asked) + "\n")

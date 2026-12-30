@@ -29,6 +29,7 @@ class GoniecPlugin:
         self._translator: QTranslator | None = None
         self.action: QAction | None = None
         self.settings_action: QAction | None = None
+        self.feedback_action: QAction | None = None
         self._options: OptionsFactory | None = None
         self.dock: GoniecDock | None = None
 
@@ -51,28 +52,39 @@ class GoniecPlugin:
         self._iface.addToolBarIcon(self.action)
         self.settings_action = QAction(tr("Settings…"), self._iface.mainWindow())
         self.settings_action.triggered.connect(lambda: self._open_settings())
-        for action in (self.action, self.settings_action):
-            self._iface.addPluginToWebMenu("Goniec", action)
+        self.feedback_action = QAction(tr("Send feedback…"), self._iface.mainWindow())
+        self.feedback_action.triggered.connect(lambda: self._give_feedback())
+        for action in self._actions():
+            self._iface.addPluginToMenu("Goniec", action)
         self._options = OptionsFactory(icon, self.dock.settings_changed)
         self._iface.registerOptionsWidgetFactory(self._options)
+
+    def _actions(self) -> list[QAction]:
+        """Return the entries of the menu in their order."""
+        found = (self.action, self.settings_action, self.feedback_action)
+        return [action for action in found if action is not None]
 
     def _open_settings(self) -> None:
         self._iface.showOptionsDialog(self._iface.mainWindow(), PAGE)
 
+    def _give_feedback(self) -> None:
+        if self.dock is not None:
+            self.dock.give_feedback()
+
     def unload(self) -> None:
         """Take back all that `initGui` added."""
-        if self.dock is None or self.action is None or self.settings_action is None:
+        if self.dock is None or self.action is None:
             return
         self.dock.close_down()
         self._iface.unregisterOptionsWidgetFactory(self._options)
-        for action in (self.action, self.settings_action):
-            self._iface.removePluginWebMenu("Goniec", action)
         self._iface.removeToolBarIcon(self.action)
         self._iface.removeDockWidget(self.dock)
         self.dock.deleteLater()
-        self.action.deleteLater()
-        self.settings_action.deleteLater()
-        self.dock = self.action = self.settings_action = self._options = None
+        for action in self._actions():
+            self._iface.removePluginMenu("Goniec", action)
+            action.deleteLater()
+        self.dock = self.action = self._options = None
+        self.settings_action = self.feedback_action = None
         if self._translator is not None:
             QCoreApplication.removeTranslator(self._translator)
             self._translator = None
