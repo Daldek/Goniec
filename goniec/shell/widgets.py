@@ -189,7 +189,6 @@ class Card(QFrame):  # type: ignore[misc]
         layout.setSpacing(0)
         layout.addWidget(self.fold)
         layout.addWidget(self.content)
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         self._turned()
 
     def _turned(self) -> None:
