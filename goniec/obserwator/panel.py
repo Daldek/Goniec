@@ -63,7 +63,7 @@ class ObserwatorModule(Module):
         self._stations: dict[str, list[Station]] = {}
         self._providers: dict[str, Provider] = {}
         self._datasets: dict[str, Dataset] = {}
-        self._definitions: dict[str, str] = {}
+        self._definitions: dict[str, answers.Definition] = {}
         self._coming: set[str] = set()
         self._tries = 3
         self._again = QTimer(self)

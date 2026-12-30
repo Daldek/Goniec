@@ -242,10 +242,25 @@ def time_text(time: str) -> str:
     return re.sub(r"(?<=\d)T(\d\d:\d\d)(?::00)?(:\d\d)?Z$", r" \1\2", time)
 
 
-def variable_words(name: str, definitions: Mapping[str, str]) -> str:
-    """Return the first words of a variable's definition; its name without one."""
-    words = re.split(r"[:(]", definitions.get(name, ""), maxsplit=1)[0].strip()
-    return words or name
+@dataclass(frozen=True)
+class Definition:
+    """What the server says of a variable.
+
+    Attributes
+    ----------
+    text : str
+        What the variable is, in a sentence.
+    label : str
+        Its short name, as Obserwator's page has it; empty before Obserwator 3.20.
+    """
+
+    text: str
+    label: str = ""
+
+    @property
+    def first_words(self) -> str:
+        """The start of the definition, for a server without labels."""
+        return re.split(r"[:(]", self.text, maxsplit=1)[0].strip()
 
 
 def query(base: str, command: str, **options: object) -> str:
@@ -427,12 +442,15 @@ def read_datasets(body: bytes) -> tuple[dict[str, Dataset], str | None]:
     return reading(read, body)
 
 
-def read_variables(body: bytes) -> dict[str, str]:
+def read_variables(body: bytes) -> dict[str, Definition]:
     """Read ``variables list``: what each variable is, in the words of the server."""
 
-    def read(document: Any) -> dict[str, str]:
+    def read(document: Any) -> dict[str, Definition]:
         listed = _result(document)["variables"]
-        return {each["id"]: each["definition"] for each in listed}
+        return {
+            each["id"]: Definition(each["definition"], each.get("label") or "")
+            for each in listed
+        }
 
     return reading(read, body)
 

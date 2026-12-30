@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from qgis.core import QgsCoordinateReferenceSystem
 
 from goniec.obserwator import answers, symbols
-from goniec.obserwator.answers import Dataset, Provider, Station
+from goniec.obserwator.answers import Dataset, Definition, Provider, Station
 from goniec.obserwator.facts import taken_apart
 from goniec.shell.texts import tr
 
@@ -28,7 +28,7 @@ class Registry:
         The providers by their identifiers.
     """
 
-    definitions: Mapping[str, str] = field(default_factory=dict)
+    definitions: Mapping[str, Definition] = field(default_factory=dict)
     datasets: Mapping[str, Dataset] = field(default_factory=dict)
     providers: Mapping[str, Provider] = field(default_factory=dict)
 
@@ -245,8 +245,15 @@ def datum_text(properties: Mapping[str, object]) -> str:
     return tr("unknown height system")
 
 
-def variable_words(name: str, definitions: Mapping[str, str]) -> str:
-    """Return a variable in the page's few words; a new one as the server has it."""
+def variable_words(name: str, definitions: Mapping[str, Definition]) -> str:
+    """Return a variable's label as a heading; its name where nothing says more.
+
+    A server without labels (before Obserwator 3.20) has the words known here, else the
+    first ones of its definition.
+    """
+    definition = definitions.get(name, Definition(""))
+    if definition.label:
+        return definition.label[:1].upper() + definition.label[1:]
     known = {
         "H": tr("Water level"),
         "Q": tr("Discharge"),
@@ -257,16 +264,16 @@ def variable_words(name: str, definitions: Mapping[str, str]) -> str:
         "humidity": tr("Relative humidity"),
         "depth_to_water": tr("Depth to water"),
     }.get(name)
-    return known or answers.variable_words(name, definitions)
+    return known or definition.first_words or name
 
 
-def variable_text(name: str, definitions: Mapping[str, str]) -> str:
-    """Return a variable with its words, if it has any."""
+def variable_text(name: str, definitions: Mapping[str, Definition]) -> str:
+    """Return a variable with its label as the page writes it: „H — water level”."""
     words = variable_words(name, definitions)
-    return f"{name} – {words}" if words != name else name
+    return f"{name} — {words[:1].lower()}{words[1:]}" if words != name else name
 
 
-def field_text(name: str, definitions: Mapping[str, str]) -> str:
+def field_text(name: str, definitions: Mapping[str, Definition]) -> str:
     """Return the name of a field of a map layer: a property, or a reading's part."""
     variable, _, part = name.rpartition("_")
     if variable in definitions and part in ("unit", "time", "period"):

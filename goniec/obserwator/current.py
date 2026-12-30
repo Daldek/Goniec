@@ -44,7 +44,7 @@ class CurrentValues(QWidget):  # type: ignore[misc]
         self._is_served = True
         self._states: dict[str, str] = {}
         self._states_at: datetime | None = None
-        self.definitions: Mapping[str, str] = {}
+        self.definitions: Mapping[str, answers.Definition] = {}
         self.values: list[tuple[str, str, str]] = []
 
         self._mark = QLabel()

@@ -14,7 +14,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from goniec.obserwator.answers import Dataset, Provider, Station
+from goniec.obserwator.answers import Dataset, Definition, Provider, Station
 from goniec.obserwator.current import CurrentValues
 from goniec.obserwator.series import SeriesSection
 from goniec.obserwator.words import Registry, described, kind_text
@@ -51,7 +51,7 @@ class StationCard(QWidget):  # type: ignore[misc]
         capabilities = context.service.capabilities
         self.station: Station | None = None
         self._datasets: Mapping[str, Dataset] = {}
-        self._definitions: Mapping[str, str] = {}
+        self._definitions: Mapping[str, Definition] = {}
         self._is_live = self._has_current = False
 
         self.back_button = button(tr("Stations"), "", self.left.emit)
@@ -162,7 +162,7 @@ class StationCard(QWidget):  # type: ignore[misc]
             self.series.set_datasets(datasets)
         self._describe()
 
-    def set_definitions(self, definitions: Mapping[str, str]) -> None:
+    def set_definitions(self, definitions: Mapping[str, Definition]) -> None:
         """Take what each variable is, in the words of the server."""
         self._definitions = definitions
         if self.current is not None:

@@ -35,7 +35,7 @@ from qgis.PyQt.QtWidgets import QApplication, QFileDialog, QLabel, QScrollArea
 from replay import Asked, Replay
 
 from goniec.obserwator import panel
-from goniec.obserwator.answers import Station
+from goniec.obserwator.answers import Definition, Station
 from goniec.obserwator.attributes import set_fields
 from goniec.obserwator.current import CurrentValues
 from goniec.obserwator.fields import FieldsDialog
@@ -43,7 +43,7 @@ from goniec.obserwator.layers import _rain_class
 from goniec.obserwator.panel import ObserwatorModule
 from goniec.obserwator.series import SeriesSection
 from goniec.obserwator.symbols import KINDS
-from goniec.obserwator.words import Registry, described
+from goniec.obserwator.words import Registry, described, variable_text, variable_words
 from goniec.shell import connections
 from goniec.shell import dock as shell
 from goniec.shell.connections import Connection
@@ -503,7 +503,7 @@ def test_a_narrow_panel_hides_nothing_beyond_its_edge(
     module: ObserwatorModule, window: Window, dock: GoniecDock, width: int
 ) -> None:
     module.card.set_definitions(
-        {"V": "Stan wody rzeki, jeziora, zbiornika albo morza " * 2}
+        {"V": Definition("", "stan wody rzeki, jeziora, zbiornika albo morza " * 2)}
     )
     module.live.setChecked(True)
     pick(module, SPINDLER)
@@ -1468,6 +1468,22 @@ def test_the_facts_a_server_gives_flat_are_not_there_twice(
     ]
 
 
+def test_a_variable_is_named_as_on_the_page(qgis_app: QgsApplication) -> None:
+    definitions = {
+        "wind_speed": Definition("Wind speed", "wind speed"),
+        "H": Definition("Water level: its height above the gauge zero"),
+        "wind_gust": Definition("Wind gust: the highest speed"),
+    }
+
+    # the server's label also where the plugin has words of its own
+    assert variable_words("wind_speed", definitions) == "Wind speed"
+    assert variable_text("wind_speed", definitions) == "wind_speed — wind speed"
+    # a server without labels
+    assert variable_text("H", definitions) == "H — water level"
+    assert variable_text("wind_gust", definitions) == "wind_gust — wind gust"
+    assert variable_text("new", definitions) == "new"
+
+
 def test_numbers_that_qgis_took_for_text_are_numbers(qgis_app: QgsApplication) -> None:
     # as QGIS makes the field where its first features have no value
     fields = "field=threshold_h_spa1_cm:string&field=H:string&field=H_unit:string"
@@ -1479,13 +1495,13 @@ def test_numbers_that_qgis_took_for_text_are_numbers(qgis_app: QgsApplication) -
         layer.dataProvider().addFeature(feature)
         served = {"threshold_h_spa1_cm": level, "H": 7.5, "H_unit": "cm"}
         stations.append(Station("1", "X", None, served))
-    definitions = {"H": "Water level"}
+    definitions = {"H": Definition("Water level: its height", "water level")}
 
     set_fields(layer, stations, Registry(definitions), is_latest=False)
 
     assert columns(layer) == [
         "Threshold of flood degree 1 (vigilance): H [cm]",
-        "H – Water level [cm]",
+        "H — water level [cm]",
     ]
     empty, *levels = (each["threshold_h_spa1_cm_given"] for each in layer.getFeatures())
     assert levels == [100.0, 90.0]
@@ -1551,9 +1567,9 @@ def test_the_unit_of_a_reading_is_in_the_name_of_its_column(
     layer = with_live_layer(module)
     shown = columns(layer)
 
-    assert "H – Water level [cm]" in shown
-    assert "H – Water level: local time" in shown
-    assert "H – Water level: unit" not in shown
+    assert "H — water level [cm]" in shown
+    assert "H — water level: local time" in shown
+    assert "H — water level: unit" not in shown
     feature = next(layer.getFeatures())
     assert displayed(layer, feature, "tier") == "operational, unverified"
 

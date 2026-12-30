@@ -17,11 +17,11 @@ All notable changes to Goniec. The format follows
   Polish, in QGIS's light and dark theme.
 - Obserwator's module, read-only, with the look of Obserwator's page: stations by kind and
   country with a search and a choice on the map, their description in words, and daily and
-  hourly series, each variable with what it is, a total of several days and a doubtful value
-  marked; the values shown to the clipboard, the server's CSV and HEC-DSS files, and its
-  tables for HEC-RAS and HEC-HMS. The last answers of a server that does not answer stand in
-  for it, with their date. It works with Obserwator 3.13 and with the names of fields and
-  options that replace the old ones after it.
+  hourly series, each variable under the name Obserwator's page gives it, a total of several
+  days and a doubtful value marked; the values shown to the clipboard, the server's CSV and
+  HEC-DSS files, and its tables for HEC-RAS and HEC-HMS. The last answers of a server that
+  does not answer stand in for it, with their date. It works with Obserwator 3.13 and with
+  the names of fields and options that replace the old ones after it.
 - The stations as QGIS's own OGC API layers from the server's one point, a layer per kind in
   a group of its country, with the symbols of Obserwator's map: dots from afar, then shapes,
   then names, a map tip and readable columns: a fact each with its unit, among them ČHMÚ's

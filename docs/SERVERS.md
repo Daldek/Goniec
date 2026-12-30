@@ -66,7 +66,7 @@ Of the collections of the OGC API:
 
 | Tool | API major | Tested with |
 |---|---|---|
-| Obserwator | 1 | 3.13 to 3.19 |
+| Obserwator | 1 | 3.13 to 3.20 |
 | Hydrograf | 1 | 0.15 and 0.16 |
 
 The major decides, not the version of the tool. A service with newer majors only asks the

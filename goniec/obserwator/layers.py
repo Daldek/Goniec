@@ -32,7 +32,13 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QColor
 
 from goniec.obserwator import symbols, words
-from goniec.obserwator.answers import CURRENT, STATION_PAGE, UNITS, StationPage
+from goniec.obserwator.answers import (
+    CURRENT,
+    STATION_PAGE,
+    UNITS,
+    Definition,
+    StationPage,
+)
 from goniec.obserwator.attributes import set_fields
 from goniec.obserwator.catalog import Offer
 from goniec.obserwator.words import Registry
@@ -395,7 +401,9 @@ def _quoted(text: str) -> str:
     return f"'{text}'"
 
 
-def _tip(offer: Offer, fields: Sequence[str], definitions: Mapping[str, str]) -> str:
+def _tip(
+    offer: Offer, fields: Sequence[str], definitions: Mapping[str, Definition]
+) -> str:
     """Return what QGIS shows at the pointer: name, river, provider, last values."""
 
     def line(*parts: str) -> str:

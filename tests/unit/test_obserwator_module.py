@@ -34,7 +34,6 @@ from goniec.obserwator.answers import (
     shown,
     tab_separated,
     time_text,
-    variable_words,
 )
 from goniec.obserwator.facts import taken_apart
 from goniec.server import AnswerError
@@ -194,12 +193,16 @@ def test_a_series_is_a_row_per_record_with_an_empty_cell_for_a_gap() -> None:
     assert (page.cursor, page.unverified) == (None, False)
 
 
-def test_a_variable_has_the_first_words_of_its_definition() -> None:
-    definitions = read_variables(body("variables-list.json"))
+def test_a_variable_has_its_label_and_without_one_the_words_of_its_definition() -> None:
+    document = json.loads(body("variables-list.json"))
+    listed = {each["id"]: each for each in document["result"]["variables"]}
+    listed["Tmax"]["label"] = "temperatura maksymalna"  # as Obserwator 3.20 has it
 
-    assert variable_words("H", definitions) == "Stan wody"
-    assert variable_words("T_min", definitions) == "Najniższa temperatura wody okresu"
-    assert variable_words("new", definitions) == "new"
+    definitions = read_variables(json.dumps(document).encode())
+
+    assert definitions["Tmax"].label == "temperatura maksymalna"
+    assert definitions["T_min"].label == ""
+    assert definitions["T_min"].first_words == "Najniższa temperatura wody okresu"
 
 
 def test_a_time_keeps_its_seconds_only_where_it_has_some() -> None:

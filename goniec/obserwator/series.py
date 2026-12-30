@@ -163,7 +163,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         self._station: Station | None = None
         self._card = Card()
         self._key: str | None = None
-        self._definitions: Mapping[str, str] = {}
+        self._definitions: Mapping[str, answers.Definition] = {}
         self._rows: list[tuple[str, ...]] = []
         self._header: tuple[str, ...] = ()
         self._shown: dict[str, object] = {}
@@ -316,7 +316,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         self._show_choice()
         self._show_hec()
 
-    def set_definitions(self, definitions: Mapping[str, str]) -> None:
+    def set_definitions(self, definitions: Mapping[str, answers.Definition]) -> None:
         """Take what each variable is, in the words of the server."""
         self._definitions = definitions
         for name, box in self.variables.items():
@@ -324,7 +324,8 @@ class SeriesSection(QWidget):  # type: ignore[misc]
 
     def _name_box(self, name: str, box: QCheckBox) -> None:
         box.setText(variable_text(name, self._definitions))
-        box.setToolTip(self._definitions.get(name, name))
+        definition = self._definitions.get(name)
+        box.setToolTip(definition.text if definition else name)
 
     def _title(self, key: str) -> str:
         if key == _HOURS:
