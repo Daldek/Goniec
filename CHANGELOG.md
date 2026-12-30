@@ -6,6 +6,8 @@ All notable changes to Goniec. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-30
+
 ### Added
 
 - „Download” offers what Obserwator's page does: each series of the station as CSV, JSON or

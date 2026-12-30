@@ -2,7 +2,7 @@
 # tools only (Nogat DEV §1, profile plugin).
 [project]
 name = "goniec"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "QGIS plugin over the servers of the Nogat ecosystem's tools."
 readme = "README.md"
 license = "GPL-2.0-or-later"
