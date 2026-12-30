@@ -1,0 +1,80 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "0-203-1-900001",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     15.6012345,
+     50.4032345
+    ]
+   },
+   "properties": {
+    "station_code": "0-203-1-900001",
+    "name": "Špindlerův Mlýn",
+    "provider": "CHMU",
+    "kind": "hydro",
+    "H": 101.0,
+    "H_unit": "cm",
+    "H_time": "2026-11-23T12:30:00Z",
+    "Q": 1.72961,
+    "Q_unit": "m3/s",
+    "Q_time": "2026-11-23T12:30:00Z",
+    "T": null,
+    "T_unit": null,
+    "T_time": null,
+    "tier": "operational",
+    "fetched_at": "2026-12-24T10:09:25Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "0-203-1-900002",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     17.2512345,
+     49.8512345
+    ]
+   },
+   "properties": {
+    "station_code": "0-203-1-900002",
+    "name": "Zapadlá Ves",
+    "provider": "CHMU",
+    "kind": "hydro",
+    "H": 35.0,
+    "H_unit": "cm",
+    "H_time": "2026-11-23T12:10:00Z",
+    "Q": null,
+    "Q_unit": null,
+    "Q_time": null,
+    "T": 3.4,
+    "T_unit": "degC",
+    "T_time": "2026-11-23T12:00:00Z",
+    "tier": "operational",
+    "fetched_at": "2026-12-24T10:09:25Z"
+   }
+  }
+ ],
+ "numberMatched": 2,
+ "numberReturned": 2,
+ "links": [
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/latest-chmu-hydro/items",
+   "rel": "self",
+   "type": "application/geo+json"
+  },
+  {
+   "href": "https://latarnik.example.org/ogcapi/collections/latest-chmu-hydro",
+   "rel": "collection",
+   "type": "application/json"
+  }
+ ],
+ "attribution": [
+  "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+  "Dane ČHMÚ zostały przetworzone",
+  "Źródło: Český úřad zeměměřický a katastrální (ČÚZK), RÚIAN (pozyskano 2026-11-13), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone"
+ ]
+}

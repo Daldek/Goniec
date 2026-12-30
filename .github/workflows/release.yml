@@ -1,0 +1,70 @@
+# A tag vX.Y.Z on main makes a draft release with the plugin's ZIP; the author
+# publishes it by hand (DEV-3.3). Published, it goes to QGIS's plugin repository,
+# where QGIS finds the update. The ZIP of the newest release is always at
+# https://github.com/Daldek/Goniec/releases/latest.
+#
+# The repository of plugins takes versions of a plugin it already has: the first
+# one is uploaded on plugins.qgis.org by hand, and there the plugin's page makes
+# the token of the secret QGIS_PLUGINS_TOKEN. Without the secret that job says so
+# and does nothing. A prerelease does not go there.
+# Actions are pinned by commit SHA; Dependabot updates them (.github/dependabot.yml).
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    if: github.event_name == 'push'
+    name: draft release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0   # to know whether main has the commit
+      - name: The commit is on main
+        run: git merge-base --is-ancestor HEAD origin/main
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          python-version: "3.12"
+      - name: ZIP and notes
+        run: uv run --no-project scripts/release.py "$TAG" dist
+      - name: Draft
+        run: |
+          gh release create "$TAG" dist/goniec-*.zip --draft --verify-tag \
+            --title "Goniec ${TAG#v}" --notes-file dist/notes.md
+
+  catalogue:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    name: plugins.qgis.org
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      QGIS_PLUGINS_TOKEN: ${{ secrets.QGIS_PLUGINS_TOKEN }}
+    steps:
+      - name: Upload
+        run: |
+          if [ -z "$QGIS_PLUGINS_TOKEN" ]; then
+            echo "::notice::No secret QGIS_PLUGINS_TOKEN: upload the ZIP on plugins.qgis.org by hand."
+            exit 0
+          fi
+          gh release download "$TAG" --pattern "goniec-${TAG#v}.zip"
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            --header "Authorization: Bearer $QGIS_PLUGINS_TOKEN" \
+            --form "package=@goniec-${TAG#v}.zip" \
+            https://plugins.qgis.org/plugins/api/goniec/version/add/
