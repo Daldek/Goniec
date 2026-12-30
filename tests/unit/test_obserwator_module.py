@@ -16,6 +16,7 @@ from goniec.obserwator.answers import (
     SeriesFile,
     Station,
     is_since,
+    level_metres,
     matching,
     nearest,
     query,
@@ -351,6 +352,21 @@ def test_an_older_server_gets_no_option_it_does_not_know() -> None:
     (daily,) = read_card(body("card-imgw-hydro.json")).series
 
     assert "year_type" not in series_file(daily, RABA, "parquet", False).options
+
+
+@pytest.mark.parametrize(
+    ("centimetres", "metres"),
+    [
+        (9230, "92.30"),
+        (9230.0, "92.30"),
+        (9230.5, "92.305"),
+        (-5, "-0.05"),
+    ],
+)
+def test_an_elevation_in_centimetres_is_written_in_metres(
+    centimetres: float, metres: str
+) -> None:
+    assert level_metres(centimetres) == metres
 
 
 def test_a_kept_answer_is_the_last_one_byte_for_byte(tmp_path: Path) -> None:

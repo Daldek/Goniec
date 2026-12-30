@@ -19,6 +19,7 @@ from goniec.obserwator import words
 from goniec.obserwator.answers import Station
 from goniec.obserwator.downloads import Downloads
 from goniec.obserwator.panel import ObserwatorModule
+from goniec.obserwator.words import Registry, described
 from goniec.shell import connections
 from goniec.shell.connections import Connection
 from goniec.shell.dock import GoniecDock
@@ -461,6 +462,73 @@ def test_the_files_fit_a_narrow_panel(
         dock.resize(narrower, 700)
         settle()
     assert files.height() >= files.heightForWidth(files.width())
+
+
+# --- a level that is an elevation already -------------------------------------
+
+
+def test_a_level_that_is_an_elevation_is_shown_as_one(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    card = recorded("card-imgw-hydro.json")
+    card["result"]["properties"]["level_datum"] = "NN"  # the catalog has it not yet
+    replay.put(SITE, f"/api/v1/stations/read?station={GAUGE}", json.dumps(card))
+    current = recorded("current-chmu-hydro.json")
+    current["result"]["rows"][0].update(variable="H", value=9230, unit="cm")
+    replay.put(SITE, "/api/v1/current/read", json.dumps(current))
+    offered(module, GAUGE, gauge_zero_m=0.56, gauge_zero_datum="N2000")
+    series = module.card.series
+    assert series is not None and module.card.current is not None
+
+    about = dict(module.card.about)
+    assert about["Correction from NN to N2000 [m]"] == "0.56"
+    assert not [name for name in about if "auge zero" in name]
+    stages = [
+        (series.stage.itemText(n), series.stage.itemData(n))
+        for n in range(series.stage.count())
+    ]
+    assert stages == [
+        ("elevation [m a.s.l., NN]", "gauge"),
+        ("elevation [m a.s.l., N2000]", "elevation"),
+    ]
+    assert "zero" not in series.zero_text.text()
+
+    module.live.setChecked(True)
+    shown = module.card.current
+    until(lambda: shown.values)
+    assert shown.values[0][:2] == ("Water surface elevation", "92.30 m a.s.l. (NN)")
+
+    until(series.show_button.isEnabled)
+    assert series.variables["H"].text() == "H — water surface elevation"
+    series.variables["T"].setChecked(False)
+    series.show_button.click()
+    until(series.table.rowCount)
+    assert series.table.horizontalHeaderItem(1).text() == "H [m a.s.l. (NN)]"
+    levels = [
+        record["measurements"]["H"]["value"]
+        for record in recorded("series-read.json")["result"]
+    ]
+    first = next(row for row, level in enumerate(levels) if level is not None)
+    text = series.table.item(first, 1).text()
+    assert text == f"{levels[first] / 100:.2f}"
+    assert "elevation in NN" in series.status.text()
+
+
+def test_the_catalog_of_an_elevation_names_no_gauge_zero() -> None:
+    properties = {
+        "gauge_zero_m": 0.56,
+        "gauge_zero_datum": "N2000",
+        "level_datum": "NN",
+        "absolute_max_level_cm": 9310.0,
+        "syke": '{"height_systems":{"N2000":56,"N60":8,"NN":0}}',
+    }
+
+    assert described(Station("1", "SYKE", None, properties), Registry()) == [
+        ("Correction from NN to N2000 [m]", "0.56"),
+        ("Height system of the water level", "NN"),
+        ("Highest water surface elevation", "93.10 m a.s.l. (NN)"),
+        ("Correction from NN to N60 [cm]", "8"),
+    ]
 
 
 @pytest.mark.parametrize(

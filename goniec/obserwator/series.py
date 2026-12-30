@@ -34,7 +34,7 @@ from goniec.obserwator.answers import (
 )
 from goniec.obserwator.downloads import Downloads, FileTransfer, show_fields
 from goniec.obserwator.tables import fill, table
-from goniec.obserwator.words import datum_text, variable_text
+from goniec.obserwator.words import datum_text, level_heading, variable_text
 from goniec.server import AnswerError, Lines
 from goniec.shell import look
 from goniec.shell.modules import Context
@@ -92,18 +92,36 @@ def program_texts(program: str) -> tuple[str, tuple[str, ...]]:
     )
 
 
-def hec_columns(hec: Hec) -> list[str]:
+def hec_columns(hec: Hec, source_datum: str | None) -> list[str]:
     """Return the columns of a table with their units and the stage's height system."""
     if hec.stage == "elevation":
         datum = datum_text({"gauge_zero_datum": hec.datum})
         stage = tr("STAGE [m a.s.l., {datum}]", datum=datum)
+    elif source_datum:
+        stage = tr("STAGE [m a.s.l., {datum}]", datum=source_datum)
     else:
         stage = tr("STAGE [m above the gauge zero]")
     return [stage if each == "STAGE [m]" else each for each in hec.columns]
 
 
-def stage_text(hec: Hec) -> str:
-    """Return what to know of the stage of a copied table."""
+def stage_text(hec: Hec, source_datum: str | None) -> str:
+    """Return what to know of the stage of a copied table.
+
+    `source_datum` is that of a level that is an elevation as the server has it.
+    """
+    if source_datum:
+        if hec.stage != "elevation":
+            return tr(
+                "The water level is already an elevation in {datum}.",
+                datum=source_datum,
+            )
+        return tr(
+            "The elevation is in {datum}: the server added the correction of "
+            "{offset} m to the one in {source}.",
+            datum=datum_text({"gauge_zero_datum": hec.datum}),
+            offset=answers.shown(hec.zero),
+            source=source_datum,
+        )
     if hec.stage != "elevation":
         return tr(
             "The programs take a water level as an elevation: these metres above the "
@@ -145,12 +163,16 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         The module's context.
     show_lines : callable
         Takes the lines of the series shown.
+    show_datum : callable
+        Takes the height system of a level that is an elevation, where only the
+        station's own document gives it.
     """
 
     def __init__(
         self,
         context: Context,
         show_lines: Callable[[Lines], None],
+        show_datum: Callable[[str], None],
     ) -> None:
         super().__init__()
         self._base = context.base
@@ -158,6 +180,8 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         # repeats one of the two beside it; an older server refuses the option
         self._has_year_type = answers.is_since(context.service.version, 3, 18)
         self._show_lines = show_lines
+        self._show_datum = show_datum
+        self._level_datum: str | None = None
         self._asking = Latest(context.network)
         self._taking = Latest(context.network)
         self._datasets: Mapping[str, Dataset] = {}
@@ -324,7 +348,11 @@ class SeriesSection(QWidget):  # type: ignore[misc]
             self._name_box(name, box)
 
     def _name_box(self, name: str, box: QCheckBox) -> None:
-        box.setText(variable_text(name, self._definitions))
+        box.setText(
+            f"{name} — {level_heading().lower()}"
+            if name == "H" and self._level_datum
+            else variable_text(name, self._definitions)
+        )
         definition = self._definitions.get(name)
         box.setToolTip(definition.text if definition else name)
 
@@ -336,6 +364,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
     def set_station(self, station: Station, provider: Provider | None = None) -> None:
         """Ask what series there are of a station; its first one is then chosen."""
         self._station = station
+        self._level_datum = station.level_datum
         self.files.set_station(station, provider)
         self._offer_stages(station)
         self._offer_datasets(())
@@ -357,6 +386,21 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         zero = station.properties.get("gauge_zero_m")
         datum = datum_text(station.properties)
         self.stage.clear()
+        if self._level_datum:
+            self.stage.addItem(
+                tr("elevation [m a.s.l., {datum}]", datum=self._level_datum), "gauge"
+            )
+            if zero is not None and datum != self._level_datum:
+                self.stage.addItem(
+                    tr("elevation [m a.s.l., {datum}]", datum=datum), "elevation"
+                )
+            self.zero_text.setText(
+                tr(
+                    "The water level is already an elevation in {datum}.",
+                    datum=self._level_datum,
+                )
+            )
+            return
         if zero is None:
             self.stage.addItem(tr("elevation"), "elevation")
             self.stage.model().item(0).setEnabled(False)
@@ -390,6 +434,10 @@ class SeriesSection(QWidget):  # type: ignore[misc]
                 self._card = answers.read_card(answer.body)
             except AnswerError:
                 error = not_understood()
+        if self._card.level_datum and not self._level_datum:
+            self._level_datum = self._card.level_datum
+            self._offer_stages(self._station)
+            self._show_datum(self._level_datum)
         self.files.set_card(self._card, error)
         hours = (_HOURS,) if self._card.has_hours else ()
         self._offer_datasets((*self._station.datasets, *hours))
@@ -547,7 +595,9 @@ class SeriesSection(QWidget):  # type: ignore[misc]
     def _shown_page(self, answer: Answer) -> None:
         names = self._shown["variables"]
         assert isinstance(names, list)
-        page = self._read(answer, lambda body: answers.read_series(body, names))
+        page = self._read(
+            answer, lambda body: answers.read_series(body, names, self._level_datum)
+        )
         if page is None:
             self.more_button.setEnabled(True)
             return
@@ -556,7 +606,11 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         header = (
             tr("Time (UTC)") if page.is_hourly else tr("Date"),
             *(
-                f"{name} [{answers.unit_text(units[name])}]" if name in units else name
+                tr("H [m a.s.l. ({datum})]", datum=self._level_datum)
+                if name == "H" and self._level_datum
+                else f"{name} [{answers.unit_text(units[name])}]"
+                if name in units
+                else name
                 for name in names
             ),
         )
@@ -568,6 +622,12 @@ class SeriesSection(QWidget):  # type: ignore[misc]
             text += f" · {unverified_text()}"
         if dataset is not None and dataset.is_model:
             text += f" · {tr('output of a model, not observations')}"
+        if self._level_datum and "H" in names:
+            datum = self._level_datum
+            said = tr(
+                "The water level is already an elevation in {datum}.", datum=datum
+            )
+            text += f"\n{said}"
         self.status.setText(text)
         self._show_lines(page.lines)
 
@@ -682,7 +742,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
             tr("Copied for {program}.", program=self.program.currentText()),
             tr(
                 "Columns: {columns}",
-                columns=", ".join(hec_columns(hec)),
+                columns=", ".join(hec_columns(hec, self._level_datum)),
             ),
             tr("Rows: {count}", count=hec.count),
             tr("Start: {start} ({zone})", start=hec.start, zone=hec.time_zone),
@@ -696,7 +756,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
             *hec.notices,
         ]
         if hec.stage is not None:
-            parts.append(stage_text(hec))
+            parts.append(stage_text(hec, self._level_datum))
         if hec.unverified:
             parts.insert(1, unverified_text())
         self.hec_text.setText("\n".join(parts))

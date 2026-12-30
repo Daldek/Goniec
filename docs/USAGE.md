@@ -81,6 +81,12 @@ A variable has the name Obserwator's page gives it, such as „H — water level
 in „Measurement data” to read what it is. With many variables the list scrolls: untick those
 you do not need.
 
+Some providers give the water level as an elevation already, such as Syke at many gauges in
+Finland. Where Obserwator says so, the card and the table show metres above sea level with
+the name of the height system, such as „92.30 m a.s.l. (NN)”, and what the catalog adds for
+another system is a correction, not a gauge zero. The files, HEC's tables and the map layers
+keep the server's values and units.
+
 „Measurement data” opens on the year of the station's newest value. The line above the table says when
 the values are unverified, or the output of a model and not observations. The column
 „Remarks” is there when a value shown needs one:
@@ -122,6 +128,8 @@ When the server does not answer, the panel shows what it served last and says wh
   „Stage” is an elevation in the height system of the gauge zero where the station has one;
   without a zero, as at ČHMÚ's gauges, only metres above it can be had. The DSS file does
   not say which of the two it holds.
+  Where the level is an elevation already, „Stage” has its own height system first and, with
+  the correction the server adds, the other one.
   „Time zone” is that of the start and the end of an hourly table: UTC, or UTC+01:00 all year,
   which is Polish winter time and an hour behind the clock in summer. The values are those of
   the same hours in either.

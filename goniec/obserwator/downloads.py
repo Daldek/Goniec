@@ -652,7 +652,10 @@ class Downloads(QWidget):  # type: ignore[misc]
         offers: list[_Offer] = []
         for name in ("Q", "H"):
             if daily is not None and name in held[daily].spans:
-                text = words.variable_label(name, self._definitions)
+                if name == "H" and (station.level_datum or card.level_datum):
+                    text = words.level_heading().lower()
+                else:
+                    text = words.variable_label(name, self._definitions)
                 text = tr("{variable}, daily values", variable=text)
                 offers.append((text, name, held[daily].hydro_years(name)))
         for result in self._analyses or ():

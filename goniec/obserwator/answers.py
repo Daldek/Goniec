@@ -2,7 +2,7 @@
 
 The collections of its OGC API (GeoJSON) and the results of its commands
 (``obserwator-result/1``) become plain data. Nothing is computed: a value, a unit, a
-stamp and a HEC table are the server's.
+stamp and a HEC table are the server's; an elevation of the water is written in metres.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import unicodedata
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from decimal import Decimal
 from functools import cached_property
 from math import cos, hypot, radians
 from typing import Any
@@ -125,6 +126,11 @@ class Station:
     def river(self) -> str:
         """The river or lake; empty without one."""
         return self.properties.get("river") or ""
+
+    @property
+    def level_datum(self) -> str | None:
+        """The height system in which H is an elevation already; None for a gauge's."""
+        return self.properties.get("level_datum") or None
 
     @cached_property
     def datasets(self) -> tuple[str, ...]:
@@ -537,12 +543,15 @@ class Card:
         The series that hold it, in the server's order.
     has_profiles : bool
         Whether the server holds depth profiles of it.
+    level_datum : str or None
+        As `Station.level_datum`.
     """
 
     has_hours: bool = False
     last_days: Mapping[str, str] = field(default_factory=dict)
     series: tuple[SeriesFile, ...] = ()
     has_profiles: bool = False
+    level_datum: str | None = None
 
 
 def read_card(body: bytes) -> Card:
@@ -568,6 +577,7 @@ def read_card(body: bytes) -> Card:
             last_days,
             tuple(series),
             bool(result.get("profiles")),
+            (result.get("properties") or {}).get("level_datum") or None,
         )
 
     return reading(read, body)
@@ -690,15 +700,25 @@ class SeriesPage:
     lines: Lines
 
 
-def read_series(body: bytes, variables: Sequence[str]) -> SeriesPage:
-    """Read a page of ``series read`` with these variables as its columns."""
+def read_series(
+    body: bytes, variables: Sequence[str], level_datum: str | None = None
+) -> SeriesPage:
+    """Read a page of ``series read`` with these variables as its columns.
+
+    H of a station with a `Station.level_datum` is an elevation: in metres.
+    """
 
     def read(document: Any) -> SeriesPage:
         rows, remarks, tiers = [], [], set()
         for record in _result(document):
             measured = [record["measurements"].get(name) or {} for name in variables]
             tiers |= {each["tier"] for each in measured if each.get("tier")}
-            values = (shown(each.get("value")) for each in measured)
+            values = (
+                level_metres(each.get("value"))
+                if level_datum and name == "H" and each.get("unit", "cm") == "cm"
+                else shown(each.get("value"))
+                for name, each in zip(variables, measured)
+            )
             rows.append((_stamp(record), *values))
             remarks.append(tuple(_remarks(variables, measured)))
         page = document.get("page") or {}
@@ -740,6 +760,13 @@ def shown(value: object) -> str:
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     return str(value)
+
+
+def level_metres(value: int | float | None) -> str:
+    """Return an elevation the server gives in centimetres in metres: ``92.30``."""
+    if value is None:
+        return ""
+    return format(Decimal(shown(value)).scaleb(-2), "f")
 
 
 @dataclass(frozen=True)

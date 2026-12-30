@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from functools import partial
 
 from qgis.PyQt.QtCore import pyqtSignal
@@ -53,6 +54,7 @@ class StationCard(QWidget):  # type: ignore[misc]
         self._datasets: Mapping[str, Dataset] = {}
         self._definitions: Mapping[str, Definition] = {}
         self._is_live = self._has_current = False
+        self._detailed_datum: str | None = None
 
         self.back_button = button(tr("Stations"), "", self.left.emit)
         self.center_button = QPushButton(tr("Show on the map"))
@@ -80,7 +82,9 @@ class StationCard(QWidget):  # type: ignore[misc]
             self._current_card.body.addWidget(self.current)
             self.cards.append(self._current_card)
         if "series" in capabilities:
-            self.series = SeriesSection(context, partial(show_lines, "series"))
+            self.series = SeriesSection(
+                context, partial(show_lines, "series"), self._show_datum
+            )
             card = Card(tr("Measurement data"), True)
             card.body.addWidget(self.series)
             files = Card(tr("Download"), False)
@@ -119,6 +123,7 @@ class StationCard(QWidget):  # type: ignore[misc]
     ) -> None:
         """Show a station: its description, its latest values and its series."""
         self.station = station
+        self._detailed_datum = None
         self.title.setText(station.name)
         self.river.setText(station.river)
         self.river.setVisible(bool(station.river))
@@ -146,12 +151,26 @@ class StationCard(QWidget):  # type: ignore[misc]
         if self.series is not None:
             self.series.files.set_provider(provider)
 
+    def _show_datum(self, datum: str) -> None:
+        """Show the level as an elevation: only the station's own document says so."""
+        self._detailed_datum = datum
+        self._describe()
+        self._ask_current()
+
     def leave_station(self) -> None:
         """Drop what is under way, as a person goes back to the list."""
         self.station = None
         self._ask_current()
         if self.series is not None:
             self.series.leave_station()
+
+    def _detailed_station(self, station: Station) -> Station:
+        if self._detailed_datum:
+            return replace(
+                station,
+                properties={**station.properties, "level_datum": self._detailed_datum},
+            )
+        return station
 
     def set_live(self, is_live: bool) -> None:
         """Show the current measurements, or ask for none."""
@@ -164,7 +183,9 @@ class StationCard(QWidget):  # type: ignore[misc]
         if self.current is None:
             return
         if self._is_live and self.station is not None:
-            self.current.set_station(self.station, self._has_current)
+            self.current.set_station(
+                self._detailed_station(self.station), self._has_current
+            )
         else:
             self.current.drop()
 
@@ -188,7 +209,7 @@ class StationCard(QWidget):  # type: ignore[misc]
         if self.station is None:
             return
         self.about = described(
-            self.station,
+            self._detailed_station(self.station),
             Registry(self._definitions, self._datasets),
         )
         while self._about.rowCount():

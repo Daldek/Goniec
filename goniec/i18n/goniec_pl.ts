@@ -80,6 +80,10 @@
             <translation>Temperatura powietrza</translation>
         </message>
         <message>
+            <source>Alarm level</source>
+            <translation>Stan alarmowy</translation>
+        </message>
+        <message>
             <source>Alarm level [cm]</source>
             <translation>Stan alarmowy [cm]</translation>
         </message>
@@ -250,6 +254,14 @@
         <message>
             <source>Copy to Hydrolog</source>
             <translation>Kopiuj do Hydrologa</translation>
+        </message>
+        <message>
+            <source>Correction from {datum} to {other} [cm]</source>
+            <translation>Poprawka z układu {datum} do {other} [cm]</translation>
+        </message>
+        <message>
+            <source>Correction from {datum} to {other} [m]</source>
+            <translation>Poprawka z układu {datum} do {other} [m]</translation>
         </message>
         <message>
             <source>Current measurements</source>
@@ -496,6 +508,10 @@
             <translation>Jednolita część wód podziemnych (JCWPd)</translation>
         </message>
         <message>
+            <source>H [m a.s.l. ({datum})]</source>
+            <translation>H [m n.p.m. ({datum})]</translation>
+        </message>
+        <message>
             <source>HEC-HMS takes one table at a time: leave H or Q ticked, not both.</source>
             <translation>HEC-HMS przyjmuje jedną tabelę naraz: zostaw zaznaczone H albo Q, nie oba.</translation>
         </message>
@@ -516,6 +532,10 @@
             <translation>Opad intensywny (≥ 3,2 mm w 10 min)</translation>
         </message>
         <message>
+            <source>Height system of the water level</source>
+            <translation>Układ wysokości rzędnej zwierciadła wody</translation>
+        </message>
+        <message>
             <source>Highest daily precipitation</source>
             <translation>Maksymalny opad dobowy</translation>
         </message>
@@ -534,6 +554,10 @@
         <message>
             <source>Highest level, last day</source>
             <translation>Najwyższy stan, ostatni dzień</translation>
+        </message>
+        <message>
+            <source>Highest water surface elevation</source>
+            <translation>Najwyższa rzędna zwierciadła wody</translation>
         </message>
         <message>
             <source>Homogeneity of the annual maxima</source>
@@ -734,6 +758,10 @@
         <message>
             <source>Lowest level, last day</source>
             <translation>Najniższy stan, ostatni dzień</translation>
+        </message>
+        <message>
+            <source>Lowest water surface elevation</source>
+            <translation>Najniższa rzędna zwierciadła wody</translation>
         </message>
         <message>
             <source>Main river basin</source>
@@ -1324,6 +1352,10 @@
             <translation>Rzędna zawiera zero wodowskazu {zero} m n.p.m. Jeśli zero kiedyś zmieniono, starsze wartości są przesunięte o tę różnicę.</translation>
         </message>
         <message>
+            <source>The elevation is in {datum}: the server added the correction of {offset} m to the one in {source}.</source>
+            <translation>Rzędna jest w układzie {datum}: do podanej w układzie {source} serwer dodał poprawkę {offset} m.</translation>
+        </message>
+        <message>
             <source>The file was not saved: {why}</source>
             <translation>Pliku nie zapisano: {why}</translation>
         </message>
@@ -1438,6 +1470,10 @@ CSV to długa tabela, wiersz na jedną wartość wyniku; JSON podaje też opcje 
         <message>
             <source>The terms of service are not accepted, so Goniec shows no data.</source>
             <translation>Regulamin nie jest zaakceptowany, dlatego Goniec nie pokazuje danych.</translation>
+        </message>
+        <message>
+            <source>The water level is already an elevation in {datum}.</source>
+            <translation>Dostawca podaje poziom wody jako rzędną zwierciadła w układzie {datum}.</translation>
         </message>
         <message>
             <source>This address is no server of a Nogat tool.</source>
@@ -1556,6 +1592,10 @@ CSV to długa tabela, wiersz na jedną wartość wyniku; JSON podaje też opcje 
             <translation>Kod WMO</translation>
         </message>
         <message>
+            <source>Warning level</source>
+            <translation>Stan ostrzegawczy</translation>
+        </message>
+        <message>
             <source>Warning level [cm]</source>
             <translation>Stan ostrzegawczy [cm]</translation>
         </message>
@@ -1582,6 +1622,10 @@ CSV to długa tabela, wiersz na jedną wartość wyniku; JSON podaje też opcje 
         <message>
             <source>Water state: read from the provider</source>
             <translation>Strefa stanu wody: odczytano od dostawcy</translation>
+        </message>
+        <message>
+            <source>Water surface elevation</source>
+            <translation>Rzędna zwierciadła wody</translation>
         </message>
         <message>
             <source>Water table at rest [m below ground]</source>
@@ -2010,6 +2054,10 @@ CSV to długa tabela, wiersz na jedną wartość wyniku; JSON podaje też opcje 
         <message>
             <source>{shown} of {total}</source>
             <translation>{shown} z {total}</translation>
+        </message>
+        <message>
+            <source>{value} m a.s.l. ({datum})</source>
+            <translation>{value} m n.p.m. ({datum})</translation>
         </message>
         <message>
             <source>{variable}, daily values</source>

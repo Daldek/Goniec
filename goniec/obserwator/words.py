@@ -5,13 +5,14 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 from qgis.core import QgsCoordinateReferenceSystem
 
 from goniec.obserwator import answers, symbols
 from goniec.obserwator.answers import Dataset, Definition, Provider, Station
 from goniec.obserwator.facts import taken_apart
-from goniec.shell.texts import tr
+from goniec.shell.texts import language, tr
 
 
 @dataclass(frozen=True)
@@ -148,6 +149,7 @@ def property_text(name: str) -> str:
         "gauge_zero_m": tr("Gauge zero [m]"),
         "gauge_zero_datum": tr("Datum of the gauge zero"),
         "gauge_zero_vertical_crs": tr("Datum of the gauge zero"),
+        "level_datum": tr("Height system of the water level"),
         "elevation_m": tr("Elevation [m]"),
         "active": tr("Active"),
         "established_year": tr("Established"),
@@ -243,6 +245,18 @@ def datum_text(properties: Mapping[str, object]) -> str:
         if properties.get(name):
             return value_text(name, properties[name])
     return tr("unknown height system")
+
+
+def level_heading() -> str:
+    """Return the name of a level that is an elevation already."""
+    return tr("Water surface elevation")
+
+
+def level_value(metres: str, datum: str) -> str:
+    """Return an elevation of the water as a person writes it: „92,30 m n.p.m. (NN)”."""
+    if language() == "pl":
+        metres = metres.replace(".", ",")
+    return tr("{value} m a.s.l. ({datum})", value=metres, datum=datum)
 
 
 def variable_words(name: str, definitions: Mapping[str, Definition]) -> str:
@@ -540,17 +554,61 @@ _LEFT_OUT = (
 """Properties that are keys of the server, not words for a person, or shown already."""
 
 
+def _elevations() -> dict[str, str]:
+    """Return the levels of a catalog as elevations, not readings of a gauge."""
+    return {
+        "warning_level_cm": tr("Warning level"),
+        "alarm_level_cm": tr("Alarm level"),
+        "absolute_min_level_cm": tr("Lowest water surface elevation"),
+        "absolute_max_level_cm": tr("Highest water surface elevation"),
+    }
+
+
 def described(station: Station, registry: Registry) -> list[tuple[str, str]]:
     """Return the properties of a station that say something to a person, in words.
 
     Those of its heading are left out.
     """
     flat = taken_apart(station.properties)
+    datum = station.level_datum
     rows = []
     for name, value in flat.items():
         if value in (None, "", {}) or name in _LEFT_OUT:
             continue
         if name == "gauge_zero_vertical_crs" and flat.get("gauge_zero_datum"):
             continue  # the older name gives the same datum in the provider's word
-        rows.append((property_text(name), value_text(name, value, registry)))
+        row = (property_text(name), value_text(name, value, registry))
+        if datum is None:
+            rows.append(row)
+        elif told := _as_elevation(name, row, flat, datum):
+            rows.append(told)
     return rows
+
+
+def _as_elevation(
+    name: str, row: tuple[str, str], flat: Mapping[str, Any], datum: str
+) -> tuple[str, str] | None:
+    """Return a row of a station whose level is an elevation already.
+
+    What the catalog calls the zero of a gauge is there the correction from its height
+    system to another; None for one that says nothing more.
+    """
+    if name == "gauge_zero_m":
+        other = datum_text(flat)
+        if other == datum:
+            return None
+        return tr(
+            "Correction from {datum} to {other} [m]", datum=datum, other=other
+        ), row[1]
+    if name in ("gauge_zero_datum", "gauge_zero_vertical_crs"):
+        return None
+    if found := _ZERO.fullmatch(name):
+        other = found[1].upper()
+        if other in (datum, flat.get("gauge_zero_datum")):
+            return None  # none, or the one in metres again
+        return tr(
+            "Correction from {datum} to {other} [cm]", datum=datum, other=other
+        ), row[1]
+    if title := _elevations().get(name):
+        return title, level_value(answers.level_metres(flat[name]), datum)
+    return row

@@ -144,9 +144,16 @@ class CurrentValues(QWidget):  # type: ignore[misc]
         now = datetime.now(timezone.utc)
         self.values = []
         for number, each in enumerate(current.readings):
+            datum = self._station.level_datum if self._station else None
+            name = words.variable_words(each.variable, self.definitions)
+            text = f"{answers.shown(each.value)} {answers.unit_text(each.unit)}".strip()
+            if datum and each.variable == "H":
+                name = words.level_heading()
+                if each.unit == "cm" and each.value is not None:
+                    text = words.level_value(answers.level_metres(each.value), datum)
             row = (
-                words.variable_words(each.variable, self.definitions),
-                f"{answers.shown(each.value)} {answers.unit_text(each.unit)}".strip(),
+                name,
+                text,
                 f"{answers.time_text(each.time)} UTC",
             )
             self.values.append(row)
