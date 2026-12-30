@@ -141,8 +141,9 @@ When the server does not answer, the panel shows what it served last and says wh
   service on a server that has a Hydrolog too. The „i” beside the title says where Hydrolog
   takes it.
 - QGIS works on while a file comes, and „Cancel” stops it. The file is in its place only when
-  it is whole: a download that fails, or that you stop, leaves the former file as it was.
-  Going back to the list or to another station stops it too.
+  it is whole: a download that fails, or that you stop, leaves the former file as it was. So
+  does an empty answer, a web page, such as the login of a hotel's network, and a redirect to
+  another address. Going back to the list or to another station stops it too.
 
 The clipboard holds the values only: name their sources, which the strip shows, where you
 use them.

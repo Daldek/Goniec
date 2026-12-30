@@ -1436,6 +1436,18 @@
             <translation>Serwis nie ma zapisanych analiz tej stacji.</translation>
         </message>
         <message>
+            <source>The server leads to another address, where Goniec does not follow.</source>
+            <translation>Serwer odsyła pod inny adres, a Goniec tam nie przechodzi.</translation>
+        </message>
+        <message>
+            <source>The server sent a web page in place of the file.</source>
+            <translation>Zamiast pliku serwer przysłał stronę internetową.</translation>
+        </message>
+        <message>
+            <source>The server sent an empty file.</source>
+            <translation>Serwer przysłał pusty plik.</translation>
+        </message>
+        <message>
             <source>The station's measurements</source>
             <translation>Pomiary stacji</translation>
         </message>

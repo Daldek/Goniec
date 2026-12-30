@@ -11,8 +11,9 @@ All notable changes to Goniec. The format follows
 - „Download” offers what Obserwator's page does: each series of the station as CSV, JSON or
   Parquet with its version, licence and terms, the stored results of the analyses, the
   hand-off to Hydrolog, and the command that makes the same file. HEC's forms stand there
-  too. A download can be cancelled, and one that does not end leaves no half file. The
-  table and the CSV of the days chosen stay in „Measurement data”.
+  too. A download can be cancelled, and one that does not end leaves no half file; an empty
+  answer, a web page and another server's answer never replace a file. The table and the CSV
+  of the days chosen stay in „Measurement data”.
 - Where a provider's water level is an elevation already (Obserwator's `level_datum`), the
   station shows it as one, in metres with its height system, and calls the correction to
   another system no gauge zero. Files, HEC's tables and layers keep the server's values.

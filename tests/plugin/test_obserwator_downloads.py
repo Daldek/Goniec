@@ -335,6 +335,40 @@ def test_a_refused_file_says_why_and_leaves_the_former_one(
     assert list(saved(folder).values()) == [b"of yesterday"]
 
 
+@pytest.mark.parametrize(
+    ("body", "status", "headers", "told"),
+    [
+        (b"", 200, {}, "empty"),
+        (b"<html>", 200, {"Content-Type": "Text/HTML; charset=utf-8"}, "web page"),
+        (b"", 302, {"Location": f"https://{FRONT}/elsewhere"}, "another address"),
+    ],
+)
+def test_what_is_no_file_leaves_the_former_one(
+    module: ObserwatorModule,
+    replay: Replay,
+    folder: Path,
+    body: bytes,
+    status: int,
+    headers: dict[str, str],
+    told: str,
+) -> None:
+    given = {
+        name: value.replace(f"https://{FRONT}", replay.url(FRONT))
+        for name, value in headers.items()
+    }
+    replay.put(FRONT, "/elsewhere", b"of another server")
+    replay.put(SITE, "/api/v1/series/export", body, status, given)
+    files = offered(module, GAUGE).series_files
+    (folder / files.name.text()).write_bytes(b"of yesterday")
+
+    files.save.click()
+    until(files.transfer.cancel.isHidden)
+
+    assert told in files.transfer.status.text()
+    assert list(saved(folder).values()) == [b"of yesterday"]
+    assert not [each for each in replay.asked() if each.path == "/elsewhere"]
+
+
 def test_a_place_that_cannot_be_written_is_told_before_anything_is_asked(
     module: ObserwatorModule, replay: Replay, folder: Path
 ) -> None:
@@ -359,7 +393,7 @@ def halting() -> Iterator[tuple[str, threading.Event]]:
             pass
 
         def do_GET(self) -> None:  # noqa: N802
-            self.send_response(200)
+            self.send_response(500 if self.path == "/error" else 200)
             self.send_header("Content-Length", "1000000")
             self.end_headers()
             self.wfile.write(b"x" * 200_000)
@@ -374,6 +408,21 @@ def halting() -> Iterator[tuple[str, threading.Event]]:
     server.shutdown()
     server.server_close()
     thread.join()
+
+
+def test_a_long_error_is_not_read_to_its_end(
+    halting: tuple[str, threading.Event], tmp_path: Path, qgis_app: Any
+) -> None:
+    address = halting[0].replace("/file", "/error")
+    told: list[tuple[str, str]] = []
+    path = str(tmp_path / "series.csv")
+
+    network = Network(address)
+    network.download(address, path, lambda *end: told.append(end))
+    until(lambda: told)  # while the server still sends
+
+    assert told == [("", "The download failed.")]
+    assert not list(tmp_path.iterdir())
 
 
 @pytest.mark.parametrize("how", ["cancelled", "broken off", "disconnected"])

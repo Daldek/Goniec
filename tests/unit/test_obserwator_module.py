@@ -369,6 +369,15 @@ def test_an_elevation_in_centimetres_is_written_in_metres(
     assert level_metres(centimetres) == metres
 
 
+def test_a_directory_that_cannot_be_written_keeps_nothing(tmp_path: Path) -> None:
+    (tmp_path / "goniec").write_text("a file where the directory would be")
+    kept = Kept(tmp_path / "goniec")
+
+    kept.keep("https://example.org/a", b"1")
+
+    assert kept.last("https://example.org/a") is None
+
+
 def test_a_kept_answer_is_the_last_one_byte_for_byte(tmp_path: Path) -> None:
     kept = Kept(tmp_path / "goniec")
     assert kept.last("https://example.org/a") is None

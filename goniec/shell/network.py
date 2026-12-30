@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from qgis.core import (
     QgsApplication,
@@ -41,6 +42,7 @@ _SERVER_ERRORS = (
     QNetworkReply.NetworkError.UnknownServerError,
 )
 """Qt's errors of the statuses from 500."""
+_Redirects = QNetworkRequest.RedirectPolicy
 
 
 @dataclass(frozen=True)
@@ -114,6 +116,8 @@ def _failure(reply: QNetworkReply) -> str:
         return tr("The server did not answer in time.")
     if error == kinds.ContentNotFoundError:
         return tr("The server has nothing at this address.")
+    if error == kinds.InsecureRedirectError:
+        return tr("The server leads to another address, where Goniec does not follow.")
     if error in _SERVER_ERRORS:
         return tr("The server cannot answer now. Try again later.")
     words: str = reply.errorString()
@@ -150,11 +154,26 @@ def written(path: str, content: bytes) -> tuple[str, str]:
         and file.commit()
     ):
         return path, ""
-    return "", _not_saved(file)
+    error = _not_saved(file)
+    _drop(file)
+    return "", error
 
 
 def _not_saved(file: QSaveFile) -> str:
     return tr("The file was not saved: {why}", why=file.errorString())
+
+
+def _drop(file: QSaveFile) -> None:
+    """Take away at once what was written of a file, and leave its place as it was."""
+    if file.isOpen():
+        file.cancelWriting()
+        file.commit()  # it closes the cancelled file and takes it away
+
+
+def _is_page(reply: QNetworkReply) -> bool:
+    """Tell whether an answer is a web page, such as that of a network's login."""
+    kind = bytes(reply.rawHeader(b"Content-Type")).lower()
+    return kind.startswith((b"text/html", b"application/xhtml+xml"))
 
 
 _PROBLEM = 64 * 1024
@@ -181,8 +200,9 @@ class _Download:
     def _finish(self, path: str, error: str) -> None:
         if self._file is None:
             return
-        # Qt drops what was written of a file that is not committed
-        self._file = None
+        file, self._file = self._file, None
+        if not path:
+            _drop(file)
         self._reply.abort()
         self._reply.deleteLater()
         self._done(path, error)
@@ -196,17 +216,23 @@ class _Download:
         failed = reply.error() != QNetworkReply.NetworkError.NoError
         if failed or status != 200:
             self._problem += bytes(data)[: _PROBLEM - len(self._problem)]
-            if reply.isFinished():
+            if reply.isFinished() or len(self._problem) == _PROBLEM:
                 error = _failure(reply) if failed else tr("The download failed.")
                 url, headers = reply.url().toString(), _headers(reply)
                 answer = Answer(url, status, headers, self._problem, error)
                 self._finish("", why(answer))
-        elif file.write(data) != data.size() or (
-            reply.isFinished() and not file.commit()
-        ):
+        elif _is_page(reply):
+            text = tr("The server sent a web page in place of the file.")
+            self._finish("", text)
+        elif file.write(data) != data.size():
             self._finish("", _not_saved(file))
         elif reply.isFinished():
-            self._finish(file.fileName(), "")
+            if not file.pos():
+                self._finish("", tr("The server sent an empty file."))
+            elif file.commit():
+                self._finish(file.fileName(), "")
+            else:
+                self._finish("", _not_saved(file))
 
 
 class _LayerRequest(QgsNetworkContentFetcherTask):  # type: ignore[misc]
@@ -281,16 +307,18 @@ class Network(QObject):  # type: ignore[misc]
         """Return the authentication for an address: the connection's own only."""
         return self._authcfg if origin(url) == self._origin else ""
 
-    def _request(self, url: str) -> QNetworkRequest:
+    def _request(
+        self, url: str, redirects: Any = _Redirects.NoLessSafeRedirectPolicy
+    ) -> QNetworkRequest:
         request = QNetworkRequest(QUrl(url))
         request.setRawHeader(b"Accept-Language", language().encode())
-        policy = QNetworkRequest.RedirectPolicy.NoLessSafeRedirectPolicy
         if authcfg := self.authcfg_for(url):
-            # Qt repeats the headers of the authentication at the new address
-            policy = QNetworkRequest.RedirectPolicy.SameOriginRedirectPolicy
+            if redirects == _Redirects.NoLessSafeRedirectPolicy:
+                # Qt repeats the headers of the authentication at the new address
+                redirects = _Redirects.SameOriginRedirectPolicy
             QgsApplication.authManager().updateNetworkRequest(request, authcfg)
         request.setAttribute(
-            QNetworkRequest.Attribute.RedirectPolicyAttribute, _number(policy)
+            QNetworkRequest.Attribute.RedirectPolicyAttribute, _number(redirects)
         )
         return request
 
@@ -316,14 +344,15 @@ class Network(QObject):  # type: ignore[misc]
     ) -> Callable[[], None] | None:
         """Put an answer into a file as it arrives, untouched and only whole.
 
-        `then` gets its path, or none and why there is no file. Return a way to stop,
+        An empty answer, a web page and one of another address are no file. `then` gets
+        its path, or none and why there is no file. Return a way to stop,
         after which `then` gets neither; None where the file cannot be written.
         """
         file = QSaveFile(path)
         if not file.open(QIODevice.OpenModeFlag.WriteOnly):
             then("", _not_saved(file))
             return None
-        request = self._request(url)
+        request = self._request(url, _Redirects.SameOriginRedirectPolicy)
         request.setAttribute(QNetworkRequest.Attribute.CacheSaveControlAttribute, False)
 
         def done(path: str, error: str) -> None:
