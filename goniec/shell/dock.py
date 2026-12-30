@@ -299,12 +299,14 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         if tab is None or self._network is None or self._connection is None:
             QDesktopServices.openUrl(QUrl(ISSUES))
             return
+        address = f"{tab.service.gui}api/feedback"
         self.feedback = FeedbackDialog(
             self,
             tab.service.name,
+            urlsplit(address).netloc,
             tab.module.shown_station() if tab.module else None,
             surroundings(self._iface, self._connection.address),
-            partial(self._network.post, f"{tab.service.gui}api/feedback"),
+            partial(self._network.post, address),
         )
         self.feedback.accepted.connect(self._thank)
         self.feedback.open()

@@ -332,13 +332,7 @@ class Network(QObject):  # type: ignore[misc]
     ) -> Callable[[], None]:
         """Ask for an address; return a way to stop, after which `then` gets nothing."""
         reply = QgsNetworkAccessManager.instance().get(self._request(url))
-        self._wait_for(reply, then)
-
-        def cancel() -> None:
-            if self._pending.pop(reply, None) is not None:
-                reply.abort()
-
-        return cancel
+        return self._wait_for(reply, then)
 
     def download(
         self, url: str, path: str, then: Callable[[str, str], None]
@@ -369,16 +363,29 @@ class Network(QObject):  # type: ignore[misc]
 
     def post(
         self, url: str, document: Mapping[str, object], then: Callable[[Answer], None]
-    ) -> None:
-        """Send a document that a person wants sent, and give the answer to `then`."""
-        request = self._request(url)
+    ) -> Callable[[], None]:
+        """Send a document that a person wants sent, and give the answer to `then`.
+
+        Return a way to stop, after which `then` gets nothing.
+        """
+        # Qt follows a redirect with a GET, whose answer says nothing of the document
+        request = self._request(url, _Redirects.ManualRedirectPolicy)
         request.setRawHeader(b"Content-Type", b"application/json")
         body = json.dumps(document, ensure_ascii=False).encode()
-        self._wait_for(QgsNetworkAccessManager.instance().post(request, body), then)
+        reply = QgsNetworkAccessManager.instance().post(request, body)
+        return self._wait_for(reply, then)
 
-    def _wait_for(self, reply: QNetworkReply, then: Callable[[Answer], None]) -> None:
+    def _wait_for(
+        self, reply: QNetworkReply, then: Callable[[Answer], None]
+    ) -> Callable[[], None]:
         self._pending[reply] = then
         reply.finished.connect(lambda: self._finished(reply))
+
+        def cancel() -> None:
+            if self._pending.pop(reply, None) is not None:
+                reply.abort()
+
+        return cancel
 
     def get_as_layer(self, url: str, then: Callable[[Answer], None]) -> None:
         """Ask as QGIS's layers do, to learn whether a layer would get its data.

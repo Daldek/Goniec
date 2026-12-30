@@ -44,8 +44,8 @@ All notable changes to Goniec. The format follows
   and the storm sewers as QGIS's own tile layers, in the colours of
   Hydrograf's map, in a group of their own under the stations.
 - „Send feedback”, in the panel and in the menu: a report to the operator of the service, as
-  from its page, with the versions, the system and the state of the map, all shown before
-  it is sent.
+  from its page, with the versions, the system, the state of the map and the address it goes
+  to, all shown before it is sent.
 - Any set of services behind an address, a tab each with its own terms of service. One the
   operator adds appears in an open panel by itself, one in a break opens when it is back, and
   one taken away leaves its layers in the project, with a sign beside them. A server that

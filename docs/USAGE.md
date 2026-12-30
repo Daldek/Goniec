@@ -255,9 +255,10 @@ service was away then, open the project again.
 ## Reporting a bug or an idea
 
 The speech bubble at the top of the panel, or „Plugins → Goniec → Send feedback…”, opens a
-form as on Obserwator's page. The report goes to the operator of the service shown. With
-your text go the versions of Goniec and QGIS, the operating system, the coordinate system,
-the scale and Goniec's layers of the map, and the open station; the form shows them all.
+form as on Obserwator's page. The report goes to the operator of the service shown, to the
+server the form names; closing the form stops one that is on its way. With your text go the
+versions of Goniec and QGIS, the operating system, the coordinate system, the scale and
+Goniec's layers of the map, and the open station; the form shows them all.
 Where no service takes reports, the button opens the
 [issues on GitHub](https://github.com/Daldek/Goniec/issues).
 

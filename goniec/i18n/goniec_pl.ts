@@ -348,8 +348,8 @@
             <translation>Głębokości pomiarów [m]</translation>
         </message>
         <message>
-            <source>Describe a bug or an idea. The report goes to the operator of {name}.</source>
-            <translation>Opisz błąd lub pomysł. Zgłoszenie trafi do operatora serwisu {name}.</translation>
+            <source>Describe a bug or an idea. The report goes to the operator of {name}, to the server {host}.</source>
+            <translation>Opisz błąd lub pomysł. Zgłoszenie trafi do operatora serwisu {name}, na serwer {host}.</translation>
         </message>
         <message>
             <source>Describe what happened or what could be better…</source>
@@ -1422,6 +1422,10 @@
         <message>
             <source>The server did not answer in time.</source>
             <translation>Serwer nie odpowiedział na czas.</translation>
+        </message>
+        <message>
+            <source>The server did not say that it saved it.</source>
+            <translation>Serwer nie potwierdził, że je zapisał.</translation>
         </message>
         <message>
             <source>The server does not answer. You see what it served on {date}.</source>

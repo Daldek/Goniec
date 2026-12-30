@@ -68,26 +68,31 @@ class FeedbackDialog(QDialog):  # type: ignore[misc]
         The panel.
     service : str
         The name of the service whose operator gets the report.
+    host : str
+        The server it goes to.
     station : str or None
         The code of the station the panel shows.
     parameters : Mapping
         What `surroundings` says.
     send : callable
-        Sends the report and gives the answer to its second argument.
+        Sends the report, gives the answer to its second argument and returns a way to
+        stop.
     """
 
     def __init__(
         self,
         parent: QWidget,
         service: str,
+        host: str,
         station: str | None,
         parameters: Mapping[str, str],
-        send: Callable[[dict[str, Any], Callable[[Answer], None]], None],
+        send: Callable[[dict[str, Any], Callable[[Answer], None]], Callable[[], None]],
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("Send feedback"))
         self.resize(460, 480)
         self._send = send
+        self._cancel: Callable[[], None] | None = None
         self._context = {
             "view": "goniec",
             "station": station,
@@ -126,8 +131,9 @@ class FeedbackDialog(QDialog):  # type: ignore[misc]
             label(
                 tr(
                     "Describe a bug or an idea. The report goes to the operator of "
-                    "{name}.",
+                    "{name}, to the server {host}.",
                     name=service,
+                    host=host,
                 )
             )
         )
@@ -147,19 +153,32 @@ class FeedbackDialog(QDialog):  # type: ignore[misc]
         self.counter.setText(
             tr("{count} of {most} characters", count=len(text), most=MESSAGE_MAX)
         )
-        self.send_button.setEnabled(bool(text.strip()) and len(text) <= MESSAGE_MAX)
+        is_good = bool(text.strip()) and len(text) <= MESSAGE_MAX
+        self.send_button.setEnabled(is_good and self._cancel is None)
 
     def _submit(self) -> None:
-        self.send_button.setEnabled(False)
         self.fault.hide()
         text = self.message.toPlainText().strip()
-        self._send({"message": text, "context": self._context}, self._sent)
+        self._cancel = self._send(
+            {"message": text, "context": self._context}, self._sent
+        )
+        self.message.setReadOnly(True)
+        self._typed()
 
     def _sent(self, answer: Answer) -> None:
         """Close with a thank-you; else say why, and keep the text."""
-        if not answer.error:
+        self._cancel = None
+        if not answer.error and answer.status is not None and answer.status // 100 == 2:
             self.accept()
             return
-        self.fault.setText(tr("The report was not sent. {why}", why=why(answer)))
+        reason = why(answer) or tr("The server did not say that it saved it.")
+        self.fault.setText(tr("The report was not sent. {why}", why=reason))
         self.fault.show()
-        self.send_button.setEnabled(True)
+        self.message.setReadOnly(False)
+        self._typed()
+
+    def reject(self) -> None:
+        """Close the form; a report under way is not sent any more."""
+        if self._cancel is not None:
+            self._cancel()
+        super().reject()

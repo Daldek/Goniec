@@ -151,6 +151,36 @@ def test_a_report_goes_to_the_service_with_what_the_form_shows(
     assert context["parameters"]["qgis"] == Qgis.QGIS_VERSION
 
 
+def test_a_report_is_sent_once_and_not_after_the_form_is_closed(
+    dock: GoniecDock, window: Window, replay: Replay
+) -> None:
+    path = "/api/feedback"
+    replay.put(SITE, path, "", 302, {"Location": replay.url(SITE, "/login")})
+    replay.put(SITE, "/login", "{}")
+    opened(dock).feedback_button.click()
+    form = dock.feedback
+    assert form is not None
+    host = urlsplit(replay.url(SITE)).netloc
+    assert [each for each in form.findChildren(QLabel) if host in each.text()]
+
+    form.message.setPlainText("a")
+    form.send_button.click()
+    form.message.setPlainText("ab")
+    assert not form.send_button.isEnabled()
+    until(lambda: not form.fault.isHidden())  # a page it leads to saved nothing
+    assert "did not say" in form.fault.text()
+    assert "/login" not in [each.path for each in replay.asked()]
+
+    replay.put(SITE, path, '{"id": 21, "status": "ok"}')
+    assert dock._network is not None
+    form.send_button.click()
+    assert dock._network._pending
+    form.reject()
+    assert not dock._network._pending
+    settle()
+    assert window.bar.currentItem() is None
+
+
 def test_a_text_too_long_for_the_service_cannot_be_sent(
     dock: GoniecDock, replay: Replay
 ) -> None:
