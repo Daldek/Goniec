@@ -17,7 +17,7 @@ install plugins”, then either:
 - **From QGIS's plugin repository:** under „Settings” tick „Show also Experimental
   Plugins”, then find „Goniec” under „All” and click „Install Experimental Plugin”.
 - **From a file:** download `goniec-<version>.zip` of the
-  [latest release](https://github.com/Daldek/Goniec/releases), then „Install from ZIP”. A
+  [latest release](https://github.com/Daldek/Goniec/releases/latest), then „Install from ZIP”. A
   release is there some days before QGIS's volunteers approve it for their repository.
 
 ## First use

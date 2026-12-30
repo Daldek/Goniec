@@ -48,6 +48,7 @@ scripts/gate.sh                      # ruff format, ruff check, mypy, pytest + c
 scripts/test-in-qgis.sh 3.44         # every test in a QGIS of conda-forge; also 4.4
 uv run scripts/translations.py       # goniec_pl.ts from the code, goniec_pl.qm by lrelease
 uv run scripts/build_zip.py          # the ZIP of goniec/ at HEAD, into dist/
+uv run scripts/release.py v0.1.0     # the ZIP and the notes of a release; CI runs it for a tag
 ```
 
 `test-in-qgis.sh` needs `micromamba` and about 3 GB for each version; its environments have
