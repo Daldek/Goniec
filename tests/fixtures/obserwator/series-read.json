@@ -1,0 +1,348 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.12.0",
+ "command": "series read",
+ "check": false,
+ "status": "ok",
+ "result": [
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-01",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 151.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 3.25,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-02",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 152.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 3.5,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-03",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 153.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 3.75,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-04",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 154.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 4.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-05",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 155.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 4.25,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-06",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 156.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 4.5,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-07",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 157.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 4.75,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-08",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": 158.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 5.0,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-09",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": null,
+     "flag": "missing",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 5.25,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-10",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": null,
+     "flag": "missing",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 5.5,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-11",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": null,
+     "flag": "missing",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 5.75,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-12",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": null,
+     "flag": "missing",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": null,
+     "flag": "missing",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  },
+  {
+   "schema": "obserwator-record/1",
+   "station_code": "149190310",
+   "dataset": "pl.imgw.hydro_daily",
+   "date": "2024-09-13",
+   "hydro_year": 2024,
+   "period": null,
+   "measurements": {
+    "H": {
+     "value": null,
+     "flag": "missing",
+     "quality": null,
+     "source_flag": null
+    },
+    "Q": {
+     "value": 6.25,
+     "flag": "value",
+     "quality": null,
+     "source_flag": null
+    }
+   },
+   "attributes": {},
+   "extrema_dates": {},
+   "extrema_occurrences": {}
+  }
+ ],
+ "attribution": [
+  "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+  "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+ ],
+ "terms_notice": [
+  "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+ ],
+ "notices": [],
+ "page": {
+  "total": 13,
+  "next_cursor": null,
+  "truncated": false
+ }
+}

@@ -1,0 +1,284 @@
+{
+ "schema": "obserwator-result/1",
+ "tool": "obserwator",
+ "version": "3.20.0",
+ "command": "analyses list",
+ "check": false,
+ "status": "ok",
+ "result": [
+  {
+   "schema": "obserwator-analysis-summary/1",
+   "station": "149190310",
+   "provider": "IMGW",
+   "kind": "hydro",
+   "analysis": "characteristic.H",
+   "command": "stats characteristic",
+   "options": {
+    "date_column": "date",
+    "input_file": "149190310_imgw_hydro_daily.csv",
+    "parameter": "H",
+    "value_column": "H"
+   },
+   "inputs": [
+    {
+     "dataset": "pl.imgw.hydro_daily",
+     "series_version": "series/versions/imgw_hydro_daily/2026-09-21_def1437f",
+     "series_sha256": "def1437f43eea4b253f509a3f7f313de0e9661a1112c0d21bc67566dba2c28a0",
+     "station_sha256": "12db9666eed7f3d8039962a164e06b3c8673aa794f4f2cf712a21ed909894493",
+     "export_sha256": "e83f2b44a6258382947a685b235762027316f4c915dcd2e74dfcd5cba88694a9",
+     "first_month": null,
+     "last_month": null,
+     "months": null
+    }
+   ],
+   "hydrolog": {
+    "version": "0.12.0"
+   },
+   "formula_versions": {},
+   "computed_at": "2026-12-11T23:11:57.183556Z",
+   "stored": true,
+   "status": "ok",
+   "error_code": null,
+   "attribution": [
+    "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+    "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+   ],
+   "terms_notice": [
+    "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+   ],
+   "analyses_version": "2026-12-12_71fdf959",
+   "derived": null,
+   "program": {
+    "name": "hydrolog",
+    "version": "0.12.0",
+    "computation_version": null
+   },
+   "overridable": {
+    "first_year": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "last_year": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "station_code": "149190310",
+   "program_options": {
+    "date_column": "date",
+    "input_file": "149190310_imgw_hydro_daily.csv",
+    "parameter": "H",
+    "value_column": "H"
+   },
+   "computed_with": {
+    "tool": "hydrolog",
+    "version": "0.12.0",
+    "command": "stats characteristic",
+    "computation_version": null,
+    "formula_versions": {}
+   }
+  },
+  {
+   "schema": "obserwator-analysis-summary/1",
+   "station": "149190310",
+   "provider": "IMGW",
+   "kind": "hydro",
+   "analysis": "flood_frequency.Q",
+   "command": "stats flood-frequency",
+   "options": {
+    "confidence_level": [
+     0.95,
+     0.68
+    ],
+    "distribution": "all",
+    "fit_method": "l_moments",
+    "half_year_file": "149190310_imgw_hydro_semiannual.csv",
+    "parameter": "Q",
+    "return_periods": [
+     1.0101010101,
+     1.0204081633,
+     1.0526315789,
+     1.1111111111,
+     1.25,
+     1.4285714286,
+     1.6666666667,
+     2.0,
+     2.5,
+     3.3333333333,
+     5.0,
+     6.6666666667,
+     10.0,
+     14.2857142857,
+     20.0,
+     33.3333333333,
+     50.0,
+     66.6666666667,
+     100.0,
+     142.8571428571,
+     200.0,
+     333.3333333333,
+     500.0,
+     666.6666666667,
+     1000.0
+    ]
+   },
+   "inputs": [
+    {
+     "dataset": "pl.imgw.hydro_semiannual",
+     "series_version": "series/versions/imgw_hydro_semiannual/2026-08-31_23416066",
+     "series_sha256": "23416066051a28584383b3fc9b74766419eae8b6b0d2fafaf2fd983a9f3a571f",
+     "station_sha256": "904ee3b5ffac9da98bbd245454b081a931364e1ed0ac9e06a93baebc323c46a2",
+     "export_sha256": "e6b2e5bccca37fb413f796e9d0dad08e73292ab366124b8fc7a74bd422dd613b",
+     "first_month": null,
+     "last_month": null,
+     "months": null
+    }
+   ],
+   "hydrolog": {
+    "version": "0.12.0"
+   },
+   "formula_versions": {
+    "akaike_information_criterion": 1,
+    "anderson_darling": 1,
+    "fit_l_moments": 1,
+    "gev_quantiles": 1,
+    "log_normal_quantiles": 1,
+    "pearson3_quantiles": 1,
+    "plotting_positions": 1,
+    "quantile_interval_bootstrap": 1,
+    "weibull_quantiles": 1
+   },
+   "computed_at": "2026-12-11T23:11:57.183556Z",
+   "stored": true,
+   "status": "ok",
+   "error_code": null,
+   "attribution": [
+    "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+    "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+   ],
+   "terms_notice": [
+    "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+   ],
+   "analyses_version": "2026-12-12_71fdf959",
+   "derived": null,
+   "program": {
+    "name": "hydrolog",
+    "version": "0.12.0",
+    "computation_version": null
+   },
+   "overridable": {
+    "distribution": {
+     "type": "string",
+     "enum": [
+      "all",
+      "log_normal",
+      "gev",
+      "pearson3",
+      "weibull"
+     ]
+    },
+    "fit_method": {
+     "type": "string",
+     "enum": [
+      "l_moments",
+      "mle",
+      "moments",
+      "least_squares",
+      "all"
+     ]
+    },
+    "return_periods": {
+     "type": "array",
+     "items": "number",
+     "exclusive_minimum": 1.0,
+     "min_items": 1,
+     "max_items": 50
+    },
+    "first_year": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "last_year": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "confidence_level": {
+     "type": "array",
+     "items": "number",
+     "exclusive_minimum": 0.0,
+     "exclusive_maximum": 1.0,
+     "min_items": 1,
+     "max_items": 5
+    }
+   },
+   "station_code": "149190310",
+   "program_options": {
+    "confidence_level": [
+     0.95,
+     0.68
+    ],
+    "distribution": "all",
+    "fit_method": "l_moments",
+    "half_year_file": "149190310_imgw_hydro_semiannual.csv",
+    "parameter": "Q",
+    "return_periods": [
+     1.0101010101,
+     1.0204081633,
+     1.0526315789,
+     1.1111111111,
+     1.25,
+     1.4285714286,
+     1.6666666667,
+     2.0,
+     2.5,
+     3.3333333333,
+     5.0,
+     6.6666666667,
+     10.0,
+     14.2857142857,
+     20.0,
+     33.3333333333,
+     50.0,
+     66.6666666667,
+     100.0,
+     142.8571428571,
+     200.0,
+     333.3333333333,
+     500.0,
+     666.6666666667,
+     1000.0
+    ]
+   },
+   "computed_with": {
+    "tool": "hydrolog",
+    "version": "0.12.0",
+    "command": "stats flood-frequency",
+    "computation_version": null,
+    "formula_versions": {
+     "akaike_information_criterion": 1,
+     "anderson_darling": 1,
+     "fit_l_moments": 1,
+     "gev_quantiles": 1,
+     "log_normal_quantiles": 1,
+     "pearson3_quantiles": 1,
+     "plotting_positions": 1,
+     "quantile_interval_bootstrap": 1,
+     "weibull_quantiles": 1
+    }
+   }
+  }
+ ],
+ "attribution": [
+  "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+  "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+ ],
+ "terms_notice": [
+  "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+ ],
+ "notices": [],
+ "page": {
+  "limit": null,
+  "total": 2,
+  "next_cursor": null
+ }
+}

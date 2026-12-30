@@ -1,0 +1,216 @@
+[
+ {
+  "host": "latarnik.example.org",
+  "path": "/api/v1/server",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json",
+   "ETag": "\"4c90891842cc768dd51898f50a208bcd\"",
+   "Cache-Control": "no-cache"
+  },
+  "file": "front.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-streams-10000/tiles/WebMercatorQuad",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "file": "tiles-hydrograf-streams-10000.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-streams-10000/tiles/WebMercatorQuad/14/5385/9123",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.mapbox-vector-tile",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-streams-10000-14-5385-9123.mvt"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-streams-10000/tiles/WebMercatorQuad/14/5385/9124",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.mapbox-vector-tile",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-streams-10000-14-5385-9124.mvt"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-streams-10000/tiles/WebMercatorQuad/14/5386/9123",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.mapbox-vector-tile",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-streams-10000-14-5386-9123.mvt"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-streams-10000/tiles/WebMercatorQuad/14/5386/9124",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.mapbox-vector-tile",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-streams-10000-14-5386-9124.mvt"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-streams-100000/tiles/WebMercatorQuad",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "file": "tiles-hydrograf-streams-100000.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-streams-1000000/tiles/WebMercatorQuad",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "file": "tiles-hydrograf-streams-1000000.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-streams-10000000/tiles/WebMercatorQuad",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "file": "tiles-hydrograf-streams-10000000.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-land-cover/tiles/WebMercatorQuad",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "file": "tiles-hydrograf-land-cover.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-land-cover/tiles/WebMercatorQuad/14/5385/9123",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.mapbox-vector-tile",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-land-cover-14-5385-9123.mvt"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-land-cover/tiles/WebMercatorQuad/14/5385/9124",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.mapbox-vector-tile",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-land-cover-14-5385-9124.mvt"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-land-cover/tiles/WebMercatorQuad/14/5386/9123",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.mapbox-vector-tile",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-land-cover-14-5386-9123.mvt"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-land-cover/tiles/WebMercatorQuad/14/5386/9124",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.mapbox-vector-tile",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-land-cover-14-5386-9124.mvt"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-terrain/map/tiles/WebMercatorQuad",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "file": "tiles-hydrograf-terrain.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-terrain/map/tiles/WebMercatorQuad/14/5385/9123",
+  "status": 200,
+  "headers": {
+   "Content-Type": "image/png",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-terrain-14-5385-9123.png"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-terrain/map/tiles/WebMercatorQuad/14/5385/9124",
+  "status": 200,
+  "headers": {
+   "Content-Type": "image/png",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-terrain-14-5385-9124.png"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-terrain/map/tiles/WebMercatorQuad/14/5386/9123",
+  "status": 200,
+  "headers": {
+   "Content-Type": "image/png",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-terrain-14-5386-9123.png"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-terrain/map/tiles/WebMercatorQuad/14/5386/9124",
+  "status": 200,
+  "headers": {
+   "Content-Type": "image/png",
+   "Cache-Control": "public, max-age=3600"
+  },
+  "file": "hydrograf-terrain-14-5386-9124.png"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-sewer/tiles/WebMercatorQuad",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "file": "tiles-hydrograf-sewer.json"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-sewer/tiles/WebMercatorQuad/14/5385/9123",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.mapbox-vector-tile",
+   "Cache-Control": "private, no-store"
+  },
+  "file": "hydrograf-sewer-14-5385-9123.mvt"
+ },
+ {
+  "host": "latarnik.example.org",
+  "path": "/ogcapi/collections/hydrograf-sewer/tiles/WebMercatorQuad/14/5385/9124",
+  "status": 200,
+  "headers": {
+   "Content-Type": "application/vnd.mapbox-vector-tile",
+   "Cache-Control": "private, no-store"
+  },
+  "file": "hydrograf-sewer-14-5385-9124.mvt"
+ }
+]

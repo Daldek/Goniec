@@ -1,0 +1,21 @@
+[general]
+name=Goniec
+qgisMinimumVersion=3.44
+qgisMaximumVersion=4.99
+version=0.1.0
+description=Hydrological, meteorological, hydrogeological and oceanographic stations, their archive series and current measurements from the servers of the Nogat ecosystem's tools.
+description[pl]=Stacje hydrologiczne, meteorologiczne, hydrogeologiczne i oceanograficzne, ich szeregi archiwalne i pomiary bieżące z serwerów narzędzi ekosystemu Nogat.
+about=Goniec connects QGIS to a server of the Nogat ecosystem's tools and shows its stations: their description, their archive series and, when you turn them on, the current measurements. The stations go onto the map by country, with their symbols. Where the server runs Hydrograf, its map layers are there too; more tools will follow. It only reads: it computes nothing and keeps no data of its own, so it needs the address of a server with these tools, an operator's or your own. It needs no other library. Before the first use a server's terms of service are shown for you to accept. Tested on Linux with QGIS 3.44 and 4.4; other systems are untested.
+about[pl]=Goniec łączy QGIS z serwerem narzędzi ekosystemu Nogat i pokazuje jego stacje: ich opis, szeregi archiwalne i, po włączeniu, pomiary bieżące. Stacje trafiają na mapę według krajów, z gotowymi symbolami. Jeśli serwer ma Hydrografa, są też jego warstwy mapy; dojdą kolejne narzędzia. Tylko czyta: niczego nie liczy i nie ma własnych danych, więc potrzebuje adresu serwera z tymi narzędziami, cudzego albo własnego. Nie wymaga dodatkowych bibliotek. Przed pierwszym użyciem zobaczysz regulamin serwera do zaakceptowania. Sprawdzony na Linuksie w QGIS 3.44 i 4.4; w innych systemach niesprawdzony.
+author=Piotr de Bever
+email=git@debever.pl
+homepage=https://github.com/Daldek/Goniec
+tracker=https://github.com/Daldek/Goniec/issues
+repository=https://github.com/Daldek/Goniec
+license=GPL-2.0-or-later
+changelog=https://github.com/Daldek/Goniec/blob/main/CHANGELOG.md
+icon=icon.png
+tags=hydrology,meteorology,ogc api,stations,time series,water level,discharge,Poland
+experimental=True
+deprecated=False
+hasProcessingProvider=no

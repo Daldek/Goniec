@@ -1,0 +1,14 @@
+{
+ "type": "urn:obserwator:error:unsupported",
+ "title": "Nieobsługiwane",
+ "status": 422,
+ "detail": "Tabela HEC-RAS nie przyjmuje luki: Q nie ma wartości w 2024-09-13T00:00:00Z; tylko stan wody może skończyć się przed przepływem",
+ "instance": "/api/v1/series/hec",
+ "code": "unsupported",
+ "details": {
+  "reason": "gap",
+  "variable": "Q",
+  "time": "2024-09-13T00:00:00Z"
+ },
+ "hint": "Wybierz start i end bez luki albo program=hms, który zostawia brakującą wartość pustą"
+}
