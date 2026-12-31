@@ -6,6 +6,10 @@ All notable changes to Goniec. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The years of a hand-off to Hydrolog are typed, not picked from a list of all of them.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

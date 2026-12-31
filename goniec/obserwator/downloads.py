@@ -16,6 +16,7 @@ from qgis.PyQt.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QPlainTextEdit,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -166,13 +167,21 @@ def _choice(name: str) -> QComboBox:
     return box
 
 
+def _year(name: str) -> QSpinBox:
+    """Take a year typed or changed with the arrows, once it is whole."""
+    box = QSpinBox()
+    box.setAccessibleName(name)
+    box.setKeyboardTracking(False)
+    return box
+
+
 def _layout(widget: QWidget) -> QVBoxLayout:
     layout = QVBoxLayout(widget)
     layout.setContentsMargins(0, 0, 0, 0)
     return layout
 
 
-def _row(title: str, box: QComboBox) -> QWidget:
+def _row(title: str, box: QWidget) -> QWidget:
     row = QWidget()
     layout = _layout(row)
     heading = label(title)
@@ -702,12 +711,10 @@ class _Handoff(_Part):
         self.transfer = FileTransfer(context.network)
         self.choice = _choice(tr("Series to hand off"))
         self.choice.currentIndexChanged.connect(self._show_years)
-        self.first = _choice(tr("From the year"))
-        self.last = _choice(tr("To the year"))
-        for box in (self.first, self.last):
-            box.setMinimumContentsLength(4)
-        self.first.currentIndexChanged.connect(partial(self._order, self.last))
-        self.last.currentIndexChanged.connect(partial(self._order, self.first))
+        self.first = _year(tr("From the year"))
+        self.last = _year(tr("To the year"))
+        self.first.valueChanged.connect(partial(self._order, self.last))
+        self.last.valueChanged.connect(partial(self._order, self.first))
         self.copy = button(
             tr("Copy to Hydrolog"), "primary", lambda: self._take(is_copied=True)
         )
@@ -764,25 +771,28 @@ class _Handoff(_Part):
         self.years.setVisible(span is not None)
         for box in (self.first, self.last):
             box.blockSignals(True)
-            box.clear()
             if span is not None:
-                box.addItems([str(year) for year in range(span[0], span[1] + 1)])
-            box.setCurrentIndex(0 if box is self.first else box.count() - 1)
+                box.setRange(*span)
+                box.setValue(span[0] if box is self.first else span[1])
+                box.setToolTip(f"{span[0]}–{span[1]}")
             box.blockSignals(False)
 
-    def _order(self, other: QComboBox, number: int) -> None:
+    def _order(self, other: QSpinBox, year: int) -> None:
         """Take the other end along when one passes it."""
-        if self.first.currentIndex() > self.last.currentIndex():
-            other.setCurrentIndex(number)
+        if self.first.value() > self.last.value():
+            other.setValue(year)
 
     def _take(self, is_copied: bool) -> None:
         _, name, span = self._offers[self.choice.currentIndex()]
-        first, last = self.first.currentText(), self.last.currentText()
+        # a year typed counts though Enter was not pressed
+        self.first.interpretText()
+        self.last.interpretText()
+        first, last = self.first.value(), self.last.value()
         options: dict[str, object] = {"station": self._code}
         if name == _MAXIMA:
             # the years only where they are not those of the stored result
             ends = zip(("first_year", "last_year"), (first, last), span or ())
-            changed = [f"{end}={year}" for end, year, own in ends if year != str(own)]
+            changed = [f"{end}={year}" for end, year, own in ends if year != own]
             options |= {
                 "variable": "Q",
                 "resolution": "annual",
