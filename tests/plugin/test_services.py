@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -398,6 +399,17 @@ def test_a_project_opened_without_its_services_keeps_the_layers_and_their_styles
     assert layer_names() == names
     assert styles() == looks
     until(lambda: not signs(dock))
+
+
+def test_a_style_is_compared_in_its_canonical_form() -> None:
+    """The digest that projects of 0.1.0 hold, made with Python's XML library."""
+    texts = '"H" &lt; 5 &amp; "Q" &gt;\n 1 – łąka'
+    value = "a &lt; b &quot;c&quot; &amp;\U0001f30a&#xA;d&#x9;"
+    style = (
+        f'<!DOCTYPE qgis PUBLIC "x" "SYSTEM">\n<qgis version="4" b="{value}" a="">\n'
+        f" <!-- no --><rule>{texts}</rule><empty z='1' y='2'/>\n</qgis>\n"
+    )
+    assert layer_tree._canonical(style) == ET.canonicalize(style)
 
 
 def signs(dock: GoniecDock) -> list[str]:

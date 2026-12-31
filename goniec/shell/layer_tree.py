@@ -7,7 +7,6 @@ stays as the person has it.
 
 from __future__ import annotations
 
-import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Sequence, Set
 from dataclasses import dataclass
 from hashlib import sha256
@@ -20,6 +19,7 @@ from qgis.core import (
     QgsReadWriteContext,
     QgsVectorLayer,
 )
+from qgis.PyQt.QtCore import QXmlStreamReader
 from qgis.PyQt.QtXml import QDomDocument
 
 _KEY = "goniec/key"
@@ -145,6 +145,39 @@ def remove(layer: QgsMapLayer) -> None:
         parent.removeChildNode(empty)
 
 
+_IN_TEXT = str.maketrans({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\r": "&#xD;"})
+_IN_VALUE = str.maketrans(
+    {
+        "&": "&amp;",
+        "<": "&lt;",
+        '"': "&quot;",
+        "\r": "&#xD;",
+        "\n": "&#xA;",
+        "\t": "&#x9;",
+    }
+)
+
+
+def _canonical(xml: str) -> str:
+    """Return the canonical form (C14N 2.0) of a document without namespaces."""
+    reader = QXmlStreamReader(xml)
+    kinds = QXmlStreamReader.TokenType
+    parts = []
+    while not reader.atEnd():
+        kind = reader.readNext()
+        if kind == kinds.StartElement:
+            pairs = sorted((each.name(), each.value()) for each in reader.attributes())
+            values = [
+                f' {name}="{value.translate(_IN_VALUE)}"' for name, value in pairs
+            ]
+            parts.append(f"<{reader.name()}{''.join(values)}>")
+        elif kind == kinds.EndElement:
+            parts.append(f"</{reader.name()}>")
+        elif kind == kinds.Characters:
+            parts.append(reader.text().translate(_IN_TEXT))
+    return "".join(parts)
+
+
 def _look(layer: QgsMapLayer) -> str:
     """Return a digest of a layer's symbols and labels."""
     document = QDomDocument()
@@ -153,7 +186,7 @@ def _look(layer: QgsMapLayer) -> str:
         document, QgsReadWriteContext(), parts.Symbology | parts.Labeling
     )
     # Qt writes the attributes in any order
-    return sha256(ET.canonicalize(document.toString()).encode()).hexdigest()
+    return sha256(_canonical(document.toString()).encode()).hexdigest()
 
 
 def _group(

@@ -2,7 +2,7 @@
 name=Goniec
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
-version=0.1.0
+version=0.1.1
 description=Hydrological, meteorological, hydrogeological and oceanographic stations, their archive series and current measurements from the servers of the Nogat ecosystem's tools.
 description[pl]=Stacje hydrologiczne, meteorologiczne, hydrogeologiczne i oceanograficzne, ich szeregi archiwalne i pomiary bieżące z serwerów narzędzi ekosystemu Nogat.
 about=Goniec connects QGIS to a server of the Nogat ecosystem's tools and shows its stations: their description, their archive series and, when you turn them on, the current measurements. The stations go onto the map by country, with their symbols. Where the server runs Hydrograf, its map layers are there too; more tools will follow. It only reads: it computes nothing and keeps no data of its own, so it needs the address of a server with these tools, an operator's or your own. It needs no other library. Before the first use a server's terms of service are shown for you to accept. Tested on Linux with QGIS 3.44 and 4.4; other systems are untested.

@@ -6,6 +6,14 @@ All notable changes to Goniec. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
+### Changed
+
+- The years of a hand-off to Hydrolog are typed, not picked from a list of all of them.
+- The code has none of what the security scan of plugins.qgis.org blocks a version for: no
+  `assert`, and no XML library but Qt's.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

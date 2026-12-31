@@ -53,7 +53,7 @@ def translated() -> dict[str, str]:
         return {}
     return {
         message.findtext("source", ""): message.findtext("translation", "")
-        for message in ET.parse(FILE).iter("message")
+        for message in ET.parse(FILE).iter("message")  # noqa: S314 (the repository's own)
     }
 
 
