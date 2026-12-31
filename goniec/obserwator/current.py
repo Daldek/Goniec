@@ -11,6 +11,7 @@ from qgis.PyQt.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, Q
 from goniec.obserwator import answers, symbols, words
 from goniec.obserwator.answers import Current, Pages, Reading, Station
 from goniec.obserwator.series import unverified_text
+from goniec.present import present
 from goniec.server import AnswerError, Lines
 from goniec.shell import look
 from goniec.shell.modules import Context
@@ -122,8 +123,8 @@ class CurrentValues(QWidget):  # type: ignore[misc]
             return
         self._show(current)
         self._show_lines(current.lines)
-        assert self._station is not None
-        if (self._station.provider, self._station.kind) == (_WITH_STATES, "hydro"):
+        station = present(self._station)
+        if (station.provider, station.kind) == (_WITH_STATES, "hydro"):
             self._ask_states()
 
     def _no_values(self, answer: Answer) -> str:
@@ -211,8 +212,8 @@ class CurrentValues(QWidget):  # type: ignore[misc]
         self._show_state()
 
     def _show_state(self) -> None:
-        assert self._station is not None
-        key, is_outdated = symbols.water_state(self._states.get(self._station.code))
+        code = present(self._station).code
+        key, is_outdated = symbols.water_state(self._states.get(code))
         text = words.state_text(key, is_outdated)
         self._show_class("hydro", symbols.WATER_STATES[key], is_outdated, text)
 

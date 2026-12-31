@@ -35,6 +35,7 @@ from goniec.obserwator.answers import (
     Station,
 )
 from goniec.obserwator.fields import FieldsDialog
+from goniec.present import present
 from goniec.server import AnswerError, is_address
 from goniec.shell import look
 from goniec.shell.modules import Context
@@ -471,7 +472,7 @@ class Downloads(QWidget):  # type: ignore[misc]
 
     def set_card(self, card: Card, error: str) -> None:
         """Offer what the station's document names, or say why there is none."""
-        assert self._station is not None
+        station = present(self._station)
         self._card = card
         self.dataset.blockSignals(True)
         self.dataset.clear()
@@ -491,7 +492,7 @@ class Downloads(QWidget):  # type: ignore[misc]
                 "station”."
             )
         self._say(error)
-        self.results.setVisible(has_any and self._station.kind != "groundwater")
+        self.results.setVisible(has_any and station.kind != "groundwater")
         self._show_analyses()
         self._offer_handoff()
         self.set_open(self._is_open)
@@ -554,8 +555,8 @@ class Downloads(QWidget):  # type: ignore[misc]
 
     def _licence_html(self, licence: Licence) -> str:
         """Return the links to a licence, or to a provider's own terms."""
-        assert self._station is not None
-        name = self._provider.name if self._provider else self._station.provider
+        provider = present(self._station).provider
+        name = self._provider.name if self._provider else provider
         if licence.id == name:
             text = tr("{provider}'s terms", provider=name)
         else:
@@ -579,10 +580,8 @@ class Downloads(QWidget):  # type: ignore[misc]
     def _ask_analyses(
         self, pages: Pages, cursor: str | None, found: list[AnalysisFile]
     ) -> None:
-        assert self._station is not None
-        url = answers.query(
-            self._base, "analyses list", station=self._station.code, cursor=cursor
-        )
+        code = present(self._station).code
+        url = answers.query(self._base, "analyses list", station=code, cursor=cursor)
         self._asking.get(url, lambda answer: self._listed(pages, answer, found))
 
     def _listed(self, pages: Pages, answer: Answer, found: list[AnalysisFile]) -> None:

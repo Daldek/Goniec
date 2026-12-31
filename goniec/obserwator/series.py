@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import contextlib
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any
+from typing import Any, cast
 
 from qgis.PyQt.QtCore import QDate, Qt
 from qgis.PyQt.QtWidgets import (
@@ -40,6 +40,7 @@ from goniec.obserwator.words import (
     level_heading,
     variable_text,
 )
+from goniec.present import present
 from goniec.server import AnswerError, Lines
 from goniec.shell import look
 from goniec.shell.modules import Context
@@ -438,7 +439,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
 
     def _carded(self, answer: Answer) -> None:
         """Offer the station's series; without its card those its collection names."""
-        assert self._station is not None
+        station = present(self._station)
         self._card = Card()
         error = ""
         if answer.error:
@@ -450,11 +451,11 @@ class SeriesSection(QWidget):  # type: ignore[misc]
                 error = not_understood()
         if self._card.level_datum and not self._level_datum:
             self._level_datum = self._card.level_datum
-            self._offer_stages(self._station)
+            self._offer_stages(station)
             self._show_datum(self._level_datum)
         self.files.set_card(self._card, error)
         hours = (_HOURS,) if self._card.has_hours else ()
-        self._offer_datasets((*self._station.datasets, *hours))
+        self._offer_datasets((*station.datasets, *hours))
         self._dataset_chosen()
 
     def _clear(self) -> None:
@@ -513,8 +514,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         selection: Selection | None = self._read(answer, answers.read_selection)
         if selection is None:
             return
-        assert self._key is not None
-        days = selection.last_year(self._card.last_days.get(self._key))
+        days = selection.last_year(self._card.last_days.get(present(self._key)))
         self._offer(selection.variables, days)
 
     def _hours_found(self, answer: Answer) -> None:
@@ -563,14 +563,13 @@ class SeriesSection(QWidget):  # type: ignore[misc]
 
     def _options(self) -> dict[str, object] | None:
         """Return the options of the commands; None, and why, without a variable."""
-        assert self._station is not None
         chosen = [name for name, box in self.variables.items() if box.isChecked()]
         if not chosen:
             self.status.setText(tr("Choose a variable."))
             return None
         return {
             "dataset": self._key,  # its current version, of each month of an hourly one
-            "station": self._station.code,
+            "station": present(self._station).code,
             "variables": chosen,
             "start": self.start.date().toString(_DAY),
             "end": self.end.date().toString(_DAY),
@@ -607,8 +606,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         self._asking.get(url, self._shown_page)
 
     def _shown_page(self, answer: Answer) -> None:
-        names = self._shown["variables"]
-        assert isinstance(names, list)
+        names = cast("list[str]", self._shown["variables"])
         page = self._read(
             answer, lambda body: answers.read_series(body, names, self._level_datum)
         )
@@ -684,8 +682,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
 
     def _save_csv(self) -> None:
         if url := self._csv_url("series export"):
-            assert self._station is not None
-            name = f"obserwator_series_{self._key}_{self._station.code}"
+            name = f"obserwator_series_{self._key}_{present(self._station).code}"
             self._csv_transfer.save(url, answers.file_name(name, "csv"))
 
     def _describe_csv(self) -> None:
@@ -715,8 +712,7 @@ class SeriesSection(QWidget):  # type: ignore[misc]
         options = self._options()
         if options is None:
             return None
-        chosen = options["variables"]
-        assert isinstance(chosen, list)
+        chosen = cast("list[str]", options["variables"])
         variables = [name for name in _HEC if name in chosen]
         if not variables:
             self.hec_text.setText(tr("Choose H or Q."))
@@ -777,7 +773,6 @@ class SeriesSection(QWidget):  # type: ignore[misc]
 
     def _save_dss(self) -> None:
         if url := self._hec_url("dss"):
-            assert self._station is not None
-            program = self.program.currentData()
-            name = f"obserwator_hec_{self._key}_{self._station.code}_{program}"
+            code, program = present(self._station).code, self.program.currentData()
+            name = f"obserwator_hec_{self._key}_{code}_{program}"
             self._hec_transfer.save(url, answers.file_name(name, "zip"))

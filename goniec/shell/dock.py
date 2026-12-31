@@ -28,6 +28,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+from goniec.present import present
 from goniec.server import (
     Lines,
     Server,
@@ -409,10 +410,9 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         self._network.get_kept(connection.address, self._described)
 
     def _described(self, answer: Answer) -> None:
-        assert self._connection is not None
         self._answers = not answer.is_down and answer.kept_since is None
         if answer.error:
-            name = self._connection.name
+            name = present(self._connection).name
             text = tr("No connection to {name}: {why}", name=name, why=why(answer))
             self._refuse(text)
         else:
@@ -443,11 +443,10 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
             self._refuse(tr("This server has no service that Goniec knows."))
             return
         if self._is_new:
-            assert self._connection is not None
+            connection = present(self._connection)
             self._is_new = False
             self.fault.hide()
-            kept = [*connections.connections(), self._connection]
-            connections.keep(kept, self._connection.name)
+            connections.keep([*connections.connections(), connection], connection.name)
         self._drop_tabs(
             [tab for tab in self._tabs if self._place_of(tab.service) not in named]
         )
@@ -527,10 +526,10 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
         return self._module(tab, base)
 
     def _module(self, tab: _Tab, base: str) -> Module:
-        assert self._connection is not None
-        tab.network = Network(self._connection.address, self._connection.authcfg)
+        connection = present(self._connection)
+        tab.network = Network(connection.address, connection.authcfg)
         context = Context(
-            server=self._connection.address,
+            server=connection.address,
             service=tab.service,
             base=base,
             ogcapi=tab.ogcapi,
@@ -562,8 +561,7 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
 
     def _confirm(self, tab: _Tab) -> None:
         """Open the service, and any other with the same terms of service."""
-        terms = tab.service.terms
-        assert terms is not None
+        terms = present(tab.service.terms)
         connections.confirm(terms)
         for each in self._tabs:
             if isinstance(each.page, TermsPage) and each.service.terms == terms:
@@ -639,8 +637,8 @@ class GoniecDock(QgsDockWidget):  # type: ignore[misc]
 
     def _look(self, tab: _Tab, base: str) -> None:
         """Ask the service itself what it serves: a front does not say that it reads."""
-        assert self._network is not None
-        self._network.get(f"{base}/server", partial(self._looked, tab, base))
+        network = present(self._network)
+        network.get(f"{base}/server", partial(self._looked, tab, base))
 
     def _looked(self, tab: _Tab, base: str, answer: Answer) -> None:
         """Open the module once the data are read; without an answer as it was."""

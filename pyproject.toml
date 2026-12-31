@@ -38,13 +38,15 @@ line-length = 88
 extend-exclude = [".claude", "*.md"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "D"]
+# "S" are Bandit's rules: plugins.qgis.org blocks a version for any finding of Bandit.
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "D", "S"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["D"]
+"tests/**" = ["D", "S"]
+"scripts/**" = ["S603", "S607"]
 
 [tool.ruff.format]
 quote-style = "double"
