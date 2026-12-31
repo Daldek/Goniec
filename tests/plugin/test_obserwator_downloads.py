@@ -310,13 +310,28 @@ def test_the_hand_off_for_hydrolog_is_the_document_out_of_its_envelope(
 def test_the_years_of_a_hand_off_stay_in_order(module: ObserwatorModule) -> None:
     handoff = offered(module, GAUGE).handoff
     handoff.offer(GAUGE, [("Q", "Q", (1991, 2020)), ("H", "H", (2000, 2020))])
-    handoff.last.setCurrentText("1995")
-    handoff.first.setCurrentText("2001")
+    handoff.last.setValue(1995)
+    handoff.first.setValue(2001)
 
-    assert handoff.last.currentText() == "2001"
+    assert handoff.last.value() == 2001
     # what comes later (the names of the variables) keeps the choice made
     handoff.offer(GAUGE, [("discharge", "Q", (1991, 2020))])
-    assert (handoff.first.currentText(), handoff.last.currentText()) == ("2001",) * 2
+    assert (handoff.first.value(), handoff.last.value()) == (2001, 2001)
+
+
+def test_a_year_of_a_hand_off_is_typed(
+    module: ObserwatorModule, replay: Replay
+) -> None:
+    handoff = offered(module, GAUGE).handoff
+    handoff.offer(GAUGE, [("Q", "Q", (1991, 2020))])
+    handoff.first.lineEdit().setText("2005")
+    handoff.copy.click()
+    until(lambda: asked(replay, "/api/v1/series/handoff"))
+    (sent,) = asked(replay, "/api/v1/series/handoff")
+    assert sent["years"] == "2005-2020"
+    # no year beyond the record
+    handoff.last.setValue(2050)
+    assert handoff.last.value() == 2020
 
 
 def test_a_refused_file_says_why_and_leaves_the_former_one(

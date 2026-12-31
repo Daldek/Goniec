@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from typing import cast
 
 _LICENSED = re.compile(
     r"Źródło(?: danych)?: (.+?), licencja (CC BY(?:-NC)? 4\.0) "
@@ -68,8 +69,7 @@ def grouped(lines: Iterable[str]) -> list[str | Shared]:
             places[licence] = len(found)
             found.append(Shared(licence, address, (source,)))
             continue
-        held = found[places[licence]]
-        assert isinstance(held, Shared)
+        held = cast("Shared", found[places[licence]])
         if source[0] not in (name for name, _ in held.sources):
             sources = (*held.sources, source)
             found[places[licence]] = Shared(licence, held.address, sources)

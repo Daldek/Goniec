@@ -25,6 +25,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+from goniec.present import present
 from goniec.server import ServerError, document_address, is_private
 from goniec.shell import connections
 from goniec.shell.connections import Connection
@@ -231,8 +232,7 @@ class OptionsPage(QgsOptionsPageWidget):  # type: ignore[misc]
         dialog.deleteLater()
 
     def _remove(self) -> None:
-        former = self._connection()
-        assert former is not None
+        former = present(self._connection())
         self._own = [each for each in self._own if each != former]
         if former.name == self._used:
             self._used = self._own[0].name if self._own else ""

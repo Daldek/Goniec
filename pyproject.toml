@@ -2,7 +2,7 @@
 # tools only (Nogat DEV §1, profile plugin).
 [project]
 name = "goniec"
-version = "0.1.0"
+version = "0.1.1"
 description = "QGIS plugin over the servers of the Nogat ecosystem's tools."
 readme = "README.md"
 license = "GPL-2.0-or-later"
@@ -38,13 +38,15 @@ line-length = 88
 extend-exclude = [".claude", "*.md"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "D"]
+# "S" are Bandit's rules: plugins.qgis.org blocks a version for any finding of Bandit.
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "D", "S"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["D"]
+"tests/**" = ["D", "S"]
+"scripts/**" = ["S603", "S607"]
 
 [tool.ruff.format]
 quote-style = "double"

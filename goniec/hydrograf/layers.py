@@ -30,6 +30,7 @@ from qgis.core import (
 
 from goniec.hydrograf.answers import Collection, TileSet
 from goniec.hydrograf.words import description, title
+from goniec.present import present
 from goniec.shell.texts import tr
 
 STREAM = "#1d4ed8"
@@ -75,8 +76,7 @@ def tile_layer(
     authcfg : str
         The configuration of QGIS's authentication manager; empty for none.
     """
-    assert tile_set.levels is not None
-    first, last = tile_set.levels
+    first, last = present(tile_set.levels)
     uri = QgsDataSourceUri()
     uri.setParam("type", "xyz")
     uri.setParam("url", f"{tiles}/{{z}}/{{y}}/{{x}}")

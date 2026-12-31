@@ -16,6 +16,7 @@ from qgis.PyQt.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QPlainTextEdit,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -34,6 +35,7 @@ from goniec.obserwator.answers import (
     Station,
 )
 from goniec.obserwator.fields import FieldsDialog
+from goniec.present import present
 from goniec.server import AnswerError, is_address
 from goniec.shell import look
 from goniec.shell.modules import Context
@@ -166,13 +168,21 @@ def _choice(name: str) -> QComboBox:
     return box
 
 
+def _year(name: str) -> QSpinBox:
+    """Take a year typed or changed with the arrows, once it is whole."""
+    box = QSpinBox()
+    box.setAccessibleName(name)
+    box.setKeyboardTracking(False)
+    return box
+
+
 def _layout(widget: QWidget) -> QVBoxLayout:
     layout = QVBoxLayout(widget)
     layout.setContentsMargins(0, 0, 0, 0)
     return layout
 
 
-def _row(title: str, box: QComboBox) -> QWidget:
+def _row(title: str, box: QWidget) -> QWidget:
     row = QWidget()
     layout = _layout(row)
     heading = label(title)
@@ -462,7 +472,7 @@ class Downloads(QWidget):  # type: ignore[misc]
 
     def set_card(self, card: Card, error: str) -> None:
         """Offer what the station's document names, or say why there is none."""
-        assert self._station is not None
+        station = present(self._station)
         self._card = card
         self.dataset.blockSignals(True)
         self.dataset.clear()
@@ -482,7 +492,7 @@ class Downloads(QWidget):  # type: ignore[misc]
                 "station”."
             )
         self._say(error)
-        self.results.setVisible(has_any and self._station.kind != "groundwater")
+        self.results.setVisible(has_any and station.kind != "groundwater")
         self._show_analyses()
         self._offer_handoff()
         self.set_open(self._is_open)
@@ -545,8 +555,8 @@ class Downloads(QWidget):  # type: ignore[misc]
 
     def _licence_html(self, licence: Licence) -> str:
         """Return the links to a licence, or to a provider's own terms."""
-        assert self._station is not None
-        name = self._provider.name if self._provider else self._station.provider
+        provider = present(self._station).provider
+        name = self._provider.name if self._provider else provider
         if licence.id == name:
             text = tr("{provider}'s terms", provider=name)
         else:
@@ -570,10 +580,8 @@ class Downloads(QWidget):  # type: ignore[misc]
     def _ask_analyses(
         self, pages: Pages, cursor: str | None, found: list[AnalysisFile]
     ) -> None:
-        assert self._station is not None
-        url = answers.query(
-            self._base, "analyses list", station=self._station.code, cursor=cursor
-        )
+        code = present(self._station).code
+        url = answers.query(self._base, "analyses list", station=code, cursor=cursor)
         self._asking.get(url, lambda answer: self._listed(pages, answer, found))
 
     def _listed(self, pages: Pages, answer: Answer, found: list[AnalysisFile]) -> None:
@@ -702,12 +710,10 @@ class _Handoff(_Part):
         self.transfer = FileTransfer(context.network)
         self.choice = _choice(tr("Series to hand off"))
         self.choice.currentIndexChanged.connect(self._show_years)
-        self.first = _choice(tr("From the year"))
-        self.last = _choice(tr("To the year"))
-        for box in (self.first, self.last):
-            box.setMinimumContentsLength(4)
-        self.first.currentIndexChanged.connect(partial(self._order, self.last))
-        self.last.currentIndexChanged.connect(partial(self._order, self.first))
+        self.first = _year(tr("From the year"))
+        self.last = _year(tr("To the year"))
+        self.first.valueChanged.connect(partial(self._order, self.last))
+        self.last.valueChanged.connect(partial(self._order, self.first))
         self.copy = button(
             tr("Copy to Hydrolog"), "primary", lambda: self._take(is_copied=True)
         )
@@ -764,25 +770,28 @@ class _Handoff(_Part):
         self.years.setVisible(span is not None)
         for box in (self.first, self.last):
             box.blockSignals(True)
-            box.clear()
             if span is not None:
-                box.addItems([str(year) for year in range(span[0], span[1] + 1)])
-            box.setCurrentIndex(0 if box is self.first else box.count() - 1)
+                box.setRange(*span)
+                box.setValue(span[0] if box is self.first else span[1])
+                box.setToolTip(f"{span[0]}–{span[1]}")
             box.blockSignals(False)
 
-    def _order(self, other: QComboBox, number: int) -> None:
+    def _order(self, other: QSpinBox, year: int) -> None:
         """Take the other end along when one passes it."""
-        if self.first.currentIndex() > self.last.currentIndex():
-            other.setCurrentIndex(number)
+        if self.first.value() > self.last.value():
+            other.setValue(year)
 
     def _take(self, is_copied: bool) -> None:
         _, name, span = self._offers[self.choice.currentIndex()]
-        first, last = self.first.currentText(), self.last.currentText()
+        # a year typed counts though Enter was not pressed
+        self.first.interpretText()
+        self.last.interpretText()
+        first, last = self.first.value(), self.last.value()
         options: dict[str, object] = {"station": self._code}
         if name == _MAXIMA:
             # the years only where they are not those of the stored result
             ends = zip(("first_year", "last_year"), (first, last), span or ())
-            changed = [f"{end}={year}" for end, year, own in ends if year != str(own)]
+            changed = [f"{end}={year}" for end, year, own in ends if year != own]
             options |= {
                 "variable": "Q",
                 "resolution": "annual",

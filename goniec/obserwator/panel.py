@@ -31,6 +31,7 @@ from goniec.obserwator.layers import furnish, keep_fresh, layer_uri, leave_as_is
 from goniec.obserwator.station_card import StationCard
 from goniec.obserwator.station_list import StationList
 from goniec.obserwator.words import Registry, country_text
+from goniec.present import present
 from goniec.server import AnswerError, Lines
 from goniec.shell import layer_tree
 from goniec.shell.layer_tree import Group
@@ -348,13 +349,12 @@ class ObserwatorModule(Module):
         )
 
     def _center(self) -> None:
-        assert self.card.station is not None
-        assert self.card.station.point is not None
+        position = present(present(self.card.station).point)
         if not self._has_map():
             return
         canvas = self.context.iface.mapCanvas()
         to_map = self._to_map()
-        place = QgsPointXY(*self.card.station.point)
+        place = QgsPointXY(*position)
         point = to_map.transform(place)
         if canvas.extent().isNull():  # a map without a layer yet has no scale to keep
             around = QgsRectangle.fromCenterAndSize(place, 0.2, 0.2)
@@ -509,8 +509,7 @@ class ObserwatorModule(Module):
         if answer.error:
             self._drop(offer, why(answer))
             return
-        ogcapi = self.context.ogcapi
-        assert ogcapi is not None
+        ogcapi = present(self.context.ogcapi)
         try:
             page = answers.read_stations(answer.body, answer.url)
         except AnswerError:
